@@ -67,6 +67,12 @@
     inset 0 1px 0 var(--color-glass-highlight),
     inset 0 -1px 0 var(--color-glass-shade),
     0 8px 32px var(--color-shadow-deep);
+  /* Light inset edges only, no drop — navbar GlassSurface and the custom cursor. */
+  --shadow-glass-edge:
+    inset 0 1px 0 0 var(--color-glass-border),
+    inset 0 -1px 0 0 var(--color-glass-bg);
+  /* Plain lifted frame — craft prototype embed and live-demo device frames. */
+  --shadow-elevated: 0 8px 32px var(--color-shadow-strong);
 
   /* ─── Breakpoints ─────────────────────────────────────────── */
   --breakpoint-sm:     390px;
@@ -97,14 +103,11 @@ html {
   /* bg on html paints the document canvas (overscroll); body keeps the same token for the page. */
   @apply antialiased overflow-x-clip bg-background;
   -moz-osx-font-smoothing: grayscale;
+  scroll-padding-bottom: 96px;
 }
 
 body {
   @apply bg-background text-text-primary font-sans overflow-x-clip;
-}
-
-html {
-  scroll-padding-bottom: 96px;
 }
 
 /* Hide cursor everywhere — custom cursor handles it (desktop only).
@@ -240,8 +243,6 @@ section:focus-visible {
    PROJECT CARD
    ══════════════════════════════════════════════════════════════ */
 
-
-
 .project-card__img {
   @apply object-cover;
 }
@@ -268,8 +269,8 @@ section:focus-visible {
 }
 
 .project-card__tag {
-  @apply font-medium tracking-[0.07em] leading-[150%] text-[12px] md:text-[13px] xl:text-[14px]
-         inline-flex items-center min-h-7 px-[10px] text-background bg-brand rounded-lg;
+  /* Type comes from .text-caption in the JSX. */
+  @apply inline-flex items-center min-h-7 px-[10px] text-background bg-brand rounded-lg;
 }
 
 .project-card__text {
@@ -281,7 +282,8 @@ section:focus-visible {
 }
 
 .project-card__subtitle {
-  @apply font-normal tracking-[0.07em] leading-[150%] text-[14px] md:text-[16px] xl:text-[20px] text-pretty text-text-primary/75;
+  /* Type comes from .text-md in the JSX. */
+  @apply text-text-primary/75;
 }
 
 /* ══════════════════════════════════════════════════════════════

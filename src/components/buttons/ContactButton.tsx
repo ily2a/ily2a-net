@@ -59,10 +59,9 @@ export default function ContactButton({ onClick, 'aria-current': ariaCurrent }: 
       // Visible label span below carries the accessible name — adding aria-label
       // here would override the visible text and drift if either changes.
       aria-current={ariaCurrent}
-      className="relative inline-flex items-center justify-center p-0 w-[104px] h-11 rounded-pill overflow-visible select-none shrink-0 appearance-none border-0 bg-transparent"
+      className="relative inline-flex items-center justify-center p-0 w-[104px] h-11 rounded-pill overflow-visible select-none shrink-0 appearance-none border-0 bg-transparent [font:inherit]"
       style={{
         '--ca': '62deg',
-        font: 'inherit',
         WebkitTapHighlightColor: 'transparent',
       } as CSSProperties}
     >

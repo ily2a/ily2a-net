@@ -1,5 +1,5 @@
 import { revalidateTag } from 'next/cache'
-import { getClientIp, timingSafeStringEqual, createRateLimiter } from '@/lib/api'
+import { getClientIp, timingSafeStringEqual, createRateLimiter } from '@/lib/route-security'
 
 // POST /api/revalidate
 // Called by a Sanity webhook on document publish/unpublish.

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { getClientIp, createRateLimiter, timingSafeStringEqual } from '@/lib/api'
+import { getClientIp, createRateLimiter, timingSafeStringEqual } from '@/lib/route-security'
 
 // Minimal Request stand-in: only headers.get is used by getClientIp.
 function reqWith(headers: Record<string, string>): Request {

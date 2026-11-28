@@ -116,7 +116,7 @@ src/
 │   ├── providers/        # App-level providers (motion, analytics)
 │   └── sections/         # Home page section components
 ├── sanity/               # env, client, live fetch, GROQ queries, image helpers, schemaTypes, structure
-├── lib/                  # API helpers, scroll, color, modal store, …
+├── lib/                  # API route security, scroll, color, modal store, …
 ├── hooks/                # Custom React hooks
 ├── data/                 # Static data (testimonials.ts)
 └── constants/            # animations, site, tokens (JS mirrors of globals.css)
@@ -213,6 +213,7 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 - **Brand palette** — `amethyst-*` (50–950)
 - **Background** — `#0D1012`
 - **Text** — `#F3F5F6`
+- **Shadows** — `shadow-glass-card` (glass cards), `shadow-glass-edge` (navbar glass, cursor), `shadow-elevated` (prototype embed, demo device frames)
 - **Breakpoints** — `sm: 390px`, `mobile: 600px`, `tab: 730px`, `md: 810px`, `desk: 1088px`, `lg: 1200px`, `xl: 1440px` (all mirrored in JS via `BREAKPOINTS` in [tokens.ts](src/constants/tokens.ts))
 
 ## Constants
@@ -237,7 +238,7 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 
 ## Lib
 
-- **api.ts** — shared API helpers (sliding-window rate limiter, IP extraction, constant-time string compare) used by route handlers
+- **route-security.ts** — security helpers shared by the API route handlers (sliding-window rate limiter, IP extraction, constant-time string compare)
 - **color.ts** — `hexToRgbNormalized`, converts a design-token hex string into a `0..1` `[r, g, b]` array for WebGL `vec3` uniforms; shared by the OGL backgrounds where CSS variables can't reach
 - **json-ld.ts** — safe JSON-LD serialiser for `<script>` injection
 - **modal-store.ts** — framework-agnostic singleton (no React) tracking whether any blocking modal is open via `pushModalOpen` / `popModalOpen`; WebGL backgrounds subscribe imperatively (`subscribeToModalOpen` / `getModalOpen`) to pause their RAF loops while occluded
@@ -279,7 +280,7 @@ Vitest is configured with the `node` environment by default ([vitest.config.ts](
 
 - `src/app/api/__tests__/revalidate.test.ts`
 - `src/app/api/__tests__/unlock.test.ts`
-- `src/lib/__tests__/api.test.ts`
+- `src/lib/__tests__/route-security.test.ts`
 - `src/lib/__tests__/color.test.ts`
 - `src/lib/__tests__/json-ld.test.ts`
 - `src/lib/__tests__/modal-store.test.ts`

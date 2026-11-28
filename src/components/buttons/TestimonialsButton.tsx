@@ -27,11 +27,7 @@ export default function TestimonialsButton({ instant = false }: { instant?: bool
       onClick={() =>
         scrollToElement(document.getElementById('testimonials'), prefersReduced)
       }
-      style={{
-        background:  'var(--color-surface-blur)',
-        borderColor: 'var(--color-glass-border)',
-      }}
-      className="inline-flex items-center justify-center h-11 px-4 rounded-pill cursor-pointer border border-solid text-text-primary backdrop-blur-md"
+      className="inline-flex items-center justify-center h-11 px-4 rounded-pill cursor-pointer border border-solid border-glass-border bg-surface-blur text-text-primary backdrop-blur-md"
     >
       <span className="btn-label leading-none">Echoes about me</span>
     </m.button>

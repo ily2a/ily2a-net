@@ -132,7 +132,7 @@ export default function SmoothCursor() {
           so the -50% offset can't share that transform. */}
       <div className="-translate-x-1/2 -translate-y-1/2">
       <m.div
-        className="flex items-center justify-center overflow-hidden backdrop-blur-[20px] backdrop-saturate-300"
+        className="flex items-center justify-center overflow-hidden bg-amethyst-400/20 border border-amethyst-400/40 shadow-glass-edge backdrop-blur-[20px] backdrop-saturate-300"
         animate={{
           width:        isHovering ? 120 : 16,
           height:       isHovering ? 36  : 16,
@@ -140,11 +140,6 @@ export default function SmoothCursor() {
           borderRadius: isHovering ? RADII.PILL : 9999,
         }}
         transition={SPRING_SNAP}
-        style={{
-          background: 'color-mix(in srgb, var(--color-amethyst-400) 20%, transparent)',
-          border:     '1px solid color-mix(in srgb, var(--color-amethyst-400) 40%, transparent)',
-          boxShadow:  'inset 0 1px 0 0 var(--color-glass-border), inset 0 -1px 0 0 var(--color-glass-bg)',
-        }}
       >
         <AnimatePresence>
           {isHovering && (

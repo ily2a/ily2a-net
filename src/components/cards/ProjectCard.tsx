@@ -93,8 +93,7 @@ const ProjectCard = memo(function ProjectCard({ project, priority = false }: { p
       whileFocus="hover"
       whileTap={isTouch ? { scale: 0.97 } : undefined}
       transition={{ duration: 0.15, ease: EASE_OUT }}
-      style={{ touchAction: 'manipulation' }}
-      className="block no-underline"
+      className="block no-underline touch-manipulation"
       data-cursor-label="View project"
     >
       {/* ── Image + overlay container ── */}
@@ -149,12 +148,12 @@ const ProjectCard = memo(function ProjectCard({ project, priority = false }: { p
             {/* react-doctor-disable-next-line react-doctor/no-redundant-roles */}
             <ul className="project-card__tags" role="list">
               {project.tags?.map((tag) => (
-                <li key={tag} className="project-card__tag">{tag}</li>
+                <li key={tag} className="project-card__tag text-caption">{tag}</li>
               ))}
             </ul>
             <div className="project-card__text">
               <h3 className="project-card__title heading-2">{project.title}</h3>
-              <p className="project-card__subtitle">{project.description}</p>
+              <p className="project-card__subtitle text-md">{project.description}</p>
             </div>
           </m.div>
         </div>
@@ -164,7 +163,7 @@ const ProjectCard = memo(function ProjectCard({ project, priority = false }: { p
         {/* react-doctor-disable-next-line react-doctor/no-redundant-roles */}
         <ul className="tab:hidden absolute bottom-3 left-3 right-3 flex gap-[6px] flex-wrap z-[2] list-none p-0 m-0" role="list">
           {project.tags?.map((tag) => (
-            <li key={tag} className="project-card__tag">{tag}</li>
+            <li key={tag} className="project-card__tag text-caption">{tag}</li>
           ))}
         </ul>
 
@@ -178,7 +177,7 @@ const ProjectCard = memo(function ProjectCard({ project, priority = false }: { p
       {/* ── Mobile: title + subtitle below image — hidden on desktop ── */}
       <div className="tab:hidden pt-[10px] px-1 pb-0 flex flex-col gap-2">
         <h3 className="project-card__title heading-2">{project.title}</h3>
-        <p className="project-card__subtitle">{project.description}</p>
+        <p className="project-card__subtitle text-md">{project.description}</p>
       </div>
 
     </MotionLink>

@@ -21,7 +21,7 @@ const GlassSurface = ({
   style = EMPTY_STYLE,
 }: GlassSurfaceProps) => (
   <div
-    className="relative overflow-hidden bg-surface/35 backdrop-blur-[20px] backdrop-saturate-300 shadow-[inset_0_1px_0_0_var(--color-glass-border),inset_0_-1px_0_0_var(--color-glass-bg)]"
+    className="relative overflow-hidden bg-surface/35 backdrop-blur-[20px] backdrop-saturate-300 shadow-glass-edge"
     style={{
       ...style,
       width:        typeof width        === 'number' ? `${width}px`        : width,

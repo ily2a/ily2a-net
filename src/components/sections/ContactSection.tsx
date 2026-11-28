@@ -60,8 +60,7 @@ export default function ContactSection() {
 
         {/* ── Contact card ── */}
         <m.div
-          className="relative flex flex-col gap-10 rounded-glass p-6 tab:p-10 desk:flex-row desk:items-center desk:justify-between desk:p-14 overflow-hidden bg-glass-bg backdrop-blur-[32px] backdrop-saturate-[180%] border border-glass-border"
-          style={{ boxShadow: 'var(--shadow-glass-card)' }}
+          className="relative flex flex-col gap-10 rounded-glass p-6 tab:p-10 desk:flex-row desk:items-center desk:justify-between desk:p-14 overflow-hidden bg-glass-bg backdrop-blur-[32px] backdrop-saturate-[180%] border border-glass-border shadow-glass-card"
           {...fadeUp(0.1)}
         >
           <div className="absolute inset-0 pointer-events-none" aria-hidden="true">

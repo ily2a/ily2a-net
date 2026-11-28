@@ -88,7 +88,7 @@ export function DeviceFrame({ device, screen, url, children }: DeviceFrameProps)
     <div
       // Read by the demo-hover: variant, which keeps hover off inside a phone.
       data-device={device}
-      className={`mx-auto w-full border border-glass-border bg-surface shadow-[0_8px_32px_var(--color-shadow-strong)] ${
+      className={`mx-auto w-full border border-glass-border bg-surface shadow-elevated ${
         phone ? 'rounded-[56px] p-2.5' : 'overflow-hidden rounded-glass'
       }`}
       // The whole frame fits on screen; the phone bezel also hugs its screen.

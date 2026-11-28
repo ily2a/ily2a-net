@@ -68,14 +68,12 @@ export default function MobileContactButton({ onClick, 'aria-current': ariaCurre
             animate={{ scale: 4, opacity: 0 }}
             transition={{ duration: 0.3, ease: EASE_OUT }}
             onAnimationComplete={() => setRipples((prev) => prev.filter((r) => r.key !== ripple.key))}
+            className="absolute rounded-full bg-amethyst-100"
             style={{
-              position: 'absolute',
               width: `${ripple.size}px`,
               height: `${ripple.size}px`,
               top: `${ripple.y}px`,
               left: `${ripple.x}px`,
-              borderRadius: '50%',
-              backgroundColor: 'var(--color-amethyst-100)',
             }}
           />
         ))}
