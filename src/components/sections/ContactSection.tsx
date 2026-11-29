@@ -44,7 +44,7 @@ export default function ContactSection() {
   return (
     <section id="contact" tabIndex={-1} className="outline-none w-full relative overflow-hidden flex justify-center px-5 pt-7 pb-[124px] tab:px-10 tab:pt-8 desk:px-14 desk:pt-10 xl:px-20">
       {/* ── WebGL background (shared with Testimonials) ── */}
-      <div className="absolute inset-0 opacity-15">
+      <div className="absolute inset-0 opacity-35">
         <TestimonialsBg />
       </div>
 
