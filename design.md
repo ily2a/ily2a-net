@@ -144,7 +144,8 @@ inlining a one-off scale.
 
 ## Spacing, Radius & Breakpoints
 
-Spacing uses the default Tailwind scale. Cards pad `p-5` on mobile, `tab:p-6` up.
+Spacing uses the default Tailwind scale. Cards (`.testimonial-card`, `.cap-card`)
+pad `p-5` on mobile, `tab:p-6` up; the contact card steps `p-6 → tab:p-10 → desk:p-14`.
 
 Radius tokens (`globals.css` `@theme` → `rounded-*`; JS mirrors in `constants/tokens.ts` as `RADII`):
 
@@ -330,8 +331,10 @@ Text inputs restore the native text cursor; keyboard focus restores
 
 ## WebGL Backgrounds
 
-OGL-driven shader backgrounds (`HeroBg`, `ContactBg`, `TestimonialsVeil` via
-lazy `TestimonialsBg`, `NotFoundPasswordBg`) share `useWebGLBackground`: pauses
+OGL-driven shader backgrounds (`HeroBg`, `ContactBg` inside the contact card,
+`TestimonialsVeil` via lazy `TestimonialsBg` — full strength behind Testimonials,
+`opacity-35` behind the Contact section — and `NotFoundPasswordBg`) share
+`useWebGLBackground`: pauses
 RAF when off-screen, tab-hidden, or modal-occluded (via the framework-agnostic
 `modal-store`); honors reduced motion; rebuilds on GL context loss. Hero /
 Contact / NotFoundPassword cap DPR at 1.5; `TestimonialsVeil` hard-codes

@@ -102,19 +102,17 @@ src/
 │   │   └── unlock/       # Password gate unlock endpoint
 │   └── studio/           # Embedded Sanity Studio
 ├── components/           # React components (grouped by role or feature)
-│   ├── auth/             # Password gate for protected case studies
+│   ├── auth/             # Password gate + its floating-label input
 │   ├── backgrounds/      # WebGL effect backgrounds
 │   ├── booking/          # Cal.com booking trigger + dialog
-│   ├── branding/         # Logo mark
 │   ├── buttons/          # Button and CTA components
-│   ├── cards/            # Project cards
 │   ├── effects/          # Cursor, glass, spotlight, text-reveal effects
 │   ├── errors/           # Error boundary wrappers
-│   ├── form/             # Form inputs
-│   ├── nav/              # Navigation components
+│   ├── nav/              # Navbar, floating nav, logo, ToC, scroll helpers
 │   ├── portable-text/    # Sanity Portable Text renderers
 │   ├── providers/        # App-level providers (motion, analytics)
-│   └── sections/         # Home page section components
+│   └── sections/         # Home page sections + ProjectCard
+├── demos/                # Live coded demos embedded in case studies (catalog, registry, device frames)
 ├── sanity/               # env, client, live fetch, GROQ queries, image helpers, schemaTypes, structure
 ├── lib/                  # API route security, scroll, color, modal store, …
 ├── hooks/                # Custom React hooks
@@ -128,7 +126,11 @@ Case studies are managed in Sanity. Each document includes:
 
 - **Meta** — title, slug, client, role, timeline, platform, industry, short description, tags, unique display `order`, `coverImage` (+ required alt), `cardImageDefault` / `cardImageHover`, `isPasswordProtected`
 - **Context** — brief, problem statement, goals, UX strategy (rich text)
-- **Content** — flexible body blocks (text + images with required alt / optional caption), Figma embed URL
+- **Content** — flexible body blocks (text, images with required alt / optional caption, and **Live demo** blocks), Figma embed URL
+
+### Live demos
+
+Coded, interactive prototypes (Lean onboarding, BARE planner, MyFridays donor) live in [src/demos/](src/demos/), with their assets in `public/demos/`. [catalog.ts](src/demos/catalog.ts) lists each demo's id, title, frames (phone / browser) and design size; it has no React imports, so the Studio's **Live demo** block reads it to build its picker. [registry.tsx](src/demos/registry.tsx) maps each id to a lazily loaded component (the build fails if an id has no component), and [LiveDemo.tsx](src/demos/LiveDemo.tsx) renders it in a device frame once it nears the viewport. To add a demo: build it under `src/demos/<id>/`, add it to the catalog and the registry, then place a Live demo block in the case study.
 
 To manage content, visit `/studio` in the browser or run the Sanity Studio locally:
 ```bash
@@ -152,7 +154,7 @@ GROQ queries live in [src/sanity/lib/queries.ts](src/sanity/lib/queries.ts). Con
 **Layout & Navigation**
 - **FloatingNav** — fixed bottom navbar with spring animation
 - **Navbar** / **NavbarButton** — top navbar with glass surface and scroll-aware behaviour
-- **GlassSurface** — navbar glass surface (`bg-surface/35`, blur 20px / saturate 300) — denser than card/panel glass; see design.md
+- **GlassSurface** — navbar glass surface (`bg-surface/35`, blur 20px / saturate 300, fixed `h-16` + `rounded-glass`; caller sizes it via `className`) — denser than card/panel glass; see design.md
 - **Logo** — animated logo mark
 - **BackToTop** — scroll-to-top utility
 
@@ -160,8 +162,8 @@ GROQ queries live in [src/sanity/lib/queries.ts](src/sanity/lib/queries.ts). Con
 - **HeroSection** — hero with entrance animations (played once per session)
 - **CraftSection** — featured projects grid on the home page
 - **CapabilitiesSection** — services / capabilities list
-- **TestimonialsSection** — client testimonials carousel
-- **ContactSection** — contact card: Book a call CTA, email (copy-to-clipboard), LinkedIn and X
+- **TestimonialsSection** — client testimonials grid
+- **ContactSection** — contact card: Book a call CTA, email (copy-to-clipboard), LinkedIn and X; the section reuses the testimonials WebGL veil behind it at 35% opacity
 
 **Project Cards**
 - **ProjectCard** — hover card with blur overlay and image swap; handles both desktop and touch layouts
@@ -187,7 +189,7 @@ GROQ queries live in [src/sanity/lib/queries.ts](src/sanity/lib/queries.ts). Con
 - **SmoothCursor** — custom cursor with tight spring tracking (`SPRING_CURSOR`); expands to a labeled pill on `data-cursor-label` hover (desktop pointer only; off when `prefers-reduced-motion`)
 - **SpotlightLayer** — radial-gradient overlay painted at the `--mx` / `--my` position that `useSpotlight` tracks; the visual half of the cursor-spotlight effect, co-located so the gradient radius/color live in one place (shared by SpotlightButton, BackToTop, …)
 - **HeroBg** — WebGL (OGL) shader background for the hero section; DPR capped at 1.5 for mobile INP. A CSS gradient placeholder shows until the canvas paints its first frame (`onFirstFrame`), then crossfades out — avoids a late background pop-in on cold load and stays visible as a fallback if WebGL never renders
-- **ContactBg** — WebGL (OGL) aurora-style background for the contact section
+- **ContactBg** — WebGL (OGL) aurora-style background inside the contact card
 - **NotFoundPasswordBg** — WebGL (OGL) background shared by the 404 and password-gate pages
 - **TestimonialsBg** — lazy-loaded wrapper that defers `TestimonialsVeil` until needed
 - **TestimonialsVeil** — WebGL (OGL) dark veil overlay for the testimonials section
@@ -213,7 +215,8 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 - **Brand palette** — `amethyst-*` (50–950)
 - **Background** — `#0D1012`
 - **Text** — `#F3F5F6`
-- **Shadows** — `shadow-glass-card` (glass cards), `shadow-glass-edge` (navbar glass, cursor), `shadow-elevated` (prototype embed, demo device frames)
+- **Shadows** — `shadow-glass-card` (glass cards), `shadow-glass-edge` (navbar glass, cursor), `shadow-elevated` (prototype embed, demo device frames), `--shadow-cta-glow` / `--shadow-cta-pressed` (Book a call CTA, read by Motion)
+- **Radius** — `rounded-pill` 8px (buttons, tags, chips), `rounded-input` 10px, `rounded-button-inset` 7px, `rounded-glass` 12px (cards, panels, media), `rounded-full` for circles/capsules; no other steps
 - **Breakpoints** — `sm: 390px`, `mobile: 600px`, `tab: 730px`, `md: 810px`, `desk: 1088px`, `lg: 1200px`, `xl: 1440px` (all mirrored in JS via `BREAKPOINTS` in [tokens.ts](src/constants/tokens.ts))
 
 ## Constants
@@ -292,6 +295,7 @@ Vitest is configured with the `node` environment by default ([vitest.config.ts](
 - `src/data/__tests__/testimonials.test.ts`
 - `src/components/buttons/__tests__/BackToTop.test.tsx`
 - `src/components/booking/__tests__/BookingButton.test.tsx`
+- `src/demos/bare-planner/__tests__/data.test.ts`
 
 Components/hooks that need a DOM should add `// @vitest-environment jsdom` at the top of the test file — the default `node` environment stays fast for helper-level unit tests. Vitest 5 uses Vite’s Oxc JSX transform (`oxc.jsx.runtime: 'automatic'` in [vitest.config.ts](vitest.config.ts)).
 
