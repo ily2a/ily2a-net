@@ -258,7 +258,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
 
             {/* Cover image */}
             {coverUrl && (
-              <div className="w-full rounded-xl overflow-hidden">
+              <div className="w-full rounded-glass overflow-hidden">
                 <Image
                   src={coverUrl}
                   alt={data.coverImage?.alt || data.title}

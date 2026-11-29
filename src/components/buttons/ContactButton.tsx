@@ -76,7 +76,7 @@ export default function ContactButton({ onClick, 'aria-current': ariaCurrent }: 
           style={{ background: GRADIENT }}
         />
       ))}
-      <div className="absolute rounded-button-inset [inset:1px] bg-gradient-to-b from-surface to-background" />
+      <div className="absolute rounded-button-inset [inset:1px] bg-linear-to-b from-surface to-background" />
       <span className="btn-label relative z-[1] pointer-events-none text-text-primary">
         Contact
       </span>

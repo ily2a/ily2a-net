@@ -2,7 +2,6 @@
 
 import { Renderer, Program, Mesh, Triangle } from 'ogl'
 import { useEffect, useRef, type RefObject } from 'react'
-import { AMETHYST } from '@/constants/tokens'
 import { hexToRgbNormalized } from '@/lib/color'
 import { useWebGLBackground, type WebGLBackgroundContext } from '@/hooks/useWebGLBackground'
 
@@ -113,13 +112,6 @@ void main() {
 `
 
 interface ContactBgProps {
-  colorStops?: string[]
-  amplitude?: number
-  blend?: number
-  speed?: number
-}
-
-interface ContactBgState {
   colorStops: string[]
   amplitude: number
   blend: number
@@ -127,12 +119,12 @@ interface ContactBgState {
 }
 
 export default function ContactBg({
-  colorStops = [AMETHYST[950], AMETHYST[700], AMETHYST[400]],
-  amplitude = 1.0,
-  blend = 0.5,
-  speed = 1.0,
+  colorStops,
+  amplitude,
+  blend,
+  speed,
 }: ContactBgProps) {
-  const propsRef = useRef<ContactBgState>({ colorStops, amplitude, blend, speed })
+  const propsRef = useRef<ContactBgProps>({ colorStops, amplitude, blend, speed })
   // Sync props into the ref in an effect (not during render) so the RAF loop
   // always sees the latest values without violating React's render purity.
   useEffect(() => {
@@ -147,7 +139,7 @@ export default function ContactBg({
 
 // Builds the ogl aurora renderer/program/mesh and returns the lifecycle contract
 // for useWebGLBackground. Live props are read from propsRef inside render().
-function setupContactBg(container: HTMLElement, propsRef: RefObject<ContactBgState>): WebGLBackgroundContext {
+function setupContactBg(container: HTMLElement, propsRef: RefObject<ContactBgProps>): WebGLBackgroundContext {
   // antialias:false + capped dpr — fragment-bound shader doesn't benefit from
   // MSAA and full retina pixel work is wasted on a soft gradient effect.
   const renderer = new Renderer({

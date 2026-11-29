@@ -52,7 +52,7 @@ const overlayVariants: Variants = {
 
 const contentVariants: Variants = {
   rest:  { opacity: 0, y: 12 },
-  hover: { opacity: 1, y: 0, transition: { duration: 0.3, ease: EASE_OUT, delay: 0.1 } },
+  hover: { opacity: 1, y: 0, transition: { duration: 0.2, ease: EASE_OUT, delay: 0.1 } },
 }
 
 const hoverImgVariants: Variants = {
@@ -100,7 +100,7 @@ const ProjectCard = memo(function ProjectCard({ project, priority = false }: { p
       <div className="relative aspect-[16/10] w-full">
 
         {/* Image wrapper */}
-        <div className="absolute inset-0 rounded-xl overflow-hidden">
+        <div className="absolute inset-0 rounded-glass overflow-hidden">
           {/* Default image */}
           {project.cardImageDefault && (
             <Image
@@ -136,7 +136,7 @@ const ProjectCard = memo(function ProjectCard({ project, priority = false }: { p
         </div>
 
         {/* Desktop: blur/scrim overlay — sibling of image, never scaled */}
-        <div className="hidden tab:block absolute inset-0 rounded-xl overflow-hidden pointer-events-none">
+        <div className="hidden tab:block absolute inset-0 rounded-glass overflow-hidden pointer-events-none">
           <m.div className="project-card__blur" aria-hidden="true" variants={overlayVariants}>
             {BLUR_LAYERS.map((layer) => (
               <div key={layer.blur} className="project-card__blur-layer" style={layer.style} />
@@ -169,8 +169,8 @@ const ProjectCard = memo(function ProjectCard({ project, priority = false }: { p
 
         {/* Edge ring — top sibling so the 1px outline paints above the image.
             (An outline on the image wrapper sits under the absolutely-positioned
-            <Image> fills and never shows.) Traces the same rounded-xl edge. */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-xl img-outline z-[4]" />
+            <Image> fills and never shows.) Traces the same rounded-glass edge. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-glass img-outline z-[4]" />
 
       </div>
 

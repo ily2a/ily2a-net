@@ -1,34 +1,14 @@
-import type { CSSProperties, ReactNode } from 'react'
-import { RADII } from '@/constants/tokens'
-
-// Stable empty default so an omitted `style` prop keeps the same reference
-// across renders instead of allocating a fresh object each time.
-const EMPTY_STYLE: CSSProperties = {}
+import type { ReactNode } from 'react'
 
 interface GlassSurfaceProps {
   children?: ReactNode
-  width?: number | string
-  height?: number | string
-  borderRadius?: number | string
-  style?: CSSProperties
+  className?: string
 }
 
-const GlassSurface = ({
-  children,
-  width = '100%',
-  height = 64,
-  borderRadius = RADII.GLASS,
-  style = EMPTY_STYLE,
-}: GlassSurfaceProps) => (
-  <div
-    className="relative overflow-hidden bg-surface/35 backdrop-blur-[20px] backdrop-saturate-300 shadow-glass-edge"
-    style={{
-      ...style,
-      width:        typeof width        === 'number' ? `${width}px`        : width,
-      height:       typeof height       === 'number' ? `${height}px`       : height,
-      borderRadius: typeof borderRadius === 'number' ? `${borderRadius}px` : borderRadius,
-    }}
-  >
+// Navbar glass recipe (denser than the card glass in globals.css). Sizing comes
+// from the caller via className; height and radius are fixed by the recipe.
+const GlassSurface = ({ children, className = '' }: GlassSurfaceProps) => (
+  <div className={`relative overflow-hidden h-16 rounded-glass bg-surface/35 backdrop-blur-[20px] backdrop-saturate-300 shadow-glass-edge ${className}`}>
     <div className="relative z-[1] flex items-center justify-center w-full h-full">
       {children}
     </div>

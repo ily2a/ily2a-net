@@ -11,14 +11,14 @@ const CARDS = [
     title: 'Product Design',
     icon: '/capabilities-icons/cube.png',
     description: 'Discovery to shipped product. Complex flows, scalable systems.',
-    gradient: 'linear-gradient(90deg, var(--color-amethyst-400), var(--color-amethyst-700), transparent)',
+    divider: 'from-amethyst-400 via-amethyst-700',
     tags: ['Mobile & Web Apps', 'SaaS', 'Design Systems', 'Complex Flows', 'End-to-end'],
   },
   {
     title: 'Design Engineering',
     icon: '/capabilities-icons/drop.png',
     description: 'I close the gap between design and code. Zero handoff friction.',
-    gradient: 'linear-gradient(90deg, var(--color-amethyst-600), var(--color-amethyst-900), transparent)',
+    divider: 'from-amethyst-600 via-amethyst-900',
     tags: ['Figma-to-code', 'Coded Prototypes', 'Motion & Interaction', 'Production UI'],
   },
 ]
@@ -62,7 +62,7 @@ function SpotlightCard({ children }: { children?: ReactNode }) {
   return (
     <div
       ref={ref}
-      className="cap-card rounded-xl"
+      className="cap-card rounded-glass"
       onMouseMove={onMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
@@ -92,7 +92,7 @@ function Tags({ items }: { items: string[] }) {
   return (
     <ul className="flex flex-wrap gap-2 list-none p-0 m-0">
       {items.map((item) => (
-        <li key={item} className="inline-flex items-center px-3 py-[5px] border border-text-subtle rounded-lg text-tag text-text-primary">
+        <li key={item} className="inline-flex items-center px-3 py-[5px] border border-text-subtle rounded-pill text-tag text-text-primary">
           {item}
         </li>
       ))}
@@ -132,7 +132,7 @@ export default function CapabilitiesSection() {
                     <Image src={card.icon} alt="" aria-hidden="true" width={40} height={40} sizes="40px" className="w-10 h-10 object-contain shrink-0" />
                     <h3 className="heading-sub text-text-primary">{card.title}</h3>
                   </div>
-                  <hr className="h-[6px] border-0 rounded-sm m-0" style={{ background: card.gradient }} aria-hidden="true" />
+                  <hr className={`h-[6px] border-0 rounded-full m-0 bg-linear-to-r ${card.divider} to-transparent`} aria-hidden="true" />
                 </div>
                 <p className="text-body-card text-brand">{card.description}</p>
                 <Tags items={card.tags} />
@@ -157,7 +157,7 @@ export default function CapabilitiesSection() {
                 <Image src="/capabilities-icons/arrow.png" alt="" aria-hidden="true" width={40} height={40} sizes="40px" className="w-10 h-10 object-contain shrink-0" />
                 <h3 className="heading-sub text-text-primary">Skills</h3>
               </div>
-              <hr className="h-[6px] border-0 rounded-sm m-0 bg-gradient-to-r from-amethyst-400 via-amethyst-700 to-transparent" aria-hidden="true" />
+              <hr className="h-[6px] border-0 rounded-full m-0 bg-linear-to-r from-amethyst-400 via-amethyst-700 to-transparent" aria-hidden="true" />
             </div>
             <div className="flex flex-col gap-3">
               {SKILL_GROUPS.map((group) => (
@@ -177,12 +177,12 @@ export default function CapabilitiesSection() {
                 <Image src="/capabilities-icons/brain.png" alt="" aria-hidden="true" width={40} height={40} sizes="40px" className="w-10 h-10 object-contain shrink-0" />
                 <h3 className="heading-sub text-text-primary">Tools</h3>
               </div>
-              <hr className="h-[6px] border-0 rounded-sm m-0 bg-gradient-to-r from-amethyst-500 via-amethyst-900 to-transparent" aria-hidden="true" />
+              <hr className="h-[6px] border-0 rounded-full m-0 bg-linear-to-r from-amethyst-500 via-amethyst-900 to-transparent" aria-hidden="true" />
             </div>
             <p className="text-body-card text-brand">The stack I work in daily</p>
             <ul className="flex flex-wrap gap-2 list-none p-0 m-0">
               {TOOLS.map((tool) => (
-                <li key={tool.name} className="inline-flex items-center gap-[6px] px-3 py-[5px] border border-text-subtle rounded-lg text-tag text-text-primary">
+                <li key={tool.name} className="inline-flex items-center gap-[6px] px-3 py-[5px] border border-text-subtle rounded-pill text-tag text-text-primary">
                   <Image src={tool.logo} alt="" aria-hidden="true" width={16} height={16} sizes="16px" className="w-4 h-4 object-contain shrink-0" />
                   {tool.name}
                 </li>

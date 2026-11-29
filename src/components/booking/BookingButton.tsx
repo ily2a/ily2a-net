@@ -267,7 +267,7 @@ export default function BookingButton({ static: isStatic = false, className = ''
         animate={{
           opacity: 1,
           scale: 1,
-          boxShadow: '0 10px 30px -10px color-mix(in oklch, var(--color-amethyst-400) 55%, transparent), inset 0 0 0 1px var(--color-spotlight)',
+          boxShadow: 'var(--shadow-cta-glow)',
         }}
         whileHover={{
           ...HOVER_LIFT,
@@ -276,7 +276,7 @@ export default function BookingButton({ static: isStatic = false, className = ''
         }}
         whileTap={{
           y: 0,
-          boxShadow: 'inset 0 0 0 1px var(--color-brand), inset 0 3px 6px var(--color-brand), inset 0 -3px 6px var(--color-brand), inset 3px 0 6px var(--color-brand), inset -3px 0 6px var(--color-brand)',
+          boxShadow: 'var(--shadow-cta-pressed)',
           transition: SPRING_SNAP,
         }}
         transition={{ ...SPRING_ENTRANCE, delay: isStatic ? 0 : HERO_BUTTON_DELAY }}

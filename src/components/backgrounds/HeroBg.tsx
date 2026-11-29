@@ -3,7 +3,6 @@
 import { useEffect, useRef } from 'react'
 import { Renderer, Program, Mesh, Triangle } from 'ogl'
 import { useWebGLBackground } from '@/hooks/useWebGLBackground'
-import { AMETHYST } from '@/constants/tokens'
 import { hexToRgbNormalized } from '@/lib/color'
 
 const MAX_COLORS = 8
@@ -106,21 +105,21 @@ void main() {
 }
 `
 
-const prepStops = (stops?: string[]): { arr: [number, number, number][]; count: number } => {
-  const base = (stops && stops.length ? stops : [AMETHYST[950], AMETHYST[400]]).slice(0, MAX_COLORS)
+const prepStops = (stops: string[]): { arr: [number, number, number][]; count: number } => {
+  const base = stops.slice(0, MAX_COLORS)
   // The loops below pad `base` to exactly MAX_COLORS entries, so every index
   // read here is in-bounds; the non-null assertions just satisfy the compiler.
   if (base.length === 1) base.push(base[0]!)
   while (base.length < MAX_COLORS) base.push(base[base.length - 1]!)
   const arr: [number, number, number][] = []
   for (let i = 0; i < MAX_COLORS; i++) arr.push(hexToRgbNormalized(base[i]!))
-  const count = Math.max(2, Math.min(MAX_COLORS, stops?.length ?? 2))
+  const count = Math.max(2, Math.min(MAX_COLORS, stops.length))
   return { arr, count }
 }
 
 interface HeroBgProps {
   onFirstFrame?: () => void
-  gradientColors?: string[]
+  gradientColors: string[]
   angle?: number
   noise?: number
   blindCount?: number

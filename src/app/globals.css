@@ -73,6 +73,17 @@
     inset 0 -1px 0 0 var(--color-glass-bg);
   /* Plain lifted frame — craft prototype embed and live-demo device frames. */
   --shadow-elevated: 0 8px 32px var(--color-shadow-strong);
+  /* "Book a call" CTA — resting amethyst glow, and the inset press state.
+     Read by Motion in BookingButton (animate / whileTap). */
+  --shadow-cta-glow:
+    0 10px 30px -10px color-mix(in oklch, var(--color-amethyst-400) 55%, transparent),
+    inset 0 0 0 1px var(--color-spotlight);
+  --shadow-cta-pressed:
+    inset 0 0 0 1px var(--color-brand),
+    inset 0 3px 6px var(--color-brand),
+    inset 0 -3px 6px var(--color-brand),
+    inset 3px 0 6px var(--color-brand),
+    inset -3px 0 6px var(--color-brand);
 
   /* ─── Breakpoints ─────────────────────────────────────────── */
   --breakpoint-sm:     390px;
@@ -207,7 +218,7 @@ section:focus-visible {
 .text-field-input { @apply font-sans text-base; }
 .text-notice     { @apply text-sm; }
 /* Inline <code> in portable text — relative em keeps it nested to surrounding type */
-.text-inline-code { @apply rounded-md border border-glass-border bg-glass-bg px-1.5 py-0.5 font-mono text-[0.85em] text-text-primary [overflow-wrap:anywhere]; }
+.text-inline-code { @apply rounded-pill border border-glass-border bg-glass-bg px-1.5 py-0.5 font-mono text-[0.85em] text-text-primary [overflow-wrap:anywhere]; }
 
 /* Form microcopy — inline field validation */
 .text-form-error { @apply text-[12px]; }
@@ -270,7 +281,7 @@ section:focus-visible {
 
 .project-card__tag {
   /* Type comes from .text-caption in the JSX. */
-  @apply inline-flex items-center min-h-7 px-[10px] text-background bg-brand rounded-lg;
+  @apply inline-flex items-center min-h-7 px-[10px] text-background bg-brand rounded-pill;
 }
 
 .project-card__text {

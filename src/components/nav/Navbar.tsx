@@ -1,20 +1,18 @@
 'use client'
 
-import { memo, type CSSProperties } from 'react'
+import { memo } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import Logo from '@/components/nav/Logo'
 import NavbarButton from '@/components/buttons/NavbarButton'
 import ContactButton from '@/components/buttons/ContactButton'
 import MobileContactButton from '@/components/buttons/MobileContactButton'
 import GlassSurface from '@/components/effects/GlassSurface'
-import { RADII } from '@/constants/tokens'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useActiveSection } from '@/hooks/useActiveSection'
 import { scrollToElement } from '@/lib/scroll'
 
-// Hoisted to module level — avoids recreating style objects on every render.
-const GLASS_STYLE_MOBILE: CSSProperties  = { maxWidth: '440px', minWidth: 'auto',  flexShrink: 0, boxSizing: 'border-box' }
-const GLASS_STYLE_DESKTOP: CSSProperties = { maxWidth: 'none',  minWidth: '472px', flexShrink: 0, boxSizing: 'border-box' }
+const GLASS_CLASS_MOBILE  = 'w-[calc(100vw-32px)] max-w-[440px] shrink-0 box-border'
+const GLASS_CLASS_DESKTOP = 'w-[472px] min-w-[472px] shrink-0 box-border'
 
 const VALID_SECTIONS = new Set(['hero', 'work', 'capabilities', 'contact'])
 
@@ -49,12 +47,7 @@ const Navbar = memo(function Navbar({ isMobile = false }: { isMobile?: boolean }
   }
 
   return (
-    <GlassSurface
-      width={isMobile ? 'calc(100vw - 32px)' : '472px'}
-      height={64}
-      borderRadius={RADII.GLASS}
-      style={isMobile ? GLASS_STYLE_MOBILE : GLASS_STYLE_DESKTOP}
-    >
+    <GlassSurface className={isMobile ? GLASS_CLASS_MOBILE : GLASS_CLASS_DESKTOP}>
       <nav
         aria-label="Main navigation"
         className="inline-flex items-center justify-center gap-4 w-full h-full py-2 px-6 box-border"

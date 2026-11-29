@@ -155,11 +155,12 @@ Radius tokens (`globals.css` `@theme` → `rounded-*`; JS mirrors in `constants/
 | `button-inset` | 7px | 1px-inset fill inside an 8px pill |
 | `glass` | 12px | Glass cards / panels (`rounded-glass`); also `GlassSurface` default |
 
-`.testimonial-card` / `.cap-card`, `ProjectCard`, the loading skeleton cards and
-portable-text images use Tailwind `rounded-xl` in JSX (same 12px intent as
-`rounded-glass`). Tags use `rounded-lg`. No other radius is in use: framed
-media such as the craft prototype embed takes `rounded-glass`, never an
-off-scale step like `rounded-2xl`.
+Cards, panels and framed media (`.testimonial-card`, `.cap-card`, `ProjectCard`,
+skeleton cards, portable-text images, the craft cover and prototype embed) take
+`rounded-glass`. Tags, the inline-code chip, skeleton text lines and the skip
+link take `rounded-pill`. Circles and capsules (avatars, spinner, ripple, the
+6px capability divider bars) take `rounded-full`. No other radius is in use:
+never Tailwind steps like `rounded-sm`/`md`/`lg`/`xl`/`2xl`.
 
 Breakpoints are custom tokens — mirror them in `tokens.ts` (`BREAKPOINTS`) when a
 layout decision is made in JS rather than CSS:
@@ -203,11 +204,15 @@ card and craft sidebar via the same tokens):
 - Fill `bg-surface/35`, `backdrop-blur-[20px] backdrop-saturate-300`
 - Inset edge highlights via `shadow-glass-edge` (glass-border top / glass-bg
   bottom, no drop); the custom cursor pill reuses it
-- Default radius `RADII.GLASS` (`12px`)
+- Fixed `h-16` + `rounded-glass` (`12px`); the caller sizes it via `className`
 
 **Elevated frame** (`shadow-elevated`, `0 8px 32px var(--color-shadow-strong)`):
 a plain lifted drop with no glass edges, for the craft prototype embed and the
 live-demo device frames.
+
+**CTA shadows** (`--shadow-cta-glow`, `--shadow-cta-pressed`): the "Book a call"
+resting amethyst glow and its inset press state. Motion reads them as
+`var(--shadow-cta-*)`; never inline a shadow recipe in a component.
 
 **ProjectCard** uses a 7-layer stacked `backdrop-filter` blur ladder
 (0.5/1/2/4/8/16/32) for its progressive-blur reveal. This is deliberate — do not

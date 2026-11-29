@@ -27,7 +27,7 @@ export default function TestimonialsSection() {
           {TESTIMONIALS.map(({ name, role, avatar, quote, wide }) => (
             <article
               key={name}
-              className={`testimonial-card rounded-xl${wide ? ' col-span-full' : ''}`}
+              className={`testimonial-card rounded-glass${wide ? ' col-span-full' : ''}`}
             >
               <div className="flex items-center gap-3">
                 <Image
