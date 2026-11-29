@@ -12,7 +12,7 @@ import type { SanityImageObject } from '@sanity/image-url'
 import { urlFor, displayHeightFor, type SanityImageDimensions } from '@/sanity/lib/image'
 import { toId } from '@/lib/portable-text'
 import PortableTextLink from '@/components/portable-text/PortableTextLink'
-import LiveDemo from '@/components/demos/LiveDemo'
+import LiveDemo from '@/demos/LiveDemo'
 import { BREAKPOINTS } from '@/constants/tokens'
 
 const BODY_IMAGE_SIZES = `(max-width: ${BREAKPOINTS.MOBILE}px) 100vw, (max-width: ${BREAKPOINTS.DESK}px) 90vw, 900px`

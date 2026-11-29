@@ -3,7 +3,7 @@
 import type { ElementType } from 'react'
 import Link from 'next/link'
 import { m } from 'motion/react'
-import ProjectCard, { type ProjectCardData } from '@/components/cards/ProjectCard'
+import ProjectCard, { type ProjectCardData } from '@/components/sections/ProjectCard'
 import ViewAllProjectsButton from '@/components/buttons/ViewAllProjectsButton'
 import { CRAFT_DESCRIPTION } from '@/constants/site'
 import { SPRING_SNAP, STAGGER_PARENT, STAGGER_CHILD } from '@/constants/animations'

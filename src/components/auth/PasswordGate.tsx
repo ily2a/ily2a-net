@@ -6,7 +6,7 @@ import { SPRING_SNAP, EASE_OUT } from '@/constants/animations'
 import NotFoundPasswordBg from '@/components/backgrounds/NotFoundPasswordBg'
 import FloatingNav from '@/components/nav/FloatingNav'
 import SilentErrorBoundary from '@/components/errors/SilentErrorBoundary'
-import { FloatingLabelInput } from '@/components/form/FloatingLabelInput'
+import { FloatingLabelInput } from '@/components/auth/FloatingLabelInput'
 
 const SESSION_KEY = 'cs_unlocked'
 
