@@ -8,11 +8,11 @@ import { useButtonState, type ButtonState } from '@/hooks/useButtonState'
 const STATES: ButtonState[] = ['default', 'hover', 'pressed']
 
 interface LogoProps {
-  isMobile?: boolean
+  isMobile: boolean
   onClick?: () => void
 }
 
-export default function Logo({ isMobile = false, onClick }: LogoProps) {
+export default function Logo({ isMobile, onClick }: LogoProps) {
   const router = useRouter()
   const { state, handlers } = useButtonState({ isMobile })
   // Navigate to home by default; parent can override with an onClick prop.

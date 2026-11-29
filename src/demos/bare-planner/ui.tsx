@@ -19,7 +19,7 @@ export function Svg({ src, width, height, className = '' }: { src: string; width
 }
 
 /** A fixed-colour SVG from the file, recoloured with currentColor via a CSS mask. */
-export function MaskIcon({ src, width, height, className = '' }: { src: string; width: number; height: number; className?: string }) {
+export function MaskIcon({ src, width, height, className }: { src: string; width: number; height: number; className: string }) {
   const style: CSSProperties = {
     width, height,
     maskImage: `url(${asset(src)})`, WebkitMaskImage: `url(${asset(src)})`,
@@ -123,7 +123,7 @@ export type CheckState = 'checked' | 'unchecked' | 'indeterminate'
  * DS "Checkbox", size sm, with its three states: Unchecked (grey outline),
  * Checked (mint fill, brand tick) and Indeterminate (darker mint, minus).
  */
-export function Checkbox({ state, label, onToggle, className = '' }: { state: CheckState; label: string; onToggle: () => void; className?: string }) {
+export function Checkbox({ state, label, onToggle }: { state: CheckState; label: string; onToggle: () => void }) {
   return (
     <m.button
       type="button"
@@ -133,7 +133,7 @@ export function Checkbox({ state, label, onToggle, className = '' }: { state: Ch
       onClick={onToggle}
       whileTap={{ scale: 0.9 }}
       // 44px hit area around the 20px box, without moving the layout.
-      className={`relative -m-3 flex size-11 shrink-0 items-center justify-center ${className}`}
+      className="relative -m-3 flex size-11 shrink-0 items-center justify-center"
     >
       <span
         aria-hidden
@@ -203,7 +203,7 @@ function Digit({ value }: { value: number }) {
  * that don't change stay still. A digit that comes or goes (72 → 104)
  * fades in or out at the front. Screen readers get the plain number.
  */
-function SlidingNumber({ value, suffix = '' }: { value: number; suffix?: string }) {
+function SlidingNumber({ value, suffix }: { value: number; suffix: string }) {
   const digits = String(value).split('')
   return (
     <span className="inline-flex tabular-nums" style={{ lineHeight: `${LINE}px` }}>

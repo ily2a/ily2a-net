@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useEffect, type AriaAttributes, type CSSProperties } from 'react'
+import { useRef, useEffect, type AriaAttributes } from 'react'
 import { m, animate, type AnimationPlaybackControls } from 'motion/react'
 import { SPRING_SNAP, EASE_OUT } from '@/constants/animations'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
@@ -59,11 +59,7 @@ export default function ContactButton({ onClick, 'aria-current': ariaCurrent }: 
       // Visible label span below carries the accessible name — adding aria-label
       // here would override the visible text and drift if either changes.
       aria-current={ariaCurrent}
-      className="relative inline-flex items-center justify-center p-0 w-[104px] h-11 rounded-pill overflow-visible select-none shrink-0 appearance-none border-0 bg-transparent [font:inherit]"
-      style={{
-        '--ca': '62deg',
-        WebkitTapHighlightColor: 'transparent',
-      } as CSSProperties}
+      className="relative inline-flex items-center justify-center p-0 w-[104px] h-11 rounded-pill overflow-visible select-none shrink-0 appearance-none border-0 bg-transparent [font:inherit] [--ca:62deg] [-webkit-tap-highlight-color:transparent]"
     >
       <div className={`${LAYER_CLASS} bg-surface`} />
       {/* Gradient layers fade in on hover via Motion variants */}

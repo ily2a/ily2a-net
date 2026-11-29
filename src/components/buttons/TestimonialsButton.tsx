@@ -7,7 +7,7 @@ import { useWindowWidth } from '@/hooks/useWindowWidth'
 import { BREAKPOINTS } from '@/constants/tokens'
 import { scrollToElement } from '@/lib/scroll'
 
-export default function TestimonialsButton({ instant = false }: { instant?: boolean }) {
+export default function TestimonialsButton({ instant }: { instant: boolean }) {
   const prefersReduced = usePrefersReducedMotion()
   const width          = useWindowWidth()
   const isMobile       = width > 0 && width < BREAKPOINTS.MD

@@ -50,6 +50,10 @@
   --color-scrollbar-hover: rgba(255, 255, 255, 0.15);
   --color-scrim:          rgba(0, 0, 0, 0.7);
   --color-clear:          rgba(0, 0, 0, 0); /* "transparent" in a form Motion can animate */
+  /* Form-field fill: surface pulled 40% toward the page background. */
+  --color-input-bg:       color-mix(in srgb, var(--color-surface) 60%, var(--color-background));
+  /* Capability-card cursor glow: a faint amethyst wash. */
+  --color-cap-spotlight:  color-mix(in srgb, var(--color-amethyst-400) 13%, transparent);
 
   /* ─── Radius ──────────────────────────────────────────────── */
   --radius-pill:         8px;  /* buttons / pills */
@@ -158,10 +162,15 @@ input:focus-visible, textarea:focus-visible {
 :focus-visible {
   outline: 2px solid var(--color-amethyst-400);
   outline-offset: 3px;
-  border-radius: 4px;
   /* Restore the native cursor so keyboard users know where focus is,
      even though the custom cursor hides it globally on hover devices. */
   cursor: auto !important;
+}
+/* Soft corners for the ring on elements with no radius of their own (text
+   links, ToC). In the base layer so any rounded-* utility wins: unlayered, it
+   would reshape pill buttons, cards and inputs to 4px while focused. */
+@layer base {
+  :focus-visible { border-radius: 4px; }
 }
 
 /* Section landmarks receive programmatic focus from the floating nav. The

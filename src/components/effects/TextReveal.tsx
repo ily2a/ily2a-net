@@ -10,10 +10,10 @@ interface TextRevealProps {
   className?: string
   scale?: number
   initialDelay?: number
-  instant?: boolean
+  instant: boolean
 }
 
-const TextReveal = memo(function TextReveal({ text, className, scale = 1, initialDelay = 0, instant = false }: TextRevealProps) {
+const TextReveal = memo(function TextReveal({ text, className, scale = 1, initialDelay = 0, instant }: TextRevealProps) {
   const words          = useMemo(() => text.split(' '), [text])
   const prefersReduced = usePrefersReducedMotion()
   const skip           = instant || prefersReduced

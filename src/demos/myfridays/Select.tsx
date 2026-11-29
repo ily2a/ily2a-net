@@ -25,12 +25,12 @@ interface SelectProps {
   up?: boolean
   id?: string
   /** Sets the width. */
-  className?: string
+  className: string
   /** Extra classes for the field itself (the light frames add a shadow). */
   fieldClassName?: string
 }
 
-export function Select({ options, value, onChange, label, muted = false, placeholder, up = false, id, className = '', fieldClassName = '' }: SelectProps) {
+export function Select({ options, value, onChange, label, muted = false, placeholder, up = false, id, className, fieldClassName = '' }: SelectProps) {
   const listId = useId()
   const canHover = useCanHover()
   const [open, setOpen] = useState(false)

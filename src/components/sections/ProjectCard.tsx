@@ -80,7 +80,7 @@ const getHoverServerSnapshot = () => false
 //
 // whileTap is gated by isTouch so desktop clicks never trigger the scale —
 // only touch devices get the press-down feedback.
-const ProjectCard = memo(function ProjectCard({ project, priority = false }: { project: ProjectCardData; priority?: boolean }) {
+const ProjectCard = memo(function ProjectCard({ project, priority }: { project: ProjectCardData; priority: boolean }) {
   const isTouch = useSyncExternalStore(subscribeHover, getHoverSnapshot, getHoverServerSnapshot)
 
   return (

@@ -36,6 +36,9 @@ export const HERO_SUBTITLE_DELAY = 1.2  // second TextReveal line starts right a
 export const HERO_BUTTON_DELAY   = 2.0  // CTA buttons appear as second text line settles
 export const HERO_NAV_DELAY      = 2.4  // navbar slides up just after buttons
 
+// Scroll-entrance trigger: play once, when the element is 80px inside the viewport.
+export const VIEWPORT_ONCE = { once: true, margin: '-80px' } as const
+
 // Grid stagger for card lists entering on scroll (Craft + Capabilities).
 // Parent goes on the grid, child on each card.
 export const STAGGER_PARENT: Variants = {
@@ -51,6 +54,6 @@ export const STAGGER_CHILD: Variants = {
 export const fadeUp = (delay = 0): MotionProps => ({
   initial:     { opacity: 0, y: 16 },
   whileInView: { opacity: 1, y: 0 },
-  viewport:    { once: true, margin: '-80px' },
+  viewport:    VIEWPORT_ONCE,
   transition:  { type: 'spring', stiffness: 260, damping: 24, delay },
 })

@@ -3,7 +3,7 @@
 import { useState, useCallback, type ReactNode, type TouchEvent } from 'react'
 import { m } from 'motion/react'
 import Image from 'next/image'
-import { EASE_OUT, STAGGER_PARENT, STAGGER_CHILD } from '@/constants/animations'
+import { EASE_OUT, STAGGER_PARENT, STAGGER_CHILD, VIEWPORT_ONCE } from '@/constants/animations'
 import { useSpotlight } from '@/hooks/useSpotlight'
 
 const CARDS = [
@@ -33,8 +33,6 @@ const SKILL_GROUPS = [
     items: ['React', 'React Native', 'TypeScript', 'Component Architecture'],
   },
 ]
-
-const SPOTLIGHT_COLOR = 'color-mix(in srgb, var(--color-amethyst-400) 13%, transparent)'
 
 function SpotlightCard({ children }: { children?: ReactNode }) {
   // Reuse useSpotlight: it caches the element rect (ResizeObserver + scroll/resize)
@@ -74,7 +72,7 @@ function SpotlightCard({ children }: { children?: ReactNode }) {
         initial={{ opacity: 0 }}
         animate={{ opacity }}
         transition={{ duration: 0.3, ease: EASE_OUT }}
-        style={{ background: `radial-gradient(circle at var(--mx, 50%) var(--my, 50%), ${SPOTLIGHT_COLOR}, transparent 80%)` }}
+        style={{ background: 'radial-gradient(circle at var(--mx, 50%) var(--my, 50%), var(--color-cap-spotlight), transparent 80%)' }}
       />
       {children}
     </div>
@@ -122,7 +120,7 @@ export default function CapabilitiesSection() {
           variants={STAGGER_PARENT}
           initial="hidden"
           whileInView="show"
-          viewport={{ once: true, margin: '-80px' }}
+          viewport={VIEWPORT_ONCE}
         >
           {CARDS.map((card) => (
             <m.div key={card.title} variants={STAGGER_CHILD}>
@@ -147,7 +145,7 @@ export default function CapabilitiesSection() {
           variants={STAGGER_PARENT}
           initial="hidden"
           whileInView="show"
-          viewport={{ once: true, margin: '-80px' }}
+          viewport={VIEWPORT_ONCE}
         >
 
           <m.div variants={STAGGER_CHILD}>

@@ -11,13 +11,13 @@ export const asset = (file: string) => `/demos/lean/${file}`
 const PRESS = { scale: 0.98 }
 
 /** A fixed-colour SVG from the file, recoloured with currentColor via a CSS mask. */
-export function MaskIcon({ src, width, height, className = '' }: { src: string; width: number; height: number; className?: string }) {
+export function MaskIcon({ src, width, height }: { src: string; width: number; height: number }) {
   const style: CSSProperties = {
     width, height,
     maskImage: `url(${asset(src)})`, WebkitMaskImage: `url(${asset(src)})`,
     maskSize: '100% 100%', WebkitMaskSize: '100% 100%',
   }
-  return <span aria-hidden className={`block shrink-0 bg-current ${className}`} style={style} />
+  return <span aria-hidden className="block shrink-0 bg-current" style={style} />
 }
 
 /** Plain decorative SVG asset at its native size. */
@@ -102,7 +102,7 @@ const errorId = (inputId: string) => `${inputId}-error`
  * Default (light border), Focused (muted border), Error (red border and
  * text) and Disabled (grey fill, light text at 80%).
  */
-export function TextInput({ trailing, invalid = false, className = '', ...rest }: ComponentPropsWithoutRef<'input'> & { trailing?: ReactNode; invalid?: boolean }) {
+export function TextInput({ trailing, invalid = false, ...rest }: ComponentPropsWithoutRef<'input'> & { trailing?: ReactNode; invalid?: boolean }) {
   const disabled = !!rest.disabled
   const box = disabled
     ? 'border-(--lean-border-subtle) bg-(--lean-button-disabled)'
@@ -115,7 +115,7 @@ export function TextInput({ trailing, invalid = false, className = '', ...rest }
       <input
         aria-invalid={invalid || undefined}
         aria-describedby={invalid && rest.id ? errorId(rest.id) : undefined}
-        className={`min-w-0 flex-1 bg-transparent text-[16px] leading-6 outline-none transition-colors duration-150 ${text} ${className}`}
+        className={`min-w-0 flex-1 bg-transparent text-[16px] leading-6 outline-none transition-colors duration-150 ${text}`}
         {...rest}
       />
       {trailing && <span className={`flex shrink-0 ${disabled ? 'opacity-80' : ''}`}>{trailing}</span>}
@@ -217,7 +217,7 @@ const ROLL = {
  * Stays mounted across steps 1–9, so the bar grows from where it was
  * instead of being redrawn at the new width on every step.
  */
-export function ProgressHeader({ step, total = 9, dir = 1, onBack }: { step: number; total?: number; dir?: number; onBack: () => void }) {
+export function ProgressHeader({ step, total, dir, onBack }: { step: number; total: number; dir: number; onBack: () => void }) {
   return (
     <div className="flex w-full items-center gap-2">
       <button type="button" onClick={onBack} aria-label="Back" className="flex size-6 shrink-0 items-center justify-center text-(--lean-text-secondary)">

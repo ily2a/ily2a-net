@@ -153,7 +153,7 @@ export default function BookingButton({ static: isStatic = false, className = ''
   }, [])
 
   // Focus management + focus trap + Escape handler when modal is open.
-  // Deps are intentional (handleClose is stable; listeners read live state); see eslint-disable on the deps line.
+  // Deps are intentional (handleClose is stable; listeners read live state).
   // react-doctor-disable-next-line react-doctor/exhaustive-deps
   useEffect(() => {
     if (!open) { focusableRef.current = []; return }
@@ -284,10 +284,7 @@ export default function BookingButton({ static: isStatic = false, className = ''
         onPointerEnter={prefetchCal}
         onFocus={prefetchCal}
         aria-label="Book a call"
-        style={{
-          background: 'linear-gradient(to bottom, var(--color-amethyst-100), var(--color-amethyst-400))',
-        }}
-        className={`inline-flex items-center justify-center h-11 px-4 rounded-pill cursor-pointer border-0 text-amethyst-950 ${className}`}
+        className={`inline-flex items-center justify-center h-11 px-4 rounded-pill cursor-pointer border-0 bg-linear-to-b from-amethyst-100 to-amethyst-400 text-amethyst-950 ${className}`}
       >
         <span className="btn-label leading-none">Book a call</span>
       </m.button>

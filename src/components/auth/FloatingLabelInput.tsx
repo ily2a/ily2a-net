@@ -9,7 +9,7 @@ const GAP_PAD  = 4
 const LBL_LEFT = 14
 const R        = RADII.INPUT
 
-const INPUT_CLS = "text-field-input block w-full rounded-input px-3.5 py-3 outline-none border-0 text-text-primary bg-[color-mix(in_srgb,var(--color-surface)_60%,var(--color-background))]"
+const INPUT_CLS = "text-field-input block w-full rounded-input px-3.5 py-3 outline-none border-0 text-text-primary bg-input-bg"
 
 interface Dims {
   w: number
@@ -104,7 +104,7 @@ interface FloatingLabelInputProps {
   id: string
   label?: ReactNode
   name?: string
-  type?: string
+  type: string
   value?: string
   onChange?: ChangeEventHandler<HTMLInputElement>
   hasError?: boolean
@@ -114,7 +114,7 @@ interface FloatingLabelInputProps {
 }
 
 export function FloatingLabelInput({
-  id, label, name, type = 'text', value, onChange,
+  id, label, name, type, value, onChange,
   hasError, errorId, autoComplete, rightSlot,
 }: FloatingLabelInputProps) {
   const { focused, setFocused, wrapRef, labelRef, wrapDims, labelWidth } = useFloatingLabel()

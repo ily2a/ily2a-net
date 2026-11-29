@@ -87,6 +87,8 @@ Dark theme only. Amethyst is the single brand hue.
 | `glass-highlight` / `glass-shade` | `rgba(255,255,255,.12)` / `rgba(0,0,0,.20)` | Inset edges of `--shadow-glass-card` |
 | `scrim` | `rgba(0,0,0,.7)` | Project-card bottom fade |
 | `clear` | `rgba(0,0,0,0)` | See-through value for Motion color animations (Motion can't animate `transparent`) |
+| `input-bg` | `color-mix(surface 60%, background)` | Form-field fill (`FloatingLabelInput`) |
+| `cap-spotlight` | `color-mix(amethyst-400 13%, transparent)` | Capability-card cursor glow |
 | `shadow` / `shadow-deep` / `shadow-strong` | `rgba(0,0,0,.25)` / `.30` / `.40` | Elevation (`shadow-deep` is the glass-card drop) |
 
 ---
@@ -114,13 +116,13 @@ Not every class steps at every breakpoint — check `globals.css` for the exact 
 
 **Body**
 - `.text-intro` — 24 → 28 → 26 → 32px, medium (lead paragraphs; lg dips before xl)
-- `.text-md` — 16 → 20px
+- `.text-md` — 16 → 18 → 20px
 - `.text-body-strong` — 15 → 16px, medium, generous `170%` leading (contact detail links)
 - `.text-body-card` — 14 → 15 (desk) → 16px, card copy
 - `.text-blockquote` — italic `text-base`, for pull quotes
 
 **Labels & captions**
-- `.text-caption` — 12 → 14px, medium
+- `.text-caption` — 12 → 13 → 14px, medium
 - `.text-eyebrow` — 11px uppercase, `0.07em` tracking
 - `.text-overline` — 11px uppercase, bold, `0.10em` tracking
 - `.text-tag`, `.text-skill-label`, `.text-meta`, `.text-toc`, `.text-cursor`
@@ -193,7 +195,7 @@ card and craft sidebar via the same tokens):
 - Fill `bg-glass-bg`, edge `border-glass-border`
 - `.testimonial-card` / `.cap-card`: `backdrop-filter: blur(16px) saturate(180%)`
   on mobile, stepping to `blur(32px)` at ≥730px (`tab`)
-- Cap cards also paint an amethyst `color-mix` radial at `--mx`/`--my` via
+- Cap cards also paint a `--color-cap-spotlight` radial at `--mx`/`--my` via
   `useSpotlight` (not `SpotlightLayer` / `--color-spotlight`)
 - Contact info card + craft sidebar: fixed `backdrop-blur-[32px]` /
   `backdrop-saturate-[180%]` with `rounded-glass`
@@ -251,8 +253,11 @@ reach for these before authoring a new transition.
   Split words are separated by real space characters, never by margin alone:
   Google, copy-paste and screen readers read margin-spaced spans as one
   run-together string (it showed up unspaced in search snippets).
+- `VIEWPORT_ONCE` — `{ once: true, margin: '-80px' }`, the shared scroll-entrance
+  trigger. `fadeUp` uses it; grids pass it as `viewport={VIEWPORT_ONCE}`, never an
+  inline copy.
 - `fadeUp(delay)` — scroll-triggered section entrance: `opacity 0→1`, `y 16→0`,
-  `viewport once, margin -80px`, spring `{ stiffness: 260, damping: 24 }`.
+  `VIEWPORT_ONCE`, spring `{ stiffness: 260, damping: 24 }`.
 - **Never animate to `'transparent'`.** Motion can't interpolate the keyword, so
   the change snaps and logs a warning on every page. Use `var(--color-clear)` for
   see-through states, and animate `backgroundColor`, not the `background`
@@ -301,11 +306,27 @@ Any element can opt into the expanded pill + label by setting
 re-checks the last pointer position via RAF-throttled `elementFromPoint` so the
 label clears when content moves away under a stationary cursor.
 
+Over an iframe (the Cal.com booking embed, Figma prototypes) the cursor fades out
+and the iframe's own pointer takes over: a cross-origin frame stops sending this
+page pointer events, so the custom cursor can't follow inside it. It also fades out
+when the pointer leaves the window, and reappears at the pointer on the next move.
+
 Text inputs restore the native text cursor; keyboard focus restores
 `cursor: auto` so focus is always locatable. Disabled entirely when
 `prefers-reduced-motion` is set.
 
 ---
+
+### Layering (z-index)
+Fixed overlays stack in this order, lowest first. Keep new layers on these steps:
+
+| Layer | z | Where |
+|---|---|---|
+| In-flow stacking inside a component | `z-[1]`–`z-10` | text over spotlights, card overlays |
+| Floating nav, Back to top | `z-50` | `FloatingNav`, `BackToTop` |
+| Password gate | `z-[200]` | `PasswordGate` |
+| Booking dialog, skip link | `z-[9999]` | `BookingDialog`, `layout.tsx` |
+| Custom cursor | `z-[10000]` | `SmoothCursor` — always on top, so it stays visible over the dialog |
 
 ## Accessibility
 
@@ -313,6 +334,9 @@ Text inputs restore the native text cursor; keyboard focus restores
   `usePrefersReducedMotion` for imperative cases. Spinners, skeleton pulse, and
   WebGL RAF loops all branch on `prefers-reduced-motion` (static frame when set).
 - **Focus visibility.** `:focus-visible` → 2px `amethyst-400` outline, 3px offset.
+  The ring follows the element's own `rounded-*` corners; elements with no radius
+  (text links, ToC) get a 4px ring from a `@layer base` rule. Keep that rule in the
+  base layer: unlayered, it overrides every `rounded-*` utility while focused.
   Sections that receive programmatic focus from the floating nav use an inset
   ring (`outline-offset: -4px`) so it doesn't extend off-screen.
 - **Inputs deliberately suppress the native focus ring** (`outline: none` on

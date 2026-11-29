@@ -6,16 +6,12 @@ import { m } from 'motion/react'
 import ProjectCard, { type ProjectCardData } from '@/components/sections/ProjectCard'
 import ViewAllProjectsButton from '@/components/buttons/ViewAllProjectsButton'
 import { CRAFT_DESCRIPTION } from '@/constants/site'
-import { SPRING_SNAP, STAGGER_PARENT, STAGGER_CHILD } from '@/constants/animations'
+import { SPRING_SNAP, STAGGER_PARENT, STAGGER_CHILD, VIEWPORT_ONCE } from '@/constants/animations'
 
 const MotionLink = m.create(Link)
 
-// Stable empty default so an omitted `projects` prop keeps the same reference
-// across renders instead of allocating a fresh array each time.
-const EMPTY_PROJECTS: ProjectCardData[] = []
-
 interface CraftSectionProps {
-  projects?: ProjectCardData[]
+  projects: ProjectCardData[]
   headingAs?: ElementType
   showViewAll?: boolean
   navOffset?: boolean
@@ -27,7 +23,7 @@ interface CraftSectionProps {
 }
 
 export default function CraftSection({
-  projects = EMPTY_PROJECTS,
+  projects,
   headingAs: Tag = 'h2',
   showViewAll = false,
   navOffset = false,
@@ -68,7 +64,7 @@ export default function CraftSection({
           variants={STAGGER_PARENT}
           initial="hidden"
           whileInView="show"
-          viewport={{ once: true, margin: '-80px' }}
+          viewport={VIEWPORT_ONCE}
         >
           {projects.map((project, i) => (
             <m.div key={project._id} variants={STAGGER_CHILD}>

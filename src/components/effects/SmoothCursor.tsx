@@ -62,16 +62,33 @@ export default function SmoothCursor() {
       lastPoint.current = { x: clientX, y: clientY }
       // Drive springs directly — RAF batching added a frame of lag and could
       // drop intermediate positions within the same frame.
-      cursorX.set(clientX)
-      cursorY.set(clientY)
       if (!hasShown.current) {
+        // (Re)appearing: jump straight to the pointer instead of springing in
+        // from wherever the cursor was last seen (e.g. an iframe's edge).
+        cursorX.jump(clientX)
+        cursorY.jump(clientY)
         hasShown.current = true
         setIsVisible(true)
+      } else {
+        cursorX.set(clientX)
+        cursorY.set(clientY)
       }
     }
 
-    const onMouseOver = (e: MouseEvent) =>
+    // Fade out until the next pointermove on this page. Over an iframe (the
+    // Cal.com booking embed, Figma prototypes) the browser stops sending this
+    // page pointer events and the iframe shows its own cursor, so ours would
+    // otherwise freeze at the iframe's edge. Same when the pointer leaves the window.
+    const hide = () => {
+      hasShown.current = false
+      setIsVisible(false)
+    }
+
+    const onMouseOver = (e: MouseEvent) => {
+      if (e.target instanceof HTMLIFrameElement) { hide(); return }
       setHoverFromTarget(e.target instanceof Element ? (e.target.closest(CURSOR_TARGET) as HTMLElement | null) : null)
+    }
+    const onMouseOut = (e: MouseEvent) => { if (!e.relatedTarget) hide() }
 
     // Scrolling moves content under a stationary cursor without firing mouseover,
     // so the hover label would otherwise stay stuck after a card scrolls away.
@@ -94,6 +111,7 @@ export default function SmoothCursor() {
 
     window.addEventListener('pointermove', onPointerMove, { passive: true })
     window.addEventListener('mouseover',   onMouseOver)
+    window.addEventListener('mouseout',    onMouseOut)
     window.addEventListener('scroll',      onScroll, { passive: true })
     window.addEventListener('mousedown',   onMouseDown)
     window.addEventListener('mouseup',     onMouseUp)
@@ -102,6 +120,7 @@ export default function SmoothCursor() {
     return () => {
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('mouseover',   onMouseOver)
+      window.removeEventListener('mouseout',    onMouseOut)
       window.removeEventListener('scroll',      onScroll)
       window.removeEventListener('mousedown',   onMouseDown)
       window.removeEventListener('mouseup',     onMouseUp)
@@ -122,7 +141,7 @@ export default function SmoothCursor() {
 
   return (
     <m.div
-      className="fixed top-0 left-0 z-[9999] pointer-events-none"
+      className="fixed top-0 left-0 z-[10000] pointer-events-none"
       style={{ x: cursorX, y: cursorY }}
       animate={{ opacity: isVisible ? 1 : 0 }}
       transition={SPRING_SNAP}

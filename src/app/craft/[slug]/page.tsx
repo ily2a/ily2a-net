@@ -35,7 +35,6 @@ const COVER_SIZES = [
 type CoverImage = SanityImageObject & { url?: string; lqip?: string; alt?: string; dimensions?: SanityImageDimensions }
 
 interface CaseStudyDetail {
-  _id: string
   _createdAt?: string
   _updatedAt?: string
   title: string

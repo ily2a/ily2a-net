@@ -153,7 +153,7 @@ GROQ queries live in [src/sanity/lib/queries.ts](src/sanity/lib/queries.ts). Con
 
 **Layout & Navigation**
 - **FloatingNav** — fixed bottom navbar with spring animation
-- **Navbar** / **NavbarButton** — top navbar with glass surface and scroll-aware behaviour
+- **Navbar** / **NavbarButton** — the glass bar inside FloatingNav (pinned to the bottom of the screen); highlights the section in view
 - **GlassSurface** — navbar glass surface (`bg-surface/35`, blur 20px / saturate 300, fixed `h-16` + `rounded-glass`; caller sizes it via `className`) — denser than card/panel glass; see design.md
 - **Logo** — animated logo mark
 - **BackToTop** — scroll-to-top utility

@@ -16,7 +16,7 @@ const GLASS_CLASS_DESKTOP = 'w-[472px] min-w-[472px] shrink-0 box-border'
 
 const VALID_SECTIONS = new Set(['hero', 'work', 'capabilities', 'contact'])
 
-const Navbar = memo(function Navbar({ isMobile = false }: { isMobile?: boolean }) {
+const Navbar = memo(function Navbar({ isMobile }: { isMobile: boolean }) {
   const pathname = usePathname()
   const router   = useRouter()
   const isHome   = pathname === '/'
