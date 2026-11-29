@@ -11,6 +11,8 @@ const DESKTOP_QUERY  = '(any-hover: hover) and (any-pointer: fine)'
 // data-cursor-label="…" — an explicit contract instead of reaching into a
 // component's CSS class. ProjectCard sets data-cursor-label="View project".
 const CURSOR_TARGET  = '[data-cursor-label]'
+// How long pointermoves must pause before checking whether the pointer went into an iframe.
+const IFRAME_IDLE_MS = 80
 
 export default function SmoothCursor() {
   const prefersReduced = usePrefersReducedMotion()
@@ -22,6 +24,7 @@ export default function SmoothCursor() {
   const lastPoint    = useRef<{ x: number; y: number } | null>(null) // last pointer position, for re-checking hover on scroll
   const scrollRaf    = useRef(0)
   const hasShown     = useRef(false)
+  const idleTimer    = useRef(0)                                        // fires when pointermoves stop, to detect entering an iframe
 
   const cursorX = useSpring(0, SPRING_CURSOR)
   const cursorY = useSpring(0, SPRING_CURSOR)
@@ -56,10 +59,36 @@ export default function SmoothCursor() {
       setHoverLabel(prev => prev === label ? prev : label)
     }
 
+    // Fade out until the next pointermove on this page.
+    const hide = () => {
+      hasShown.current = false
+      setIsVisible(false)
+    }
+
+    // Over an iframe (the Cal.com booking embed, Figma prototypes) the iframe
+    // shows its own cursor and this page gets no more pointer events, so ours
+    // would freeze at the iframe's edge. Chrome fires no mouseover/pointerover
+    // on the way in either, so detect it instead: once moves stop, look a little
+    // further along the last direction of travel, about one more step's worth.
+    // If that's an iframe, the pointer went into it. A pointer that just stopped
+    // near the edge is more than a step away from it, so it stays.
+    const checkEnteredIframe = (x: number, y: number, dx: number, dy: number) => {
+      const len = Math.hypot(dx, dy)
+      if (!len) return
+      const reach = len * 1.5 + 2
+      if (document.elementFromPoint(x + (dx / len) * reach, y + (dy / len) * reach) instanceof HTMLIFrameElement) hide()
+    }
+
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType === 'touch') return
       const { clientX, clientY } = e
+      const prev = lastPoint.current
       lastPoint.current = { x: clientX, y: clientY }
+      window.clearTimeout(idleTimer.current)
+      if (prev) {
+        const dx = clientX - prev.x, dy = clientY - prev.y
+        idleTimer.current = window.setTimeout(() => checkEnteredIframe(clientX, clientY, dx, dy), IFRAME_IDLE_MS)
+      }
       // Drive springs directly — RAF batching added a frame of lag and could
       // drop intermediate positions within the same frame.
       if (!hasShown.current) {
@@ -75,19 +104,9 @@ export default function SmoothCursor() {
       }
     }
 
-    // Fade out until the next pointermove on this page. Over an iframe (the
-    // Cal.com booking embed, Figma prototypes) the browser stops sending this
-    // page pointer events and the iframe shows its own cursor, so ours would
-    // otherwise freeze at the iframe's edge. Same when the pointer leaves the window.
-    const hide = () => {
-      hasShown.current = false
-      setIsVisible(false)
-    }
-
-    const onMouseOver = (e: MouseEvent) => {
-      if (e.target instanceof HTMLIFrameElement) { hide(); return }
+    const onMouseOver = (e: MouseEvent) =>
       setHoverFromTarget(e.target instanceof Element ? (e.target.closest(CURSOR_TARGET) as HTMLElement | null) : null)
-    }
+    // Pointer left the browser window.
     const onMouseOut = (e: MouseEvent) => { if (!e.relatedTarget) hide() }
 
     // Scrolling moves content under a stationary cursor without firing mouseover,
@@ -126,6 +145,7 @@ export default function SmoothCursor() {
       window.removeEventListener('mouseup',     onMouseUp)
       window.removeEventListener('blur',        onBlur)
       if (scrollRaf.current) cancelAnimationFrame(scrollRaf.current)
+      window.clearTimeout(idleTimer.current)
     }
   // cursorX/cursorY are stable spring objects — excluding them from deps is intentional
   // eslint-disable-next-line react-hooks/exhaustive-deps
