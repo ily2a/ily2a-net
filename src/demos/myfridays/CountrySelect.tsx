@@ -24,13 +24,11 @@ interface CountrySelectProps {
   className?: string
   fieldClassName?: string
   muted?: boolean
-  id?: string
 }
 
-export function CountrySelect({ value, onChange, className = 'w-[272px]', fieldClassName, muted, id }: CountrySelectProps) {
+export function CountrySelect({ value, onChange, className = 'w-[272px]', fieldClassName, muted }: CountrySelectProps) {
   return (
     <Select
-      id={id}
       label="Country"
       options={OPTIONS}
       value={value.id}

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useId, useRef, useEffect, type ChangeEventHandler, type ReactNode, type RefObject } from 'react'
+import { useState, useRef, useEffect, type ChangeEventHandler, type ReactNode, type RefObject } from 'react'
 import { m } from 'motion/react'
 import { EASE_OUT } from '@/constants/animations'
 import { RADII } from '@/constants/tokens'
@@ -66,13 +66,12 @@ function NotchedBorder({ floated, hasError, focused, labelWidth, width, height }
 }
 
 function useFloatingLabel() {
-  const uid     = useId()
   const wrapRef  = useRef<HTMLDivElement>(null)
   const labelRef = useRef<HTMLSpanElement>(null)
   const [focused, setFocused] = useState(false)
   const wrapDims  = useDims(wrapRef)
   const labelDims = useDims(labelRef)
-  return { uid, focused, setFocused, wrapRef, labelRef, wrapDims, labelWidth: labelDims.w }
+  return { focused, setFocused, wrapRef, labelRef, wrapDims, labelWidth: labelDims.w }
 }
 
 interface FloatingLabelProps {
@@ -82,10 +81,9 @@ interface FloatingLabelProps {
   hasError?: boolean
   focused: boolean
   children?: ReactNode
-  required?: boolean
 }
 
-function FloatingLabel({ htmlFor, labelRef, floated, hasError, focused, children, required }: FloatingLabelProps) {
+function FloatingLabel({ htmlFor, labelRef, floated, hasError, focused, children }: FloatingLabelProps) {
   return (
     <m.label
       htmlFor={htmlFor}
@@ -97,16 +95,13 @@ function FloatingLabel({ htmlFor, labelRef, floated, hasError, focused, children
       }}
       transition={{ duration: 0.2, ease: EASE_OUT }}
     >
-      <span ref={labelRef}>
-        {children}
-        {required && <span aria-hidden="true" className="ml-[3px]">*</span>}
-      </span>
+      <span ref={labelRef}>{children}</span>
     </m.label>
   )
 }
 
 interface FloatingLabelInputProps {
-  id?: string
+  id: string
   label?: ReactNode
   name?: string
   type?: string
@@ -115,17 +110,14 @@ interface FloatingLabelInputProps {
   hasError?: boolean
   errorId?: string
   autoComplete?: string
-  required?: boolean
   rightSlot?: ReactNode
-  maxLength?: number
 }
 
 export function FloatingLabelInput({
-  id: idProp, label, name, type = 'text', value, onChange,
-  hasError, errorId, autoComplete, required, rightSlot, maxLength,
+  id, label, name, type = 'text', value, onChange,
+  hasError, errorId, autoComplete, rightSlot,
 }: FloatingLabelInputProps) {
-  const { uid, focused, setFocused, wrapRef, labelRef, wrapDims, labelWidth } = useFloatingLabel()
-  const id = idProp ?? uid
+  const { focused, setFocused, wrapRef, labelRef, wrapDims, labelWidth } = useFloatingLabel()
   const floated = focused || !!value
 
   return (
@@ -135,7 +127,7 @@ export function FloatingLabelInput({
       <input
         id={id} name={name} type={type} value={value} onChange={onChange}
         onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-        required={required} autoComplete={autoComplete} maxLength={maxLength} placeholder=""
+        autoComplete={autoComplete} placeholder=""
         className={`${INPUT_CLS} ${rightSlot ? 'pr-11' : ''}`}
         aria-invalid={hasError || undefined}
         aria-describedby={hasError ? errorId : undefined}
@@ -144,7 +136,7 @@ export function FloatingLabelInput({
         <div className="absolute right-3 inset-y-0 flex items-center">{rightSlot}</div>
       )}
       <NotchedBorder floated={floated} hasError={hasError} focused={focused} labelWidth={labelWidth} width={wrapDims.w} height={wrapDims.h} />
-      <FloatingLabel htmlFor={id} labelRef={labelRef} floated={floated} hasError={hasError} focused={focused} required={required}>
+      <FloatingLabel htmlFor={id} labelRef={labelRef} floated={floated} hasError={hasError} focused={focused}>
         {label}
       </FloatingLabel>
     </div>

@@ -120,35 +120,35 @@ const prepStops = (stops: string[]): { arr: [number, number, number][]; count: n
 interface HeroBgProps {
   onFirstFrame?: () => void
   gradientColors: string[]
-  angle?: number
-  noise?: number
-  blindCount?: number
-  blindMinWidth?: number
-  mouseDampening?: number
-  mirrorGradient?: boolean
-  spotlightRadius?: number
-  spotlightSoftness?: number
-  spotlightOpacity?: number
-  autoAnimate?: boolean
-  autoSpeed?: number
-  attractRadius?: number
+  angle: number
+  noise: number
+  blindCount: number
+  blindMinWidth: number
+  mouseDampening: number
+  mirrorGradient: boolean
+  spotlightRadius: number
+  spotlightSoftness: number
+  spotlightOpacity: number
+  autoAnimate: boolean
+  autoSpeed: number
+  attractRadius: number
 }
 
 const HeroBg = ({
   onFirstFrame,
   gradientColors,
-  angle = 0,
-  noise = 0.3,
-  blindCount = 16,
-  blindMinWidth = 60,
-  mouseDampening = 0.15,
-  mirrorGradient = false,
-  spotlightRadius = 0.5,
-  spotlightSoftness = 1,
-  spotlightOpacity = 1,
-  autoAnimate = false,
-  autoSpeed = 0.4,
-  attractRadius = 0.35,
+  angle,
+  noise,
+  blindCount,
+  blindMinWidth,
+  mouseDampening,
+  mirrorGradient,
+  spotlightRadius,
+  spotlightSoftness,
+  spotlightOpacity,
+  autoAnimate,
+  autoSpeed,
+  attractRadius,
 }: HeroBgProps) => {
   const containerRef    = useRef<HTMLDivElement>(null)
   const didFirstFrameRef = useRef(false)

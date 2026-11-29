@@ -141,14 +141,12 @@ interface TextFieldProps {
   onBlur: () => void
   error?: string
   inputMode?: 'text' | 'numeric' | 'tel'
-  /** Sets the width. */
-  className?: string
 }
 
-export function TextField({ id, label, placeholder, value, onChange, onBlur, error, inputMode = 'text', className = '' }: TextFieldProps) {
+export function TextField({ id, label, placeholder, value, onChange, onBlur, error, inputMode = 'text' }: TextFieldProps) {
   const hintId = `${id}-hint`
   return (
-    <div className={`flex min-w-0 flex-col gap-2 ${className}`}>
+    <div className="flex min-w-0 flex-col gap-2">
       <label htmlFor={id} className={LABEL}>{label}</label>
       <div className="flex flex-col">
         <div data-invalid={error ? '' : undefined} className={`${box(error)} h-11`}>

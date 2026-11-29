@@ -58,19 +58,19 @@ void main(){
 `
 
 interface TestimonialsVeilProps {
-  noiseIntensity?: number
-  speed?: number
-  warpAmount?: number
-  resolutionScale?: number
+  noiseIntensity: number
+  speed: number
+  warpAmount: number
+  resolutionScale: number
 }
 
-type TestimonialsVeilSettings = Required<TestimonialsVeilProps>
+type TestimonialsVeilSettings = TestimonialsVeilProps
 
 export default function TestimonialsVeil({
-  noiseIntensity = 0,
-  speed = 0.5,
-  warpAmount = 0,
-  resolutionScale = 1,
+  noiseIntensity,
+  speed,
+  warpAmount,
+  resolutionScale,
 }: TestimonialsVeilProps) {
   const containerRef = useRef<HTMLDivElement>(null)
 
