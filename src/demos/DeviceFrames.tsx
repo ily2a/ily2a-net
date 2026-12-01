@@ -1,8 +1,12 @@
 'use client'
 
-import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useAnimate } from 'motion/react'
 import type { DemoDevice, DemoScreen } from '@/demos/catalog'
 import { DemoDeviceContext } from '@/demos/device'
+import CloseButton from '@/components/buttons/CloseButton'
+import { pushModalOpen, popModalOpen } from '@/lib/modal-store'
+import { EASE_OUT } from '@/constants/animations'
 
 // Demos are built at their exact design size (e.g. phone 375×812, web
 // 1440×1024). The frame scales that fixed screen to whatever width the
@@ -49,6 +53,10 @@ function ScaledScreen({ width, height, className = '', children }: DemoScreen & 
 // offset, 64px pill, a 24px gap above it) and 24px of room on top.
 const CLEARANCE = 136
 
+// Full screen has no nav, only the X's row on top (8px padding, the 44px
+// button, an 8px gap) and 8px of padding at the bottom.
+const FULLSCREEN_CLEARANCE = 68
+
 // What each frame adds around its screen, in px. The phone bezel: 10px of
 // padding and a 1px border on each side. The browser window: a 1px border
 // and its 40px address bar.
@@ -69,48 +77,138 @@ function frameMaxWidth(device: DemoDevice, { width, height }: DemoScreen) {
   return device === 'phone' ? `max(220px, min(${width + 20}px, ${fit}))` : `max(360px, ${fit})`
 }
 
+/**
+ * Full screen: the screen alone, as big as it can be while still whole.
+ * dvh is safe here because the page can't scroll underneath, so the
+ * browser bars stay where they are.
+ */
+function fullscreenMaxWidth({ width, height }: DemoScreen) {
+  return `min(100%, calc((100dvh - ${FULLSCREEN_CLEARANCE}px) * ${width / height}))`
+}
+
+// The phone's corners follow its rendered size (--radius-device* in
+// globals.css), so the frame measures the screen's width in cqw against
+// the sizing box around it. Inline, that's the frame less its bezel
+// (10px padding and a 1px border a side); full screen, it's all of it.
+const PHONE = 'rounded-device p-2.5 [--device-screen-width:calc(100cqw_-_22px)]'
+
+// Full screen drops the bezel: just the screen, on the page background.
+const FULLSCREEN_FRAME =
+  'group-open/fullscreen:rounded-none group-open/fullscreen:border-0 group-open/fullscreen:bg-transparent ' +
+  'group-open/fullscreen:p-0 group-open/fullscreen:shadow-none group-open/fullscreen:[--device-screen-width:100cqw]'
+
 interface DeviceFrameProps {
   device: DemoDevice
   screen: DemoScreen
   /** Fake address for the browser frame's URL bar. */
   url?: string
+  /** Shows the demo full screen, without the bezel. Used for phones. */
+  fullscreen?: boolean
+  /** Called when full screen opens or closes, including by Escape or Android's back gesture. */
+  onFullscreenChange?: (open: boolean) => void
+  /** Names the full-screen view for screen readers. */
+  label?: string
   children: ReactNode
 }
 
 /**
  * A phone bezel or a browser window around a demo screen. Both are the same
  * element tree, so switching Web ↔ Mobile restyles the frame around the
- * demo instead of remounting it, and the demo keeps its state.
+ * demo instead of remounting it, and the demo keeps its state. Full screen
+ * works the same way, so you keep your place in the demo there too.
  */
-export function DeviceFrame({ device, screen, url, children }: DeviceFrameProps) {
+export function DeviceFrame({ device, screen, url, fullscreen = false, onFullscreenChange, label, children }: DeviceFrameProps) {
   const phone = device === 'phone'
+  const [scope, animate] = useAnimate<HTMLDivElement>()
+  const holderRef = useRef<HTMLDivElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+
+  // Opens or closes the popover to match `fullscreen`, before paint. While
+  // it's open the frame is out of the page, so its holder keeps the height
+  // it had: the page behind doesn't shrink, and closing lands you back
+  // where you were (Safari has no scroll anchoring to fix that up).
+  useLayoutEffect(() => {
+    const el = scope.current
+    const holder = holderRef.current
+    if (!el || !holder || !('showPopover' in el)) return
+    const open = el.matches(':popover-open')
+    if (fullscreen && !open) {
+      holder.style.height = `${holder.getBoundingClientRect().height}px`
+      el.showPopover()
+      animate(el, { opacity: [0, 1] }, { duration: 0.2, ease: EASE_OUT })
+    } else if (!fullscreen) {
+      if (open) el.hidePopover()
+      holder.style.height = ''
+    }
+  }, [fullscreen, scope, animate])
+
+  // While it's full screen, the page behind can't scroll, the WebGL
+  // backgrounds pause, and focus moves to the X.
+  useEffect(() => {
+    if (!fullscreen) return
+    const root = document.documentElement
+    const overflow = root.style.overflow
+    root.style.overflow = 'hidden'
+    pushModalOpen()
+    closeRef.current?.focus({ preventScroll: true })
+    return () => {
+      root.style.overflow = overflow
+      popModalOpen()
+    }
+  }, [fullscreen])
+
   return (
-    <div
-      // Read by the demo-hover: variant, which keeps hover off inside a phone.
-      data-device={device}
-      className={`mx-auto w-full border border-glass-border bg-surface shadow-elevated ${
-        phone ? 'rounded-device p-2.5' : 'overflow-hidden rounded-glass'
-      }`}
-      // The whole frame fits on screen; the phone bezel also hugs its screen.
-      style={{ maxWidth: frameMaxWidth(device, screen) }}
-    >
-      {!phone && (
-        <div aria-hidden className="flex items-center gap-3 px-4 h-10 border-b border-glass-border">
-          <div className="flex gap-1.5">
-            <span className="size-2.5 rounded-full bg-text-subtle" />
-            <span className="size-2.5 rounded-full bg-text-subtle" />
-            <span className="size-2.5 rounded-full bg-text-subtle" />
-          </div>
-          {url && (
-            <div className="flex-1 max-w-90 mx-auto truncate rounded-pill bg-glass-bg px-3 py-1 text-center text-caption text-text-secondary">
-              {url}
-            </div>
-          )}
+    // Holds the frame's place on the page while it's full screen.
+    <div ref={holderRef}>
+      {/* A popover, so full screen can lift the frame into the top layer, above
+          everything on the page, without remounting the demo. Closed, it's
+          display: contents and the page lays out as if it weren't there.
+          Escape and Android's back gesture close it (popover="auto"). */}
+      <div
+        ref={scope}
+        popover="auto"
+        onToggle={e => onFullscreenChange?.(e.newState === 'open')}
+        role={fullscreen ? 'dialog' : undefined}
+        aria-modal={fullscreen || undefined}
+        aria-label={fullscreen ? label : undefined}
+        className="group/fullscreen contents text-inherit open:fixed open:inset-0 open:m-0 open:flex open:size-full open:flex-col open:gap-2 open:overflow-hidden open:border-0 open:bg-background open:p-2"
+      >
+        <div className="hidden justify-end group-open/fullscreen:flex">
+          <CloseButton ref={closeRef} onClick={() => onFullscreenChange?.(false)} />
         </div>
-      )}
-      <ScaledScreen width={screen.width} height={screen.height} className={phone ? 'rounded-device-screen img-outline' : ''}>
-        <DemoDeviceContext value={device}>{children}</DemoDeviceContext>
-      </ScaledScreen>
+        <div
+          // A query container the frame's width is measured against, for the phone's corners.
+          className="@container mx-auto w-full max-w-(--frame-fit) group-open/fullscreen:my-auto group-open/fullscreen:max-w-(--frame-full)"
+          // The whole frame fits on screen; the phone bezel also hugs its screen.
+          style={{ '--frame-fit': frameMaxWidth(device, screen), '--frame-full': fullscreenMaxWidth(screen) } as CSSProperties}
+        >
+          <div
+            // Read by the demo-hover: variant, which keeps hover off inside a phone.
+            data-device={device}
+            className={`w-full border border-glass-border bg-surface shadow-elevated ${
+              phone ? PHONE : 'overflow-hidden rounded-glass'
+            } ${FULLSCREEN_FRAME}`}
+          >
+            {!phone && (
+              <div aria-hidden className="flex items-center gap-3 px-4 h-10 border-b border-glass-border">
+                <div className="flex gap-1.5">
+                  <span className="size-2.5 rounded-full bg-text-subtle" />
+                  <span className="size-2.5 rounded-full bg-text-subtle" />
+                  <span className="size-2.5 rounded-full bg-text-subtle" />
+                </div>
+                {url && (
+                  <div className="flex-1 max-w-90 mx-auto truncate rounded-pill bg-glass-bg px-3 py-1 text-center text-caption text-text-secondary">
+                    {url}
+                  </div>
+                )}
+              </div>
+            )}
+            <ScaledScreen width={screen.width} height={screen.height} className={phone ? 'rounded-device-screen img-outline' : ''}>
+              <DemoDeviceContext value={device}>{children}</DemoDeviceContext>
+            </ScaledScreen>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

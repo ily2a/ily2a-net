@@ -172,8 +172,8 @@ Radius tokens (`globals.css` `@theme` → `rounded-*`; JS mirrors in `constants/
 | `button-inset` | 7px | 1px-inset fill inside an 8px pill |
 | `glass` | 12px | Glass cards / panels (`rounded-glass`); also `GlassSurface` default |
 | `thumb` | 6px | 2px-inset thumb inside an 8px pill (live-demo Web / Mobile switch) |
-| `device` | 56px | Live-demo phone bezel (`rounded-device`) |
-| `device-screen` | 46px | Phone screen inside the bezel's 10px padding (`rounded-device-screen`) |
+| `device` | screen radius + 11px | Live-demo phone bezel, concentric with the screen (`rounded-device`) |
+| `device-screen` | 62/440 of the screen's width | Phone screen: an iPhone 18 Pro Max's 62pt corners on its 440pt display, scaled to the rendered phone (`rounded-device-screen`) |
 
 Cards, panels and framed media (`.testimonial-card`, `.cap-card`, `ProjectCard`,
 skeleton cards, portable-text images, the craft cover and prototype embed) take
@@ -181,7 +181,8 @@ skeleton cards, portable-text images, the craft cover and prototype embed) take
 link and the demo browser frame's URL bar take `rounded-pill`. The booking
 dialog frame also takes `rounded-pill` on purpose (keep it at 8px). The live-demo
 phone frame copies a real device's corners with `rounded-device` /
-`rounded-device-screen`. Circles and capsules (avatars, spinner, ripple, the
+`rounded-device-screen`. They scale with the phone: `DeviceFrame` sets
+`--device-screen-width`, so a smaller phone gets proportionally smaller corners. Circles and capsules (avatars, spinner, ripple, the
 6px capability divider bars, the scrollbar thumb) take `rounded-full`. No other radius is in use:
 never Tailwind steps like `rounded-sm`/`md`/`lg`/`xl`/`2xl`.
 

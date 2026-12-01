@@ -132,7 +132,7 @@ Case studies are managed in Sanity. Each document includes:
 
 ### Live demos
 
-Coded, interactive prototypes (Lean onboarding, BARE planner, MyFridays donor) live in [src/demos/](src/demos/), with their assets in `public/demos/`. [catalog.ts](src/demos/catalog.ts) lists each demo's id, title, frames (phone / browser) and design size; it has no React imports, so the Studio's **Live demo** block reads it to build its picker. [registry.tsx](src/demos/registry.tsx) maps each id to a lazily loaded component (the build fails if an id has no component), and [LiveDemo.tsx](src/demos/LiveDemo.tsx) renders it in a device frame once it nears the viewport. To add a demo: build it under `src/demos/<id>/`, add it to the catalog and the registry, then place a Live demo block in the case study.
+Coded, interactive prototypes (Lean onboarding, BARE planner, MyFridays donor) live in [src/demos/](src/demos/), with their assets in `public/demos/`. [catalog.ts](src/demos/catalog.ts) lists each demo's id, title, frames (phone / browser) and design size; it has no React imports, so the Studio's **Live demo** block reads it to build its picker. [registry.tsx](src/demos/registry.tsx) maps each id to a lazily loaded component (the build fails if an id has no component), and [LiveDemo.tsx](src/demos/LiveDemo.tsx) renders it in a device frame once it nears the viewport. On touch phones a **View full screen** button lifts the same frame (no remount, so you keep your place) to fill the screen without the bezel; an X, Escape or Android's back gesture closes it. To add a demo: build it under `src/demos/<id>/`, add it to the catalog and the registry, then place a Live demo block in the case study.
 
 To manage content, visit `/studio` in the browser or run the Sanity Studio locally:
 ```bash
@@ -218,7 +218,7 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 - **Background** — `#0D1012`
 - **Text** — `#F3F5F6`
 - **Shadows** — `shadow-glass-card` (glass cards), `shadow-glass-edge` (navbar glass, cursor), `shadow-elevated` (prototype embed, demo device frames), `shadow-thumb` (demo Web / Mobile switch), `--shadow-cta-glow` / `--shadow-cta-pressed` (Book a call CTA), `--shadow-icon-pressed` / `--shadow-close-pressed` (icon and close button press states; all four read by Motion)
-- **Radius** — `rounded-pill` 8px (buttons, tags, chips), `rounded-input` 10px, `rounded-button-inset` 7px, `rounded-glass` 12px (cards, panels, media), `rounded-thumb` 6px (demo switch thumb), `rounded-device` 56px / `rounded-device-screen` 46px (demo phone frame), `rounded-full` for circles/capsules; no other steps
+- **Radius** — `rounded-pill` 8px (buttons, tags, chips), `rounded-input` 10px, `rounded-button-inset` 7px, `rounded-glass` 12px (cards, panels, media), `rounded-thumb` 6px (demo switch thumb), `rounded-device` / `rounded-device-screen` (demo phone frame, iPhone 18 Pro Max corners scaled to the rendered phone), `rounded-full` for circles/capsules; no other steps
 - **Containers** — `max-w-column` 600px (section content below `tab`), `max-w-page` 1440px (at `xl`)
 - **Breakpoints** — `mobile: 600px`, `tab: 730px`, `md: 810px`, `desk: 1088px`, `lg: 1200px`, `xl: 1440px`, the complete set: Tailwind's default `sm` and `2xl` are switched off (all mirrored in JS via `BREAKPOINTS` in [tokens.ts](src/constants/tokens.ts))
 - **Page gutter** — 16px (`px-4`) on every page and section below `tab`

@@ -7,7 +7,7 @@ import { DEMO_COMPONENTS } from '@/demos/registry'
 import { DeviceFrame } from '@/demos/DeviceFrames'
 import SilentErrorBoundary from '@/components/errors/SilentErrorBoundary'
 import { EASE_OUT, SPRING_SNAP } from '@/constants/animations'
-import { BREAKPOINTS } from '@/constants/tokens'
+import { BREAKPOINTS, FINE_POINTER_QUERY } from '@/constants/tokens'
 
 interface LiveDemoProps {
   demo?: string
@@ -23,8 +23,28 @@ const subscribeNarrow = (onChange: () => void) => {
   return () => mql.removeEventListener('change', onChange)
 }
 const getNarrow = () => window.matchMedia(NARROW).matches
-// The server renders the wide layout; phones switch to the phone frame on hydration.
-const getNarrowOnServer = () => false
+
+// Full screen is for phones only: narrow, and touch rather than a mouse.
+// With a mouse the custom cursor is on, and a full-screen demo would cover
+// it. It also needs the Popover API (iOS 17+), which lifts the frame above
+// the page.
+const subscribePhone = (onChange: () => void) => {
+  const lists = [window.matchMedia(NARROW), window.matchMedia(FINE_POINTER_QUERY)]
+  lists.forEach(mql => mql.addEventListener('change', onChange))
+  return () => lists.forEach(mql => mql.removeEventListener('change', onChange))
+}
+const getPhone = () =>
+  getNarrow() && !window.matchMedia(FINE_POINTER_QUERY).matches && 'showPopover' in HTMLElement.prototype
+
+// The server renders the wide layout without full screen; phones switch on hydration.
+const getOnServer = () => false
+
+/** Four corner arrows pointing out. */
+const EXPAND_ICON = (
+  <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+  </svg>
+)
 
 const SWITCH_OPTIONS = [
   { device: 'browser', label: 'Web' },
@@ -70,14 +90,24 @@ function DeviceSwitch({ value, onChange }: { value: DemoDevice; onChange: (devic
 export default function LiveDemo({ demo, caption }: LiveDemoProps) {
   const ref = useRef<HTMLElement>(null)
   const inView = useInView(ref, { once: true, margin: '600px 0px' })
-  const narrow = useSyncExternalStore(subscribeNarrow, getNarrow, getNarrowOnServer)
+  const narrow = useSyncExternalStore(subscribeNarrow, getNarrow, getOnServer)
+  const onPhone = useSyncExternalStore(subscribePhone, getPhone, getOnServer)
   const [picked, setPicked] = useState<DemoDevice>('browser')
+  const [fullscreen, setFullscreen] = useState(false)
   const [frameRef, animate] = useAnimate<HTMLDivElement>()
+  const fullscreenButtonRef = useRef<HTMLButtonElement>(null)
 
   const id = isDemoId(demo) ? demo : null
   const meta: DemoMeta | null = id ? DEMO_CATALOG[id] : null
   const { browser, phone } = meta?.screens ?? {}
-  const device: DemoDevice = phone && (!browser || narrow || picked === 'phone') ? 'phone' : 'browser'
+  // Full screen is always the phone layout, even if the phone turns sideways.
+  const device: DemoDevice = phone && (!browser || narrow || picked === 'phone' || fullscreen) ? 'phone' : 'browser'
+
+  const onFullscreenChange = (open: boolean) => {
+    setFullscreen(open)
+    // Closing hands focus back to the button that opened it.
+    if (!open) fullscreenButtonRef.current?.focus({ preventScroll: true })
+  }
 
   // The new frame fades in. The demo inside stays mounted, so whatever
   // you'd done in it carries over to the other layout.
@@ -106,8 +136,31 @@ export default function LiveDemo({ demo, caption }: LiveDemoProps) {
         {browser && phone && !narrow && <DeviceSwitch value={device} onChange={setPicked} />}
       </div>
       <div ref={frameRef}>
-        <DeviceFrame device={device} screen={screen} url={meta.url}>{content}</DeviceFrame>
+        <DeviceFrame
+          device={device}
+          screen={screen}
+          url={meta.url}
+          fullscreen={fullscreen}
+          onFullscreenChange={onFullscreenChange}
+          label={`${meta.title} (full screen)`}
+        >
+          {content}
+        </DeviceFrame>
       </div>
+      {onPhone && phone && (
+        <m.button
+          ref={fullscreenButtonRef}
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setFullscreen(true)}
+          whileTap={{ scale: 0.97 }}
+          transition={SPRING_SNAP}
+          className="self-center inline-flex items-center gap-2 h-11 px-4 rounded-pill border border-glass-border bg-glass-bg text-caption text-text-primary whitespace-nowrap"
+        >
+          {EXPAND_ICON}
+          View full screen
+        </m.button>
+      )}
       {caption && (
         <figcaption className="text-caption text-text-secondary text-center">{caption}</figcaption>
       )}

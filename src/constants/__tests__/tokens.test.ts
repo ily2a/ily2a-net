@@ -15,10 +15,11 @@ function cssVar(name: string): string {
 }
 
 const px = (name: string) => Number.parseFloat(cssVar(name))
-// Every --<prefix>-* that holds a value. `initial` switches a Tailwind default
-// off (e.g. --breakpoint-sm), so it isn't a token to mirror.
+// Every --<prefix>-* that holds a fixed value. `initial` switches a Tailwind
+// default off (e.g. --breakpoint-sm), and a calc() is worked out per element
+// (the demo phone's corners), so neither is a token to mirror.
 const tokenNames = (prefix: string) =>
-  [...css.matchAll(new RegExp(`--${prefix}-([a-z0-9-]+):(?!\\s*initial\\b)`, 'g'))].map((m) => m[1]).sort()
+  [...css.matchAll(new RegExp(`--${prefix}-([a-z0-9-]+):(?!\\s*(?:initial\\b|calc\\())`, 'g'))].map((m) => m[1]).sort()
 // RADII.BUTTON_INSET ↔ --radius-button-inset
 const cssName = (key: string) => key.toLowerCase().replaceAll('_', '-')
 

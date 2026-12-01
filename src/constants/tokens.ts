@@ -3,9 +3,10 @@
 // canvas, Next.js metadata strings, CSS mask stops, SVG geometry, and layout
 // decisions made in JS.
 //
-// Mirrored: BACKGROUND, AMETHYST, every --radius-* (RADII) and every
-// --breakpoint-* (BREAKPOINTS). MASK_BLACK is JS-only. Other --color-* tokens
-// stay CSS-only. src/constants/__tests__/tokens.test.ts fails on any drift.
+// Mirrored: BACKGROUND, AMETHYST, every fixed --radius-* (RADII) and every
+// --breakpoint-* (BREAKPOINTS). MASK_BLACK and FINE_POINTER_QUERY are JS-only.
+// Other --color-* tokens stay CSS-only. src/constants/__tests__/tokens.test.ts
+// fails on any drift.
 
 // ─── Colours ─────────────────────────────────────────────────────
 export const BACKGROUND = '#0D1012'
@@ -29,16 +30,21 @@ export const AMETHYST = {
 } as const
 
 // ─── Radii (px) ──────────────────────────────────────────────────
-// For the few places JS needs a number (e.g. SVG path geometry).
+// For the few places JS needs a number (e.g. SVG path geometry). The demo
+// phone's --radius-device* scale with the phone, so they have no fixed px.
 export const RADII = {
   PILL:         8,  // --radius-pill
   INPUT:        10, // --radius-input
   BUTTON_INSET: 7,  // --radius-button-inset
   GLASS:        12, // --radius-glass
   THUMB:        6,  // --radius-thumb
-  DEVICE:       56, // --radius-device
-  DEVICE_SCREEN: 46, // --radius-device-screen
 } as const
+
+// ─── Pointer ─────────────────────────────────────────────────────
+// A mouse or trackpad: where the custom cursor runs (SmoothCursor, and the
+// cursor: none rule in globals.css), so where demos don't go full screen,
+// since a full-screen demo would cover the cursor.
+export const FINE_POINTER_QUERY = '(any-hover: hover) and (any-pointer: fine)'
 
 // ─── Breakpoints (px) ────────────────────────────────────────────
 // For layout decisions made in JS rather than purely in CSS variants

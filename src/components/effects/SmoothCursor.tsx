@@ -4,9 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { m, useSpring, AnimatePresence } from 'motion/react'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { SPRING_CURSOR, SPRING_SNAP } from '@/constants/animations'
-import { RADII } from '@/constants/tokens'
+import { FINE_POINTER_QUERY, RADII } from '@/constants/tokens'
 
-const DESKTOP_QUERY  = '(any-hover: hover) and (any-pointer: fine)'
 // Any element can opt into the expanded cursor label by declaring
 // data-cursor-label="…" — an explicit contract instead of reaching into a
 // component's CSS class. ProjectCard sets data-cursor-label="View project".
@@ -31,7 +30,7 @@ export default function SmoothCursor() {
 
   // Enable only on pointer-capable desktops
   useEffect(() => {
-    const mq = window.matchMedia(DESKTOP_QUERY)
+    const mq = window.matchMedia(FINE_POINTER_QUERY)
     const update = () => {
       setIsEnabled(mq.matches)
       if (!mq.matches) {

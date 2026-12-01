@@ -61,8 +61,12 @@
   --radius-button-inset: 7px;  /* 1px-inset fill inside an 8px pill */
   --radius-glass:        12px; /* glass cards / panels */
   --radius-thumb:        6px;  /* 2px-inset thumb inside an 8px pill (Web / Mobile switch) */
-  --radius-device:       56px; /* live-demo phone bezel */
-  --radius-device-screen: 46px; /* phone screen inside the bezel's 10px padding */
+  /* Live-demo phone: an iPhone 18 Pro Max's 62pt corners on its 440pt-wide
+     screen, scaled to the demo screen's rendered width, which DeviceFrame
+     sets as --device-screen-width. The bezel stays concentric: its 10px
+     padding and 1px border sit outside the screen. */
+  --radius-device:        calc(var(--device-screen-width) * 62 / 440 + 11px);
+  --radius-device-screen: calc(var(--device-screen-width) * 62 / 440);
 
   /* ─── Containers (max-w-*) ────────────────────────────────── */
   --container-column: 600px;  /* section content below tab, lifted with tab:max-w-none */
