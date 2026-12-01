@@ -35,6 +35,9 @@ export const RADII = {
   INPUT:        10, // --radius-input
   BUTTON_INSET: 7,  // --radius-button-inset
   GLASS:        12, // --radius-glass
+  THUMB:        6,  // --radius-thumb
+  DEVICE:       56, // --radius-device
+  DEVICE_SCREEN: 46, // --radius-device-screen
 } as const
 
 // ─── Breakpoints (px) ────────────────────────────────────────────

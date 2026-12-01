@@ -64,8 +64,6 @@ interface TestimonialsVeilProps {
   resolutionScale: number
 }
 
-type TestimonialsVeilSettings = TestimonialsVeilProps
-
 export default function TestimonialsVeil({
   noiseIntensity,
   speed,
@@ -78,7 +76,6 @@ export default function TestimonialsVeil({
   useWebGLBackground(
     containerRef,
     (container) => setupTestimonialsVeil(container, { noiseIntensity, speed, warpAmount, resolutionScale }),
-    [],
   )
 
   return (
@@ -92,7 +89,7 @@ export default function TestimonialsVeil({
 
 // Builds the ogl CPPN renderer/program/mesh and returns the lifecycle contract
 // for useWebGLBackground.
-function setupTestimonialsVeil(container: HTMLElement, settings: TestimonialsVeilSettings): WebGLBackgroundContext {
+function setupTestimonialsVeil(container: HTMLElement, settings: TestimonialsVeilProps): WebGLBackgroundContext {
   // dpr:1 (not capped devicePixelRatio) — this CPPN fragment shader is very
   // heavy (~500 FLOPs/px) and resolutionScale (0.6) was being multiplied back up
   // by a 1.5 dpr to ~0.9x. At dpr:1 the effective resolution is ~0.6x (≈2.3x less

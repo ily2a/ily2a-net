@@ -79,7 +79,7 @@ const ptBase = {
   },
 }
 
-export function makePtBody(headingIdMap: Record<string, string> = {}): PortableTextComponents {
+export function makePtBody(headingIdMap: Record<string, string>): PortableTextComponents {
   // Resolve the id for a heading block. If the block's _key is in the map
   // (meaning dedupeIds renamed it), use the deduplicated value. Otherwise
   // fall back to computing from text — keeps behaviour identical when no

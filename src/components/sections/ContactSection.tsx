@@ -15,7 +15,6 @@ const EMAIL = 'ily.a.ameur@gmail.com'
 
 const ContactBg = dynamic(() => import('@/components/backgrounds/ContactBg'), { ssr: false })
 
-// Stable reference — ContactBg guards color re-parsing on reference equality.
 const AURORA_STOPS = [AMETHYST[950], AMETHYST[600], AMETHYST[400]]
 
 function DetailRow({ label, children, action }: { label: string; children: ReactNode; action: ReactNode }) {

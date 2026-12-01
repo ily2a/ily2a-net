@@ -25,7 +25,7 @@ function ExternalIcon() {
   )
 }
 
-export default function PortableTextLink({ href, children }: { href?: string; children?: ReactNode }) {
+export default function PortableTextLink({ href, children }: { href: string; children?: ReactNode }) {
   return (
     <m.a
       href={href}

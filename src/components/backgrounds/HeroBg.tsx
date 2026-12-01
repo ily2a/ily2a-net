@@ -31,7 +31,6 @@ uniform float uBlindCount;
 uniform float uSpotlightRadius;
 uniform float uSpotlightSoftness;
 uniform float uSpotlightOpacity;
-uniform float uMirror;
 uniform vec3  uColor0;
 uniform vec3  uColor1;
 uniform vec3  uColor2;
@@ -83,7 +82,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
   vec2 uv = pr * 0.5 + 0.5;
   vec2 uvMod = uv;
   float t = uvMod.x;
-  if (uMirror > 0.5) t = 1.0 - abs(1.0 - 2.0 * fract(t));
+  t = 1.0 - abs(1.0 - 2.0 * fract(t)); // mirrored gradient
   vec3 base = getGradientColor(t);
   vec2 offset = vec2(iMouse.x / iResolution.x, iMouse.y / iResolution.y);
   float d = length(uv0 - offset);
@@ -125,11 +124,9 @@ interface HeroBgProps {
   blindCount: number
   blindMinWidth: number
   mouseDampening: number
-  mirrorGradient: boolean
   spotlightRadius: number
   spotlightSoftness: number
   spotlightOpacity: number
-  autoAnimate: boolean
   autoSpeed: number
   attractRadius: number
 }
@@ -142,11 +139,9 @@ const HeroBg = ({
   blindCount,
   blindMinWidth,
   mouseDampening,
-  mirrorGradient,
   spotlightRadius,
   spotlightSoftness,
   spotlightOpacity,
-  autoAnimate,
   autoSpeed,
   attractRadius,
 }: HeroBgProps) => {
@@ -157,34 +152,16 @@ const HeroBg = ({
   const lastTimeRef     = useRef(0)
   const firstResizeRef  = useRef(true)
 
-  // ── Loop-read refs ──────────────────────────────────────────────────────────
-  // Changing these does NOT recreate the WebGL context — render() reads from
-  // refs so React never needs to tear down/rebuild the renderer on prop changes.
-  const mouseDampeningRef    = useRef(mouseDampening)
-  const autoAnimateRef       = useRef(autoAnimate)
-  const autoSpeedRef         = useRef(autoSpeed)
-  const attractRadiusRef     = useRef(attractRadius)
-  const blindCountRef        = useRef(blindCount)
-  const blindMinWidthRef     = useRef(blindMinWidth)
-  const onFirstFrameRef      = useRef(onFirstFrame)
-
-  useEffect(() => {
-    mouseDampeningRef.current = mouseDampening
-    autoAnimateRef.current    = autoAnimate
-    autoSpeedRef.current      = autoSpeed
-    attractRadiusRef.current  = attractRadius
-    blindCountRef.current     = blindCount
-    blindMinWidthRef.current  = blindMinWidth
-    onFirstFrameRef.current   = onFirstFrame
-  }, [mouseDampening, autoAnimate, autoSpeed, attractRadius, blindCount, blindMinWidth, onFirstFrame])
-
-  // Visual props (angle, noise, colours, spotlight) are read once at setup.
-  // The only caller passes constants, so they never need a live update.
+  // onFirstFrame is a fresh closure on every parent render, so the loop reads
+  // it through a ref. Every other prop is a constant from the only caller and
+  // is read once at setup.
+  const onFirstFrameRef = useRef(onFirstFrame)
+  useEffect(() => { onFirstFrameRef.current = onFirstFrame }, [onFirstFrame])
 
   // ── GL setup — pause/resume, reduced motion, and context-loss recovery are
   // owned by useWebGLBackground. setup() builds the renderer/program/mesh and
   // returns the lifecycle contract; render() holds the mouse-damping /
-  // auto-animate math. Rebuilds only when DPR changes. ──────────────────────
+  // auto-animate math. ──────────────────────────────────────────────────────
   useWebGLBackground(containerRef, (container) => {
     const renderer = new Renderer({
       // Cap at 1.5 — on a DPR-3 phone the shader otherwise renders at 3×
@@ -210,7 +187,6 @@ const HeroBg = ({
       uSpotlightRadius:  { value: spotlightRadius },
       uSpotlightSoftness:{ value: spotlightSoftness },
       uSpotlightOpacity: { value: spotlightOpacity },
-      uMirror:           { value: mirrorGradient ? 1 : 0 },
       uColor0:           { value: colorArr[0] },
       uColor1:           { value: colorArr[1] },
       uColor2:           { value: colorArr[2] },
@@ -231,14 +207,9 @@ const HeroBg = ({
       canvasRectRef.current = rect
       renderer.setSize(rect.width, rect.height)
       uniforms.iResolution.value = [gl.drawingBufferWidth, gl.drawingBufferHeight, 1]
-      const bc  = blindCountRef.current
-      const bmw = blindMinWidthRef.current
-      if (bmw && bmw > 0) {
-        const maxByMinWidth = Math.max(1, Math.floor(rect.width / bmw))
-        uniforms.uBlindCount.value = Math.max(1, Math.min(bc, maxByMinWidth))
-      } else {
-        uniforms.uBlindCount.value = Math.max(1, bc)
-      }
+      // Fewer blinds on narrow screens so none gets thinner than blindMinWidth.
+      const maxByMinWidth = Math.max(1, Math.floor(rect.width / blindMinWidth))
+      uniforms.uBlindCount.value = Math.max(1, Math.min(blindCount, maxByMinWidth))
       if (firstResizeRef.current) {
         firstResizeRef.current = false
         const cx = gl.drawingBufferWidth / 2
@@ -255,7 +226,6 @@ const HeroBg = ({
       const x = (e.clientX - rect.left) * scale
       const y = (rect.height - (e.clientY - rect.top)) * scale
       mouseTargetRef.current = [x, y]
-      if (mouseDampeningRef.current <= 0) uniforms.iMouse.value = [x, y]
     }
     canvas.addEventListener('pointermove', onPointerMove)
 
@@ -294,33 +264,26 @@ const HeroBg = ({
         const cur = uniforms.iMouse.value as [number, number]
         const mouse = mouseTargetRef.current
 
-        if (autoAnimateRef.current) {
-          const ax = (Math.sin(tSec * autoSpeedRef.current * 0.7) * 0.38 + 0.5) * W
-          const ay = (Math.cos(tSec * autoSpeedRef.current * 0.5 + 1.2) * 0.38 + 0.5) * H
-          const dx = mouse[0] - cur[0]
-          const dy = mouse[1] - cur[1]
-          const dist = Math.sqrt(dx * dx + dy * dy)
-          const maxDist = attractRadiusRef.current * Math.max(W, H)
-          let targetX, targetY
-          if (dist < maxDist) {
-            const raw = 1.0 - dist / maxDist
-            const ease = raw * raw * (3 - 2 * raw)
-            targetX = ax + (mouse[0] - ax) * ease
-            targetY = ay + (mouse[1] - ay) * ease
-          } else {
-            targetX = ax
-            targetY = ay
-          }
-          const tau = Math.max(1e-4, mouseDampeningRef.current)
-          const factor = Math.min(1, 1 - Math.exp(-dt / tau))
-          cur[0] += (targetX - cur[0]) * factor
-          cur[1] += (targetY - cur[1]) * factor
-        } else if (mouseDampeningRef.current > 0) {
-          const tau = Math.max(1e-4, mouseDampeningRef.current)
-          const factor = Math.min(1, 1 - Math.exp(-dt / tau))
-          cur[0] += (mouse[0] - cur[0]) * factor
-          cur[1] += (mouse[1] - cur[1]) * factor
+        // The spotlight drifts on its own path and is pulled toward the
+        // pointer when it comes within attractRadius.
+        const ax = (Math.sin(tSec * autoSpeed * 0.7) * 0.38 + 0.5) * W
+        const ay = (Math.cos(tSec * autoSpeed * 0.5 + 1.2) * 0.38 + 0.5) * H
+        const dx = mouse[0] - cur[0]
+        const dy = mouse[1] - cur[1]
+        const dist = Math.sqrt(dx * dx + dy * dy)
+        const maxDist = attractRadius * Math.max(W, H)
+        let targetX = ax
+        let targetY = ay
+        if (dist < maxDist) {
+          const raw = 1.0 - dist / maxDist
+          const ease = raw * raw * (3 - 2 * raw)
+          targetX = ax + (mouse[0] - ax) * ease
+          targetY = ay + (mouse[1] - ay) * ease
         }
+        const tau = Math.max(1e-4, mouseDampening)
+        const factor = Math.min(1, 1 - Math.exp(-dt / tau))
+        cur[0] += (targetX - cur[0]) * factor
+        cur[1] += (targetY - cur[1]) * factor
 
         paintFrame()
       },
@@ -339,7 +302,7 @@ const HeroBg = ({
         gl.getExtension('WEBGL_lose_context')?.loseContext()
       },
     }
-  }, [])
+  })
 
   return (
     <div

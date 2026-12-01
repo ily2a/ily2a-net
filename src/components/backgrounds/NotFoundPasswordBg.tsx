@@ -34,7 +34,6 @@ uniform vec3 uColor2;
 uniform vec3 uColor3;
 uniform vec2 uMouse;
 uniform float uMouseInfluence;
-uniform bool uEnableMouse;
 
 #define HALF_PI 1.5707963
 
@@ -77,12 +76,9 @@ void main() {
   float halfT = uTime * uSpeed * 0.5;
   float fullT = uTime * uSpeed;
 
-  float mouseWarp = 0.0;
-  if (uEnableMouse) {
-    vec2 mPos = rotate2D(uMouse * 2.0 - 1.0, uRotation);
-    float mDist = length(coords - mPos);
-    mouseWarp = uMouseInfluence * exp(-mDist * mDist * 4.0);
-  }
+  vec2 mPos = rotate2D(uMouse * 2.0 - 1.0, uRotation);
+  float mDist = length(coords - mPos);
+  float mouseWarp = uMouseInfluence * exp(-mDist * mDist * 4.0);
 
   float warpAx = coords.x + displaceA(coords.y, halfT) * uWarpIntensity + mouseWarp;
   float warpAy = coords.y - displaceA(coords.x * cos(fullT) * 1.235, halfT) * uWarpIntensity;
@@ -139,12 +135,11 @@ const BRIGHTNESS = 0.18;
 const COLOR1 = AMETHYST[400];
 const COLOR2 = AMETHYST[600];
 const COLOR3 = AMETHYST[800];
-const ENABLE_MOUSE_INTERACTION = true;
 const MOUSE_INFLUENCE = 2.0;
 
 export default function NotFoundPasswordBg() {
   const containerRef = useRef<HTMLDivElement>(null);
-  useWebGLBackground(containerRef, setupNotFoundPasswordBg, []);
+  useWebGLBackground(containerRef, setupNotFoundPasswordBg);
 
   return (
     <div className="absolute inset-0 -z-10 opacity-60">
@@ -200,7 +195,6 @@ function setupNotFoundPasswordBg(container: HTMLElement): WebGLBackgroundContext
     uColor3:         { value: hexToRgbNormalized(COLOR3) },
     uMouse:          { value: new Float32Array([0.5, 0.5]) },
     uMouseInfluence: { value: MOUSE_INFLUENCE },
-    uEnableMouse:    { value: ENABLE_MOUSE_INTERACTION },
   };
   const program = new Program(gl, { vertex: vertexShader, fragment: fragmentShader, uniforms });
   const mesh = new Mesh(gl, { geometry, program });
@@ -225,15 +219,10 @@ function setupNotFoundPasswordBg(container: HTMLElement): WebGLBackgroundContext
     maxFps: 60,
     render(time: number) {
       uniforms.uTime.value = time * 0.001;
-      if (ENABLE_MOUSE_INTERACTION) {
-        currentMouse[0] += 0.05 * (targetMouse[0] - currentMouse[0]);
-        currentMouse[1] += 0.05 * (targetMouse[1] - currentMouse[1]);
-        uniforms.uMouse.value[0] = currentMouse[0];
-        uniforms.uMouse.value[1] = currentMouse[1];
-      } else {
-        uniforms.uMouse.value[0] = 0.5;
-        uniforms.uMouse.value[1] = 0.5;
-      }
+      currentMouse[0] += 0.05 * (targetMouse[0] - currentMouse[0]);
+      currentMouse[1] += 0.05 * (targetMouse[1] - currentMouse[1]);
+      uniforms.uMouse.value[0] = currentMouse[0];
+      uniforms.uMouse.value[1] = currentMouse[1];
       renderer.render({ scene: mesh });
     },
     renderStatic() {

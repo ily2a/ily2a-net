@@ -28,7 +28,7 @@ const states: Record<ButtonState, CloseButtonStyle> = {
   pressed: {
     backgroundColor: 'var(--color-amethyst-700)',
     borderColor:     'var(--color-amethyst-50)',
-    boxShadow:       'inset 0px -3px 3px var(--color-shadow), inset 0px 2px 3px var(--color-shadow)',
+    boxShadow:       'var(--shadow-close-pressed)',
     fill:            'var(--color-amethyst-50)',
   },
 }

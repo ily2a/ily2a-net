@@ -360,7 +360,7 @@ function SidebarContent({ metaFields, tags, headingAs: Heading = 'h3' }: { metaF
         // react-doctor-disable-next-line react-doctor/no-redundant-roles
         <ul className="flex flex-wrap gap-[6px] list-none p-0 m-0 mt-3" role="list">
           {tags.map((tag) => (
-            <li key={tag} className="project-card__tag">{tag}</li>
+            <li key={tag} className="project-card__tag text-caption">{tag}</li>
           ))}
         </ul>
       )}

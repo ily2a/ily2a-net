@@ -157,11 +157,17 @@ Radius tokens (`globals.css` `@theme` → `rounded-*`; JS mirrors in `constants/
 | `input` | 10px | Form fields (`rounded-input`) |
 | `button-inset` | 7px | 1px-inset fill inside an 8px pill |
 | `glass` | 12px | Glass cards / panels (`rounded-glass`); also `GlassSurface` default |
+| `thumb` | 6px | 2px-inset thumb inside an 8px pill (live-demo Web / Mobile switch) |
+| `device` | 56px | Live-demo phone bezel (`rounded-device`) |
+| `device-screen` | 46px | Phone screen inside the bezel's 10px padding (`rounded-device-screen`) |
 
 Cards, panels and framed media (`.testimonial-card`, `.cap-card`, `ProjectCard`,
 skeleton cards, portable-text images, the craft cover and prototype embed) take
-`rounded-glass`. Tags, the inline-code chip, skeleton text lines and the skip
-link take `rounded-pill`. Circles and capsules (avatars, spinner, ripple, the
+`rounded-glass`. Tags, the inline-code chip, skeleton text lines, the skip
+link and the demo browser frame's URL bar take `rounded-pill`. The booking
+dialog frame also takes `rounded-pill` on purpose (keep it at 8px). The live-demo
+phone frame copies a real device's corners with `rounded-device` /
+`rounded-device-screen`. Circles and capsules (avatars, spinner, ripple, the
 6px capability divider bars) take `rounded-full`. No other radius is in use:
 never Tailwind steps like `rounded-sm`/`md`/`lg`/`xl`/`2xl`.
 
@@ -216,6 +222,11 @@ live-demo device frames.
 **CTA shadows** (`--shadow-cta-glow`, `--shadow-cta-pressed`): the "Book a call"
 resting amethyst glow and its inset press state. Motion reads them as
 `var(--shadow-cta-*)`; never inline a shadow recipe in a component.
+
+**Pressed-state shadows**: `--shadow-icon-pressed` (four-sided amethyst-950
+inset) for the icon buttons sharing `ICON_LINK_BUTTON_STATES` (`NavbarButton`,
+`SocialLinkButton`, `CopyEmailButton`), and `--shadow-close-pressed` for
+`CloseButton`. `shadow-thumb` is the small lift under the live-demo switch thumb.
 
 **ProjectCard** uses a 7-layer stacked `backdrop-filter` blur ladder
 (0.5/1/2/4/8/16/32) for its progressive-blur reveal. This is deliberate — do not

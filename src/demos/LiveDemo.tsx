@@ -37,7 +37,7 @@ function DeviceSwitch({ value, onChange }: { value: DemoDevice; onChange: (devic
     <div role="group" aria-label="Show the demo as" className="relative grid grid-cols-2 rounded-pill border border-glass-border bg-glass-bg p-0.5">
       <m.span
         aria-hidden
-        className="absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-[6px] bg-glass-border shadow-[0_1px_2px_var(--color-shadow)]"
+        className="absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-thumb bg-glass-border shadow-thumb"
         initial={false}
         animate={{ x: value === 'phone' ? '100%' : '0%' }}
         transition={SPRING_SNAP}

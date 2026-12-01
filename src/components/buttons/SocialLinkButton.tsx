@@ -12,7 +12,7 @@ interface IconLinkButtonStyle {
   boxShadow: string
 }
 
-// Shared with CopyEmailButton so the contact icon buttons stay one family.
+// Shared with CopyEmailButton and NavbarButton so the icon buttons stay one family.
 export const ICON_LINK_BUTTON_STATES: Record<ButtonState, IconLinkButtonStyle> = {
   default: {
     borderColor:     'var(--color-clear)',
@@ -30,7 +30,7 @@ export const ICON_LINK_BUTTON_STATES: Record<ButtonState, IconLinkButtonStyle> =
     borderColor:     'var(--color-amethyst-50)',
     backgroundColor: 'var(--color-surface)',
     iconColor:       'var(--color-amethyst-50)',
-    boxShadow:       'inset -4px 0px 4px var(--color-amethyst-950), inset 4px 0px 4px var(--color-amethyst-950), inset 0px -4px 4px var(--color-amethyst-950), inset 0px 4px 4px var(--color-amethyst-950)',
+    boxShadow:       'var(--shadow-icon-pressed)',
   },
 }
 

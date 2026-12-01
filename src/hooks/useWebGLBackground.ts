@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, type DependencyList, type RefObject } from 'react'
+import { useEffect, type RefObject } from 'react'
 import { subscribeToModalOpen, getModalOpen } from '@/lib/modal-store'
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
@@ -12,25 +12,22 @@ const ROOT_MARGIN_PX = 200
 // renderer / program / mesh (and adds any component-specific listeners).
 export interface WebGLBackgroundContext {
   // <canvas> element — context-loss listeners attach here.
-  canvas?: HTMLCanvasElement | null
+  canvas: HTMLCanvasElement
   isContextLost: () => boolean
   // Draw one animated frame; t = requestAnimationFrame timestamp (ms).
   render: (t: number) => void
-  // Optional — draw one still frame (reduced motion); defaults to render(0).
-  renderStatic?: () => void
-  // Optional — handle a container resize.
-  resize?: () => void
-  // Optional — tear down GL state and remove the canvas.
-  dispose?: () => void
+  // Draw one still frame (reduced motion).
+  renderStatic: () => void
+  // Handle a container resize.
+  resize: () => void
+  // Tear down GL state and remove the canvas.
+  dispose: () => void
   // Optional — cap the loop's frame rate. Ambient backgrounds gain nothing from
   // 120/144 Hz; omit it for pointer-driven effects that should track the display.
   maxFps?: number
 }
 
-// setup may return null/undefined to bail (e.g. the container is not ready).
-type WebGLBackgroundSetup = (
-  container: HTMLElement,
-) => WebGLBackgroundContext | null | undefined
+type WebGLBackgroundSetup = (container: HTMLElement) => WebGLBackgroundContext
 
 // Shared lifecycle for the ogl WebGL backgrounds. Owns the parts that were
 // duplicated (and drifting) across HeroBg / ContactBg / TestimonialsVeil /
@@ -45,11 +42,11 @@ type WebGLBackgroundSetup = (
 //     off-screen (guessed synchronously from the rect, refined by the observer);
 //   - stop the loop cleanly on GL context loss and rebuild on restore.
 //
-// `deps` are forwarded to the underlying effect; pass [] for a mount-only setup.
+// Mount-only: setup runs once (and again after a GL context restore). Every
+// background reads its props once at setup, since each caller passes constants.
 export function useWebGLBackground(
   containerRef: RefObject<HTMLElement | null>,
   setup: WebGLBackgroundSetup,
-  deps: DependencyList = [],
 ): void {
   useEffect(() => {
     const container = containerRef.current
@@ -81,11 +78,7 @@ export function useWebGLBackground(
     const start = () => { if (!raf && ctx && canRun()) raf = requestAnimationFrame(loop) }
     const sync = () => { if (canRun()) start(); else stop() }
 
-    const paintStatic = () => {
-      if (!ctx) return
-      if (ctx.renderStatic) ctx.renderStatic()
-      else ctx.render(0)
-    }
+    const paintStatic = () => { ctx?.renderStatic() }
 
     // ── GL resources (rebuildable on context restore) ──────────────────────
     let ro: ResizeObserver | null = null
@@ -93,14 +86,13 @@ export function useWebGLBackground(
     let onContextRestored: (() => void) | null = null
 
     const buildGl = () => {
-      ctx = setup(container) ?? null
-      if (!ctx) return
-      ctx.resize?.()
+      ctx = setup(container)
+      ctx.resize()
 
       // A real resize clears the drawing buffer. Under reduced motion no loop
       // redraws it, so repaint the still frame or the background stays blank.
       ro = new ResizeObserver(() => {
-        ctx?.resize?.()
+        ctx?.resize()
         if (reduced) paintStatic()
       })
       ro.observe(container)
@@ -118,19 +110,19 @@ export function useWebGLBackground(
         if (reduced) paintStatic()
         else sync()
       }
-      ctx.canvas?.addEventListener('webglcontextlost', onContextLost)
-      ctx.canvas?.addEventListener('webglcontextrestored', onContextRestored)
+      ctx.canvas.addEventListener('webglcontextlost', onContextLost)
+      ctx.canvas.addEventListener('webglcontextrestored', onContextRestored)
     }
 
     const teardownGl = () => {
       stop()
       ro?.disconnect()
       ro = null
-      if (ctx?.canvas) {
+      if (ctx) {
         if (onContextLost) ctx.canvas.removeEventListener('webglcontextlost', onContextLost)
         if (onContextRestored) ctx.canvas.removeEventListener('webglcontextrestored', onContextRestored)
+        ctx.dispose()
       }
-      ctx?.dispose?.()
       ctx = null
     }
 
@@ -167,8 +159,9 @@ export function useWebGLBackground(
       mq.removeEventListener('change', onReducedChange)
       teardownGl()
     }
+  // Mount-only by design: setup and the ref are read once.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps) // react-doctor-disable-line react-doctor/exhaustive-deps
+  }, []) // react-doctor-disable-line react-doctor/exhaustive-deps
 }
 
 function isWithinViewport(el: HTMLElement): boolean {

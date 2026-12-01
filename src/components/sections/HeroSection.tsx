@@ -33,8 +33,6 @@ function HeroBackground() {
         spotlightRadius={0.6}
         spotlightSoftness={1.2}
         spotlightOpacity={0.8}
-        mirrorGradient
-        autoAnimate
         autoSpeed={0.35}
         attractRadius={0.35}
         onFirstFrame={() => setBgReady(true)}

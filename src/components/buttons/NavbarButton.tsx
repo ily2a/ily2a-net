@@ -2,7 +2,8 @@
 
 import type { AriaAttributes } from 'react'
 import { m } from 'motion/react'
-import { useButtonState, type ButtonState } from '@/hooks/useButtonState'
+import { useButtonState } from '@/hooks/useButtonState'
+import { ICON_LINK_BUTTON_STATES } from '@/components/buttons/SocialLinkButton'
 import { useWindowWidth } from '@/hooks/useWindowWidth'
 import { SPRING_SNAP, INSTANT } from '@/constants/animations'
 import { BREAKPOINTS } from '@/constants/tokens'
@@ -23,19 +24,8 @@ const SkillsIcon = ({ color }: { color: string }) => (
 
 const ICONS = { craft: CraftIcon, skills: SkillsIcon }
 
-interface NavbarStateStyle {
-  borderColor: string
-  backgroundColor: string
-  color: string // icon and label share it
-  boxShadow: string
-}
-
 // One table for both layouts: on mobile useButtonState never enters `hover`.
-const states: Record<ButtonState, NavbarStateStyle> = {
-  default: { borderColor: 'var(--color-clear)',        backgroundColor: 'var(--color-clear)',   color: 'var(--color-amethyst-400)', boxShadow: 'none' },
-  hover:   { borderColor: 'var(--color-amethyst-300)', backgroundColor: 'var(--color-clear)',   color: 'var(--color-amethyst-200)', boxShadow: 'none' },
-  pressed: { borderColor: 'var(--color-amethyst-50)',  backgroundColor: 'var(--color-surface)', color: 'var(--color-amethyst-50)',  boxShadow: 'inset -4px 0px 4px var(--color-amethyst-950), inset 4px 0px 4px var(--color-amethyst-950), inset 0px -4px 4px var(--color-amethyst-950), inset 0px 4px 4px var(--color-amethyst-950)' },
-}
+const states = ICON_LINK_BUTTON_STATES
 
 interface NavbarButtonProps {
   icon: keyof typeof ICONS
@@ -68,11 +58,11 @@ export default function NavbarButton({ icon, label, onClick, 'aria-current': ari
       transition={state === 'pressed' ? SPRING_SNAP : INSTANT}
       className={`inline-flex items-center justify-center shrink-0 rounded-pill h-11 border border-transparent ${isMobile ? 'w-11 p-0 gap-0' : 'w-[104px] gap-2 py-[15px] px-[19px]'}`}
     >
-      <Icon color={s.color} />
+      <Icon color={s.iconColor} />
       {!isMobile && (
         <m.span
           className="link-label"
-          animate={{ color: s.color }}
+          animate={{ color: s.iconColor }}
           transition={state === 'pressed' ? SPRING_SNAP : INSTANT}
         >
           {label}

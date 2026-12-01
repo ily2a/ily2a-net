@@ -173,7 +173,7 @@ GROQ queries live in [src/sanity/lib/queries.ts](src/sanity/lib/queries.ts). Con
 
 **Buttons & CTAs**
 - **SpotlightButton** — animated CTA link with a cursor spotlight (`href` required; `default`, `dark` variants)
-- **HomeButton** — hero "home" CTA, extracted from SpotlightButton
+- **HomeButton** — "Home" CTA on case-study pages, extracted from SpotlightButton
 - **ViewAllProjectsButton** — "view all projects" CTA, extracted from SpotlightButton
 - **ContactButton** / **MobileContactButton** — navbar triggers that scroll to the contact section
 - **CopyEmailButton** — copies the contact email, swaps to a check for 2 s; shares `SocialLinkButton`'s state styles
@@ -193,16 +193,16 @@ GROQ queries live in [src/sanity/lib/queries.ts](src/sanity/lib/queries.ts). Con
 - **NotFoundPasswordBg** — WebGL (OGL) background shared by the 404 and password-gate pages
 - **TestimonialsBg** — lazy-loaded wrapper that defers `TestimonialsVeil` until needed
 - **TestimonialsVeil** — WebGL (OGL) dark veil overlay for the testimonials section
-- **TextReveal** — scroll-triggered text reveal animation
+- **TextReveal** — word-by-word blur-in for the hero lines (skipped after the first visit and under reduced motion)
 
 **Utility**
 - **MotionProvider** — wraps the app with Motion `LazyMotion` + `domAnimation` (import `m` from `motion/react`, not the full `motion` export)
 - **SpeedInsightsWrapper** — client wrapper for Vercel Speed Insights that strips `/studio` routes from reporting
 - **PasswordGate** — client overlay for protected case studies (`sessionStorage` re-locks on tab close). Soft security only: the page HTML still renders server-side; this is intentional, not access control
 - **PortableTextComponents** — Portable Text renderer components for Sanity rich-text fields
-- **PortableTextLink** — animated external link used inside Portable Text; renders an external-link icon and an SR-only "(opens in a new tab)" announcement
+- **PortableTextLink** — animated external link used inside Portable Text; renders an external-link icon and an SR-only ", opens in new tab" announcement
 - **TableOfContents** — in-page navigation for long case studies
-- **ScrollToSection** — smooth-scroll anchor helper (respects `prefers-reduced-motion`)
+- **ScrollToSection** — handles `?scrollTo=<section>` deep links on the home page with a smooth scroll (respects `prefers-reduced-motion`)
 - **CloseButton** — reusable modal/overlay close button
 - **ErrorBoundary** / **SilentErrorBoundary** — React error boundary wrappers
 
@@ -215,8 +215,8 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 - **Brand palette** — `amethyst-*` (50–950)
 - **Background** — `#0D1012`
 - **Text** — `#F3F5F6`
-- **Shadows** — `shadow-glass-card` (glass cards), `shadow-glass-edge` (navbar glass, cursor), `shadow-elevated` (prototype embed, demo device frames), `--shadow-cta-glow` / `--shadow-cta-pressed` (Book a call CTA, read by Motion)
-- **Radius** — `rounded-pill` 8px (buttons, tags, chips), `rounded-input` 10px, `rounded-button-inset` 7px, `rounded-glass` 12px (cards, panels, media), `rounded-full` for circles/capsules; no other steps
+- **Shadows** — `shadow-glass-card` (glass cards), `shadow-glass-edge` (navbar glass, cursor), `shadow-elevated` (prototype embed, demo device frames), `shadow-thumb` (demo Web / Mobile switch), `--shadow-cta-glow` / `--shadow-cta-pressed` (Book a call CTA), `--shadow-icon-pressed` / `--shadow-close-pressed` (icon and close button press states; all four read by Motion)
+- **Radius** — `rounded-pill` 8px (buttons, tags, chips), `rounded-input` 10px, `rounded-button-inset` 7px, `rounded-glass` 12px (cards, panels, media), `rounded-thumb` 6px (demo switch thumb), `rounded-device` 56px / `rounded-device-screen` 46px (demo phone frame), `rounded-full` for circles/capsules; no other steps
 - **Breakpoints** — `sm: 390px`, `mobile: 600px`, `tab: 730px`, `md: 810px`, `desk: 1088px`, `lg: 1200px`, `xl: 1440px` (all mirrored in JS via `BREAKPOINTS` in [tokens.ts](src/constants/tokens.ts))
 
 ## Constants

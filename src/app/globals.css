@@ -60,6 +60,9 @@
   --radius-input:        10px; /* form fields */
   --radius-button-inset: 7px;  /* 1px-inset fill inside an 8px pill */
   --radius-glass:        12px; /* glass cards / panels */
+  --radius-thumb:        6px;  /* 2px-inset thumb inside an 8px pill (Web / Mobile switch) */
+  --radius-device:       56px; /* live-demo phone bezel */
+  --radius-device-screen: 46px; /* phone screen inside the bezel's 10px padding */
 
   /* ─── Font ────────────────────────────────────────────────── */
   --font-sans: var(--font-satoshi), sans-serif;
@@ -77,6 +80,18 @@
     inset 0 -1px 0 0 var(--color-glass-bg);
   /* Plain lifted frame — craft prototype embed and live-demo device frames. */
   --shadow-elevated: 0 8px 32px var(--color-shadow-strong);
+  /* Small lift under the Web / Mobile switch thumb. */
+  --shadow-thumb: 0 1px 2px var(--color-shadow);
+  /* Pressed state of the icon buttons (navbar, social, copy email). Read by Motion. */
+  --shadow-icon-pressed:
+    inset -4px 0 4px var(--color-amethyst-950),
+    inset 4px 0 4px var(--color-amethyst-950),
+    inset 0 -4px 4px var(--color-amethyst-950),
+    inset 0 4px 4px var(--color-amethyst-950);
+  /* Pressed state of CloseButton. Read by Motion. */
+  --shadow-close-pressed:
+    inset 0 -3px 3px var(--color-shadow),
+    inset 0 2px 3px var(--color-shadow);
   /* "Book a call" CTA — resting amethyst glow, and the inset press state.
      Read by Motion in BookingButton (animate / whileTap). */
   --shadow-cta-glow:

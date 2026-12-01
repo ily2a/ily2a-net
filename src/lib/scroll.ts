@@ -12,10 +12,10 @@ const DURATION = 0.8
 // window.scrollY from competing RAF loops. The latest call wins.
 let current: AnimationPlaybackControls | null = null
 
-export function scrollToY(y: number, prefersReduced = false): AnimationPlaybackControls | null {
+export function scrollToY(y: number, prefersReduced = false): void {
   current?.stop()
   current = null
-  if (prefersReduced) { window.scrollTo(0, y); return null }
+  if (prefersReduced) { window.scrollTo(0, y); return }
   const controls = animate(window.scrollY, y, {
     duration: DURATION,
     ease:     EASE,
@@ -24,15 +24,9 @@ export function scrollToY(y: number, prefersReduced = false): AnimationPlaybackC
     onStop:     () => { if (current === controls) current = null },
   })
   current = controls
-  return controls
 }
 
-export function scrollToElement(
-  el: Element | null,
-  prefersReduced = false,
-  offset = 0,
-): AnimationPlaybackControls | null {
-  if (!el) return null
-  const y = el.getBoundingClientRect().top + window.scrollY + offset
-  return scrollToY(y, prefersReduced)
+export function scrollToElement(el: Element | null, prefersReduced = false): void {
+  if (!el) return
+  scrollToY(el.getBoundingClientRect().top + window.scrollY, prefersReduced)
 }

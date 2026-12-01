@@ -67,30 +67,22 @@ describe('scrollToY', () => {
     expect(() => second.opts?.onComplete()).not.toThrow()
   })
 
-  it('returns null on the prefersReduced path', () => {
-    expect(scrollMod.scrollToY(0, true)).toBeNull()
-  })
-
-  it('returns the controls object on the animated path', () => {
-    const controls = makeControls()
-    mockAnimate.mockReturnValueOnce(controls)
-    expect(scrollMod.scrollToY(100)).toBe(controls)
-  })
 })
 
 describe('scrollToElement', () => {
-  it('returns null when element is falsy', () => {
-    expect(scrollMod.scrollToElement(null)).toBeNull()
-    expect(scrollMod.scrollToElement(undefined as unknown as Element | null)).toBeNull()
+  it('does nothing when element is falsy', () => {
+    scrollMod.scrollToElement(null)
+    expect(mockAnimate).not.toHaveBeenCalled()
+    expect(window.scrollTo).not.toHaveBeenCalled()
   })
 
-  it('computes target y from element rect + window scroll + offset', () => {
+  it('computes target y from element rect + window scroll', () => {
     const controls = makeControls()
     mockAnimate.mockReturnValueOnce(controls)
     window.scrollY = 50
     const el = { getBoundingClientRect: () => ({ top: 200 }) } as unknown as Element
-    scrollMod.scrollToElement(el, false, 10)
-    // animate() called with from=50, to=200+50+10=260
-    expect(mockAnimate).toHaveBeenCalledWith(50, 260, expect.any(Object))
+    scrollMod.scrollToElement(el, false)
+    // animate() called with from=50, to=200+50=250
+    expect(mockAnimate).toHaveBeenCalledWith(50, 250, expect.any(Object))
   })
 })

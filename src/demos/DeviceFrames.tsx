@@ -89,7 +89,7 @@ export function DeviceFrame({ device, screen, url, children }: DeviceFrameProps)
       // Read by the demo-hover: variant, which keeps hover off inside a phone.
       data-device={device}
       className={`mx-auto w-full border border-glass-border bg-surface shadow-elevated ${
-        phone ? 'rounded-[56px] p-2.5' : 'overflow-hidden rounded-glass'
+        phone ? 'rounded-device p-2.5' : 'overflow-hidden rounded-glass'
       }`}
       // The whole frame fits on screen; the phone bezel also hugs its screen.
       style={{ maxWidth: frameMaxWidth(device, screen) }}
@@ -102,13 +102,13 @@ export function DeviceFrame({ device, screen, url, children }: DeviceFrameProps)
             <span className="size-2.5 rounded-full bg-text-subtle" />
           </div>
           {url && (
-            <div className="flex-1 max-w-[360px] mx-auto truncate rounded-md bg-glass-bg px-3 py-1 text-center text-caption text-text-secondary">
+            <div className="flex-1 max-w-[360px] mx-auto truncate rounded-pill bg-glass-bg px-3 py-1 text-center text-caption text-text-secondary">
               {url}
             </div>
           )}
         </div>
       )}
-      <ScaledScreen width={screen.width} height={screen.height} className={phone ? 'rounded-[46px] img-outline' : ''}>
+      <ScaledScreen width={screen.width} height={screen.height} className={phone ? 'rounded-device-screen img-outline' : ''}>
         <DemoDeviceContext value={device}>{children}</DemoDeviceContext>
       </ScaledScreen>
     </div>

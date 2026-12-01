@@ -1,7 +1,7 @@
 'use client'
 
 import { Renderer, Program, Mesh, Triangle } from 'ogl'
-import { useEffect, useRef, type RefObject } from 'react'
+import { useRef } from 'react'
 import { hexToRgbNormalized } from '@/lib/color'
 import { useWebGLBackground, type WebGLBackgroundContext } from '@/hooks/useWebGLBackground'
 
@@ -124,22 +124,16 @@ export default function ContactBg({
   blend,
   speed,
 }: ContactBgProps) {
-  const propsRef = useRef<ContactBgProps>({ colorStops, amplitude, blend, speed })
-  // Sync props into the ref in an effect (not during render) so the RAF loop
-  // always sees the latest values without violating React's render purity.
-  useEffect(() => {
-    propsRef.current = { colorStops, amplitude, blend, speed }
-  })
-
   const ctnDom = useRef<HTMLDivElement>(null)
-  useWebGLBackground(ctnDom, (container) => setupContactBg(container, propsRef), [])
+  // Props are read once at setup: the only caller passes constants.
+  useWebGLBackground(ctnDom, (container) => setupContactBg(container, { colorStops, amplitude, blend, speed }))
 
   return <div ref={ctnDom} className="w-full h-full" />
 }
 
 // Builds the ogl aurora renderer/program/mesh and returns the lifecycle contract
-// for useWebGLBackground. Live props are read from propsRef inside render().
-function setupContactBg(container: HTMLElement, propsRef: RefObject<ContactBgProps>): WebGLBackgroundContext {
+// for useWebGLBackground.
+function setupContactBg(container: HTMLElement, settings: ContactBgProps): WebGLBackgroundContext {
   // antialias:false + capped dpr — fragment-bound shader doesn't benefit from
   // MSAA and full retina pixel work is wasted on a soft gradient effect.
   const renderer = new Renderer({
@@ -157,17 +151,14 @@ function setupContactBg(container: HTMLElement, propsRef: RefObject<ContactBgPro
   const geometry = new Triangle(gl)
   if (geometry.attributes.uv) delete geometry.attributes.uv
 
-  let lastStops = propsRef.current.colorStops
-  let cachedStops = lastStops.map(hexToRgbNormalized)
-
   // Written through directly (ogl keeps this object as program.uniforms), so a
   // misspelled or removed uniform fails typecheck instead of throwing per frame.
   const uniforms = {
     uTime:       { value: 0 },
-    uAmplitude:  { value: propsRef.current.amplitude },
-    uColorStops: { value: cachedStops },
+    uAmplitude:  { value: settings.amplitude },
+    uColorStops: { value: settings.colorStops.map(hexToRgbNormalized) },
     uResolution: { value: [container.offsetWidth, container.offsetHeight] },
-    uBlend:      { value: propsRef.current.blend },
+    uBlend:      { value: settings.blend },
   }
   const program = new Program(gl, { vertex: VERT, fragment: FRAG, uniforms })
 
@@ -187,15 +178,7 @@ function setupContactBg(container: HTMLElement, propsRef: RefObject<ContactBgPro
     resize,
     maxFps: 60,
     render(t: number) {
-      const p = propsRef.current
-      if (p.colorStops !== lastStops) {
-        lastStops = p.colorStops
-        cachedStops = p.colorStops.map(hexToRgbNormalized)
-      }
-      uniforms.uTime.value = t * 0.001 * (p.speed ?? 1.0)
-      uniforms.uAmplitude.value = p.amplitude ?? 1.0
-      uniforms.uBlend.value = p.blend ?? 0.5
-      uniforms.uColorStops.value = cachedStops
+      uniforms.uTime.value = t * 0.001 * settings.speed
       renderer.render({ scene: mesh })
     },
     renderStatic() {
