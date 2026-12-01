@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { m, AnimatePresence } from 'motion/react'
 import { useButtonState } from '@/hooks/useButtonState'
 import { SPRING_SNAP, INSTANT } from '@/constants/animations'
-import { ICON_LINK_BUTTON_STATES as states } from '@/components/buttons/SocialLinkButton'
+import { ICON_LINK_BUTTON_STATES } from '@/components/buttons/SocialLinkButton'
 
 const COPIED_MS = 2000
 const ICON_MOTION = {
@@ -27,6 +27,7 @@ function CopyIcon() {
 export default function CopyEmailButton({ email }: { email: string }) {
   const { state, handlers } = useButtonState()
   const [copied, setCopied] = useState(false)
+  const s = ICON_LINK_BUTTON_STATES[state]
 
   useEffect(() => {
     if (!copied) return
@@ -46,9 +47,9 @@ export default function CopyEmailButton({ email }: { email: string }) {
         aria-label={copied ? 'Email copied' : 'Copy email address'}
         {...handlers}
         animate={{
-          borderColor:     states[state].borderColor,
-          backgroundColor: states[state].backgroundColor,
-          boxShadow:       states[state].boxShadow,
+          borderColor:     s.borderColor,
+          backgroundColor: s.backgroundColor,
+          boxShadow:       s.boxShadow,
         }}
         // Hover is instant (hover restraint, design.md); only press keeps the snap spring.
         transition={state === 'pressed' ? SPRING_SNAP : INSTANT}
@@ -59,7 +60,7 @@ export default function CopyEmailButton({ email }: { email: string }) {
           height={20}
           viewBox="0 0 24 24"
           fill="none"
-          stroke={states[state].iconColor}
+          stroke={s.iconColor}
           strokeWidth={2}
           strokeLinecap="round"
           strokeLinejoin="round"

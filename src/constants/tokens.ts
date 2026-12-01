@@ -43,14 +43,17 @@ export const RADII = {
 // ─── Pointer ─────────────────────────────────────────────────────
 // A mouse or trackpad: where the custom cursor runs (SmoothCursor, and the
 // cursor: none rule in globals.css), so where demos don't go full screen,
-// since a full-screen demo would cover the cursor.
+// since a full-screen demo would cover the cursor. Also where ProjectCard uses
+// its hover layout; the `mouse:` variant in globals.css is the same test.
 export const FINE_POINTER_QUERY = '(any-hover: hover) and (any-pointer: fine)'
 
 // ─── Breakpoints (px) ────────────────────────────────────────────
-// For layout decisions made in JS rather than purely in CSS variants
-// (navbar/hero switching, and the Cal.com booking modal frame geometry).
+// For layout decisions made in JS rather than purely in CSS variants: the
+// compact navbar, the booking modal frame, image `sizes` strings and the live
+// demos. Compare with `<`, like a CSS min-width variant: `width < TAB` is
+// "below tab:".
 export const BREAKPOINTS = {
-  MOBILE: 600,  // --breakpoint-mobile: compact navbar / stacked hero layout
+  MOBILE: 600,  // --breakpoint-mobile: compact navbar / two-column card grids
   TAB:    730,  // --breakpoint-tab: compact tablet / landscape phone
   MD:     810,  // --breakpoint-md: mobile↔tablet boundary (booking modal frame)
   DESK:   1088, // --breakpoint-desk: compact desktop

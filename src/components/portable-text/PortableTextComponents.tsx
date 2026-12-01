@@ -13,9 +13,7 @@ import { urlFor, displayHeightFor, type SanityImageDimensions } from '@/sanity/l
 import { toId } from '@/lib/portable-text'
 import PortableTextLink from '@/components/portable-text/PortableTextLink'
 import LiveDemo from '@/demos/LiveDemo'
-import { BREAKPOINTS } from '@/constants/tokens'
-
-const BODY_IMAGE_SIZES = `(max-width: ${BREAKPOINTS.MOBILE}px) 100vw, (max-width: ${BREAKPOINTS.DESK}px) 90vw, 900px`
+import { ARTICLE_IMAGE_SIZES } from '@/constants/layout'
 
 // Portable Text component overrides used by case-study pages.
 //
@@ -131,7 +129,7 @@ export function makePtBody(headingIdMap: Record<string, string>): PortableTextCo
               alt={value.alt || value.caption || ''}
               width={1200}
               height={height}
-              sizes={BODY_IMAGE_SIZES}
+              sizes={ARTICLE_IMAGE_SIZES}
               className="w-full h-auto rounded-glass block img-outline"
               placeholder={value.lqip ? 'blur' : 'empty'}
               blurDataURL={value.lqip}

@@ -119,7 +119,7 @@ src/
 ├── lib/                  # API route security, scroll, color, modal store, …
 ├── hooks/                # Custom React hooks
 ├── data/                 # Static data (testimonials.ts)
-└── constants/            # animations, site, tokens (JS mirrors of globals.css)
+└── constants/            # animations, layout, site, tokens (JS mirrors of globals.css)
 ```
 
 ## Content Management
@@ -168,7 +168,7 @@ GROQ queries live in [src/sanity/lib/queries.ts](src/sanity/lib/queries.ts). Con
 - **ContactSection** — contact card: Book a call CTA, email (copy-to-clipboard), LinkedIn and X; the section reuses the testimonials WebGL veil behind it at 35% opacity
 
 **Project Cards**
-- **ProjectCard** — hover card with blur overlay and image swap; handles both desktop and touch layouts
+- **ProjectCard** — with a mouse or trackpad from 730px up, a hover card with blur overlay and image swap; phones and touch tablets get the phone layout (tags in the image, title and description below)
 
 **Forms**
 - **FloatingLabelInput** — text input with floating label animation, used by the password gate
@@ -193,7 +193,7 @@ GROQ queries live in [src/sanity/lib/queries.ts](src/sanity/lib/queries.ts). Con
 - **HeroBg** — WebGL (OGL) shader background for the hero section; DPR capped at 1.5 for mobile INP. A CSS gradient placeholder shows until the canvas paints its first frame (`onFirstFrame`), then crossfades out — avoids a late background pop-in on cold load and stays visible as a fallback if WebGL never renders
 - **ContactBg** — WebGL (OGL) aurora-style background inside the contact card
 - **NotFoundPasswordBg** — WebGL (OGL) background shared by the 404 and password-gate pages
-- **TestimonialsBg** — lazy-loaded wrapper that defers `TestimonialsVeil` until needed
+- **TestimonialsBg** — wrapper that loads `TestimonialsVeil` client-side only (`next/dynamic`, `ssr: false`), with a static gradient until it's ready
 - **TestimonialsVeil** — WebGL (OGL) dark veil overlay for the testimonials section
 - **TextReveal** — word-by-word blur-in for the hero lines (skipped after the first visit and under reduced motion)
 
@@ -226,7 +226,8 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 ## Constants
 
 - **animations.ts** — shared Motion animation configs (`SPRING_SNAP`, `SPRING_CURSOR`, `SPRING_ENTRANCE`, `SPRING_NAV`, …)
-- **tokens.ts** — JS mirrors of the `globals.css` tokens, for contexts where CSS variables can't be used: palette hex (`BACKGROUND`, `AMETHYST`, `MASK_BLACK`) for WebGL shaders, Next.js metadata strings and CSS mask stops; every `--radius-*` token (`RADII`) for SVG / inline geometry; every `--breakpoint-*` token (`BREAKPOINTS`) for layout decisions made in JS
+- **tokens.ts** — JS mirrors of the `globals.css` tokens, for contexts where CSS variables can't be used: palette hex (`BACKGROUND`, `AMETHYST`, `MASK_BLACK`) for WebGL shaders, Next.js metadata strings and CSS mask stops; every `--radius-*` token (`RADII`) for SVG / inline geometry; every `--breakpoint-*` token (`BREAKPOINTS`) for layout decisions made in JS; `FINE_POINTER_QUERY` (mouse or trackpad present: the custom cursor, the `mouse:` variant, live-demo full screen)
+- **layout.ts** — `ARTICLE_IMAGE_SIZES`, the `sizes` string for case-study cover and body images, mirroring the article column's width at each breakpoint
 - **site.ts** — `SITE_URL`, `SITE_NAME`, `SITE_BRAND` (Google site name `ily2a` / `applicationName`), `EMAIL`, `LINKEDIN_HANDLE` / `LINKEDIN_URL`, `X_HANDLE` / `X_URL`, `CAL_BOOKING_URL`, `OG_IMAGE` (default share image and its size), `SITE_DESCRIPTION`, `CRAFT_DESCRIPTION`. Components read these instead of typing the name, email, handles or URLs
 
 ## Data

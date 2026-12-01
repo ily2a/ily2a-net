@@ -66,7 +66,8 @@ Dark theme only. Amethyst is the single brand hue.
 `--color-brand` = `amethyst-400`. Filled CTAs use `amethyst-400` (default) or
 `amethyst-700` (dark) backgrounds with `amethyst-950`/`amethyst-100` text. The
 floating `BackToTop` button is the one darker fill: `amethyst-900` with
-`amethyst-100` text.
+`amethyst-100` text. "Book a call" (`BookingButton`) is the one gradient fill:
+`amethyst-100` → `amethyst-400` top to bottom, `amethyst-950` text.
 
 ### Core tokens
 
@@ -99,7 +100,8 @@ floating `BackToTop` button is the one darker fill: `amethyst-900` with
 
 Self-hosted **Satoshi** via `next/font/local` (weights 300/400/500/700), exposed
 as `--font-satoshi` → `--font-sans`. Inputs are pinned to `16px` to stop iOS
-zoom-on-focus. Only those four weights exist: don't use `font-semibold` (600
+zoom-on-focus. The rule skips `.demo-scope`: live-demo fields keep their own
+designs' sizes, which are all 16px or more. Only those four weights exist: don't use `font-semibold` (600
 renders as Bold) and no italic face is loaded, so italics are browser-synthesized.
 
 Type is **not** ad-hoc per component. Use the semantic utility classes from
@@ -183,8 +185,10 @@ dialog frame also takes `rounded-pill` on purpose (keep it at 8px). The live-dem
 phone frame copies a real device's corners with `rounded-device` /
 `rounded-device-screen`. They scale with the phone: `DeviceFrame` sets
 `--device-screen-width`, so a smaller phone gets proportionally smaller corners. Circles and capsules (avatars, spinner, ripple, the
-6px capability divider bars, the scrollbar thumb) take `rounded-full`. No other radius is in use:
-never Tailwind steps like `rounded-sm`/`md`/`lg`/`xl`/`2xl`.
+6px capability divider bars, the scrollbar thumb) take `rounded-full`. The one
+`rounded-none` is a live demo in full screen, which drops the phone bezel and
+fills the screen. No other radius is in use: never Tailwind steps like
+`rounded-sm`/`md`/`lg`/`xl`/`2xl`.
 
 Breakpoints are custom tokens — mirror them in `tokens.ts` (`BREAKPOINTS`) when a
 layout decision is made in JS rather than CSS. These six are the complete set:
@@ -193,7 +197,7 @@ Tailwind's default `sm` and `2xl` are switched off (`initial` in `@theme`), so
 
 | Token | Width | Purpose |
 |---|---|---|
-| `mobile` | 600px | Compact navbar / stacked hero |
+| `mobile` | 600px | Compact navbar / two-column card grids |
 | `tab` | 730px | Compact tablet / landscape phone |
 | `md` | 810px | Mobile↔tablet boundary (booking modal frame) |
 | `desk` | 1088px | Compact desktop |
@@ -202,9 +206,15 @@ Tailwind's default `sm` and `2xl` are switched off (`initial` in `@theme`), so
 
 Mirrored in `tokens.ts`: `BACKGROUND`, `AMETHYST`, every `--radius-*` (`RADII`)
 and every `--breakpoint-*` (`BREAKPOINTS`; all six are read in JS: navbar,
-booking modal, image `sizes`, live demos). `MASK_BLACK` is JS-only; other
-`--color-*` tokens stay CSS-only. `src/constants/__tests__/tokens.test.ts` fails
-on any drift.
+booking modal, image `sizes`, live demos). Compare them with `<`, like a CSS
+min-width variant: `width < BREAKPOINTS.TAB` means "below `tab:`". `MASK_BLACK`
+and `FINE_POINTER_QUERY` (mouse or trackpad present, see Interaction Patterns)
+are JS-only; other `--color-*` tokens stay CSS-only.
+`src/constants/__tests__/tokens.test.ts` fails on any drift.
+
+Case-study images (cover and body) share one `sizes` string,
+`ARTICLE_IMAGE_SIZES` in `constants/layout.ts`. It mirrors the article
+column's width at each breakpoint; change it with the page's gutter or sidebar.
 
 ---
 
@@ -237,6 +247,9 @@ card and craft sidebar via the same tokens):
 
 **Frosted pill** (`TestimonialsButton`, the hero's "Echoes about me"):
 `bg-surface-blur` + `backdrop-blur-md` (12px) behind a `border-glass-border` edge.
+
+**Booking dialog**: the backdrop is `bg-surface-blur` + `backdrop-blur-xs` (4px);
+the frame adds `backdrop-blur-sm` (8px) inside a `border-brand` edge.
 
 **Elevated frame** (`shadow-elevated`, `0 8px 32px var(--color-shadow-strong)`):
 a plain lifted drop with no glass edges, for the craft prototype embed and the
@@ -332,6 +345,19 @@ reach for these before authoring a new transition.
 `useButtonState` is the shared default/hover/pressed machine; pass `isMobile` to
 suppress hover on touch.
 
+### Hover vs touch layouts
+Hover exists only with a mouse or trackpad. Tablets are touch devices, so a
+width breakpoint alone never decides a hover-dependent layout. The `mouse:`
+variant (`globals.css`, same test as `FINE_POINTER_QUERY`) does. `ProjectCard`
+uses the hover layout (info revealed on hover or keyboard focus) only with
+`tab:mouse:`. Phones and touch tablets get the phone layout at any width: tags
+inside the image, title and description below, tap scale.
+
+Inside live demos, hover classes use the `demo-hover:` variant instead of
+`hover:`. It needs a hovering pointer and is off inside the phone frame (phones
+have no hover, even when the demo is viewed with a mouse). `useCanHover()`
+(`demos/device.ts`) is the same rule for Motion.
+
 Buttons get `cursor: pointer` from one base rule in `globals.css` (Tailwind v4's
 preflight leaves them on the arrow). Don't add `cursor-pointer` per component.
 
@@ -381,6 +407,7 @@ Fixed overlays stack in this order, lowest first. Keep new layers on these steps
 | Password gate | `z-[200]` | `PasswordGate` |
 | Booking dialog, skip link | `z-[9999]` | `BookingDialog`, `layout.tsx` |
 | Custom cursor | `z-[10000]` | `SmoothCursor` — always on top, so it stays visible over the dialog |
+| Live demo in full screen | top layer | `DeviceFrame` as an open `popover`, above every z-index. Touch phones only, where there's no custom cursor to cover |
 
 ## Accessibility
 
@@ -392,7 +419,8 @@ Fixed overlays stack in this order, lowest first. Keep new layers on these steps
   (text links, ToC) get a 4px ring from a `@layer base` rule. Keep that rule in the
   base layer: unlayered, it overrides every `rounded-*` utility while focused.
   Sections that receive programmatic focus from the floating nav use an inset
-  ring (`outline-offset: -4px`) so it doesn't extend off-screen.
+  ring (`outline-offset: -4px`) so it doesn't extend off-screen. Inside a live
+  demo (`.demo-scope`) the ring takes that demo's `--demo-accent` colour.
 - **Inputs deliberately suppress the native focus ring** (`outline: none` on
   `:focus-visible`) — focus is instead indicated by the animated SVG
   `NotchedBorder` *inside* `FloatingLabelInput.tsx` (amethyst-400 stroke, or
@@ -419,7 +447,8 @@ Contact / NotFoundPassword cap DPR at 1.5; `TestimonialsVeil` hard-codes
 `dpr: 1` (expensive CPPN fragment). Colors come from `tokens.ts` hex →
 `hexToRgbNormalized` (`lib/color.ts`) since CSS vars can't reach shader uniforms.
 Resolution uniforms are in drawing-buffer pixels, the unit `gl_FragCoord` counts
-in: dividing by CSS pixels stretched `ContactBg` 1.5× on retina screens.
+in: dividing by CSS pixels stretched `ContactBg` 1.5× on retina screens, and
+cropped `TestimonialsVeil` (drawn at 0.6× size) to 60% of its pattern.
 Hero shows a CSS gradient placeholder until the first frame, then crossfades —
 no late pop-in, and a graceful fallback if WebGL never paints.
 

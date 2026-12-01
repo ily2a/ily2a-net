@@ -22,9 +22,6 @@ const SkillsIcon = ({ color }: { color: string }) => (
 
 const ICONS = { craft: CraftIcon, skills: SkillsIcon }
 
-// One table for both layouts: on mobile useButtonState never enters `hover`.
-const states = ICON_LINK_BUTTON_STATES
-
 interface NavbarButtonProps {
   icon: keyof typeof ICONS
   label: string
@@ -37,7 +34,8 @@ interface NavbarButtonProps {
 export default function NavbarButton({ icon, label, isMobile, onClick, 'aria-current': ariaCurrent }: NavbarButtonProps) {
   const { state, handlers } = useButtonState({ isMobile })
   const Icon = ICONS[icon]
-  const s    = states[state]
+  // One table for both layouts: on mobile useButtonState never enters `hover`.
+  const s    = ICON_LINK_BUTTON_STATES[state]
 
   return (
     <m.button

@@ -11,6 +11,11 @@
   }
 }
 
+/* A mouse or trackpad is present: the same test as FINE_POINTER_QUERY
+   (constants/tokens.ts), so it matches where the custom cursor runs. For
+   layouts that only work with hover; touch phones and tablets never match. */
+@custom-variant mouse (@media (any-hover: hover) and (any-pointer: fine));
+
 @theme inline {
 
   /* ─── Brand Palette (amethyst) ────────────────────────────── */
@@ -118,7 +123,7 @@
      All six are mirrored in JS as BREAKPOINTS (constants/tokens.ts). */
   --breakpoint-sm:     initial;
   --breakpoint-2xl:    initial;
-  --breakpoint-mobile: 600px;  /* compact navbar / stacked hero */
+  --breakpoint-mobile: 600px;  /* compact navbar / two-column card grids */
   --breakpoint-tab:    730px;  /* compact tablet / landscape phone */
   --breakpoint-md:     810px;
   --breakpoint-desk:   1088px; /* compact desktop */
@@ -169,9 +174,13 @@ body {
   }
 }
 
-/* 16px stops iOS from zooming the page when a field takes focus. */
-input, textarea, select {
-  font-family: inherit;
+/* 16px stops iOS from zooming the page when a field takes focus. Not inside
+   live demos: their fields follow their own designs (all 16px or more), and
+   this unlayered rule would beat their sizes, inherited or not. The font
+   family is already inherited via Tailwind's preflight. */
+input:not(.demo-scope *),
+textarea:not(.demo-scope *),
+select:not(.demo-scope *) {
   font-size: 16px;
 }
 

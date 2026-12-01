@@ -74,7 +74,7 @@ const CHROME: Record<DemoDevice, { x: number; y: number }> = {
 function frameMaxWidth(device: DemoDevice, { width, height }: DemoScreen) {
   const { x, y } = CHROME[device]
   const fit = `calc((100svh - ${CLEARANCE + y}px) * ${width / height} + ${x}px)`
-  return device === 'phone' ? `max(220px, min(${width + 20}px, ${fit}))` : `max(360px, ${fit})`
+  return device === 'phone' ? `max(220px, min(${width + x}px, ${fit}))` : `max(360px, ${fit})`
 }
 
 /**

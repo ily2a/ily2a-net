@@ -121,7 +121,9 @@ function setupTestimonialsVeil(container: HTMLElement, settings: TestimonialsVei
     // reset CSS so the canvas scales to fill parent regardless of pixel resolution
     gl.canvas.style.width  = '100%'
     gl.canvas.style.height = '100%'
-    uniforms.uResolution.value.set(w, h)
+    // gl_FragCoord counts drawing-buffer pixels (resolutionScale × the CSS
+    // size), so divide by those. The CSS size showed only ~60% of the pattern.
+    uniforms.uResolution.value.set(gl.drawingBufferWidth, gl.drawingBufferHeight)
   }
 
   const start = performance.now()

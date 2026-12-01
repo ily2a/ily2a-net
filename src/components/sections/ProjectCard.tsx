@@ -7,11 +7,11 @@ import { m, type Variants } from 'motion/react'
 import type { SanityImageObject } from '@sanity/image-url'
 import { urlFor } from '@/sanity/lib/image'
 import { EASE_OUT } from '@/constants/animations'
-import { BREAKPOINTS, MASK_BLACK } from '@/constants/tokens'
+import { BREAKPOINTS, FINE_POINTER_QUERY, MASK_BLACK } from '@/constants/tokens'
 
 const MotionLink = m.create(Link)
 
-const CARD_IMAGE_SIZES = `(max-width: ${BREAKPOINTS.MOBILE}px) 100vw, 50vw`
+const CARD_IMAGE_SIZES = `(max-width: ${BREAKPOINTS.MOBILE - 1}px) 100vw, 50vw`
 
 // A Sanity image with the lqip placeholder string projected by the GROQ query.
 type CardImage = SanityImageObject & { lqip?: string }
@@ -63,25 +63,28 @@ const hoverImgVariants: Variants = {
 const imgUrl = (source: CardImage) => urlFor(source).width(800).auto('format').url()
 const onImgError = (e: SyntheticEvent<HTMLImageElement>) => { e.currentTarget.style.display = 'none' }
 
-// Subscribe to (hover: none) via useSyncExternalStore so isTouch stays in sync
-// with the media query without a setState-in-effect cascade. SSR snapshot is
-// false so server output matches the desktop default.
-const subscribeHover = (cb: () => void): (() => void) => {
-  const mql = window.matchMedia('(hover: none)')
+// Subscribe to FINE_POINTER_QUERY (the `mouse:` variant's test) via
+// useSyncExternalStore, so isTouch stays in sync without a setState-in-effect
+// cascade. SSR snapshot is false so server output matches the mouse default.
+const subscribePointer = (cb: () => void): (() => void) => {
+  const mql = window.matchMedia(FINE_POINTER_QUERY)
   mql.addEventListener('change', cb)
   return () => mql.removeEventListener('change', cb)
 }
-const getHoverSnapshot     = () => window.matchMedia('(hover: none)').matches
-const getHoverServerSnapshot = () => false
+const getTouchSnapshot       = () => !window.matchMedia(FINE_POINTER_QUERY).matches
+const getTouchServerSnapshot = () => false
 
-// Single CSS-responsive card — no JS branching, no hydration CLS.
-// Desktop (tab: 730px+): plain image, all info revealed on hover with blur overlay.
-// Mobile (below tab): image with tags inside + title/subtitle below, slight tap scale.
+// Single CSS-responsive card — no JS layout branching, no hydration CLS.
+// Mouse or trackpad from tab (730px) up (`tab:mouse:`): plain image, all info
+// revealed on hover or keyboard focus with the blur overlay.
+// Everything else, phones and touch tablets alike: image with tags inside +
+// title/subtitle below, slight tap scale. Touch has no hover, so a tablet
+// gets the phone layout whatever its width.
 //
-// whileTap is gated by isTouch so desktop clicks never trigger the scale —
+// whileTap is gated by isTouch so mouse clicks never trigger the scale —
 // only touch devices get the press-down feedback.
 const ProjectCard = memo(function ProjectCard({ project, priority }: { project: ProjectCardData; priority: boolean }) {
-  const isTouch = useSyncExternalStore(subscribeHover, getHoverSnapshot, getHoverServerSnapshot)
+  const isTouch = useSyncExternalStore(subscribePointer, getTouchSnapshot, getTouchServerSnapshot)
 
   return (
     <MotionLink
@@ -119,9 +122,9 @@ const ProjectCard = memo(function ProjectCard({ project, priority }: { project: 
             />
           )}
 
-          {/* Hover image — desktop only */}
+          {/* Hover image — mouse or trackpad only */}
           {project.cardImageHover && (
-            <m.div variants={hoverImgVariants} className="absolute inset-0 hidden tab:block">
+            <m.div variants={hoverImgVariants} className="absolute inset-0 hidden tab:mouse:block">
               <Image
                 src={imgUrl(project.cardImageHover)}
                 alt=""
@@ -138,8 +141,8 @@ const ProjectCard = memo(function ProjectCard({ project, priority }: { project: 
           )}
         </div>
 
-        {/* Desktop: blur/scrim overlay — sibling of image, never scaled */}
-        <div className="hidden tab:block absolute inset-0 rounded-glass overflow-hidden pointer-events-none">
+        {/* Mouse: blur/scrim overlay — sibling of image, never scaled */}
+        <div className="hidden tab:mouse:block absolute inset-0 rounded-glass overflow-hidden pointer-events-none">
           <m.div className="project-card__blur" aria-hidden="true" variants={overlayVariants}>
             {BLUR_LAYERS.map((layer) => (
               <div key={layer.blur} className="project-card__blur-layer" style={layer.style} />
@@ -161,10 +164,10 @@ const ProjectCard = memo(function ProjectCard({ project, priority }: { project: 
           </m.div>
         </div>
 
-        {/* Mobile: tags pinned inside image at bottom — hidden on desktop */}
+        {/* Touch / narrow: tags pinned inside image at bottom — hidden with a mouse from tab up */}
         {/* role="list" re-declared: Safari+VoiceOver drops the implicit list role when list-style is removed. */}
         {/* react-doctor-disable-next-line react-doctor/no-redundant-roles */}
-        <ul className="tab:hidden absolute bottom-3 left-3 right-3 z-[2] flex flex-wrap gap-1.5" role="list">
+        <ul className="tab:mouse:hidden absolute bottom-3 left-3 right-3 z-[2] flex flex-wrap gap-1.5" role="list">
           {project.tags?.map((tag) => (
             <li key={tag} className="project-card__tag text-caption">{tag}</li>
           ))}
@@ -177,8 +180,8 @@ const ProjectCard = memo(function ProjectCard({ project, priority }: { project: 
 
       </div>
 
-      {/* ── Mobile: title + subtitle below image — hidden on desktop ── */}
-      <div className="tab:hidden pt-2.5 px-1 flex flex-col gap-2">
+      {/* ── Touch / narrow: title + subtitle below image — hidden with a mouse from tab up ── */}
+      <div className="tab:mouse:hidden pt-2.5 px-1 flex flex-col gap-2">
         <h3 className="project-card__title heading-2">{project.title}</h3>
         <p className="project-card__subtitle text-md">{project.description}</p>
       </div>

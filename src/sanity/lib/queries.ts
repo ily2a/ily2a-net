@@ -15,7 +15,7 @@ export const CASE_STUDIES_FEATURED_QUERY = `*[_type == "caseStudy"] | order(orde
 // Single case study by slug — used on /craft/[slug]
 export const CASE_STUDY_BY_SLUG_QUERY = `*[_type == "caseStudy" && slug.current == $slug][0] {
   _createdAt, _updatedAt, title, client, role, timeline, platform, industry, tags, description, isPasswordProtected,
-  coverImage { ..., "lqip": asset->metadata.lqip, "dimensions": asset->metadata.dimensions, "url": asset->url, alt },
+  coverImage { ..., "lqip": asset->metadata.lqip, "dimensions": asset->metadata.dimensions, "url": asset->url },
   brief, problem, goals, uxStrategy,
   body[] {
     ...,

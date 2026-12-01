@@ -51,11 +51,10 @@ const NETWORKS = {
   },
 } as const
 
-const states = ICON_LINK_BUTTON_STATES
-
 export default function SocialLinkButton({ network }: { network: keyof typeof NETWORKS }) {
   const { state, handlers } = useButtonState()
   const { href, label, size, path } = NETWORKS[network]
+  const s = ICON_LINK_BUTTON_STATES[state]
 
   return (
     <m.a
@@ -65,15 +64,15 @@ export default function SocialLinkButton({ network }: { network: keyof typeof NE
       aria-label={label}
       {...handlers}
       animate={{
-        borderColor:     states[state].borderColor,
-        backgroundColor: states[state].backgroundColor,
-        boxShadow:       states[state].boxShadow,
+        borderColor:     s.borderColor,
+        backgroundColor: s.backgroundColor,
+        boxShadow:       s.boxShadow,
       }}
       // Hover is instant (hover restraint, design.md); only press keeps the snap spring.
       transition={state === 'pressed' ? SPRING_SNAP : INSTANT}
       className="inline-flex items-center justify-center shrink-0 h-11 w-11 rounded-pill border border-transparent"
     >
-      <svg width={size} height={size} viewBox="0 0 24 24" fill={states[state].iconColor} aria-hidden="true">
+      <svg width={size} height={size} viewBox="0 0 24 24" fill={s.iconColor} aria-hidden="true">
         <path d={path} />
       </svg>
     </m.a>

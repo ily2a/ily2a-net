@@ -10,7 +10,7 @@ import { BREAKPOINTS } from '@/constants/tokens'
 export default function FloatingNav({ delay = 0 }: { delay?: number }) {
   const introPlayed = useHeroIntroPlayed()
   const width    = useWindowWidth()
-  const isMobile = width > 0 && width <= BREAKPOINTS.MOBILE
+  const isMobile = width > 0 && width < BREAKPOINTS.MOBILE
 
   return (
     <div className="fixed bottom-6 left-0 right-0 z-50 flex justify-center pointer-events-none">
