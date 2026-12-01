@@ -60,14 +60,16 @@ export default function TableOfContents({ items }: { items: TocItem[] }) {
       <p className="text-eyebrow text-text-secondary mb-3">
         On this page
       </p>
-      <ul className="flex flex-col">
+      {/* role="list" re-declared: Safari+VoiceOver drops the implicit list role when list-style is removed. */}
+      {/* react-doctor-disable-next-line react-doctor/no-redundant-roles */}
+      <ul className="flex flex-col" role="list">
         {items.map(({ id, label, level }) => (
           <li key={id}>
             <m.a
               href={`#${id}`}
               onClick={(e) => handleClick(e, id)}
               aria-current={activeId === id ? 'location' : undefined}
-              className={`block text-toc py-[5px] border-l ${level === 3 ? 'pl-6' : 'pl-3'}`}
+              className={`block text-toc py-1.25 border-l ${level === 3 ? 'pl-6' : 'pl-3'}`}
               animate={{
                 color: activeId === id ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
                 borderColor: activeId === id ? 'var(--color-brand)' : 'var(--color-glass-border)',
@@ -76,7 +78,7 @@ export default function TableOfContents({ items }: { items: TocItem[] }) {
                 color: 'var(--color-text-primary)',
                 borderColor: 'var(--color-border-hover)',
               } : undefined}
-              // Instant hover / active swaps — frequent pointer sweeps shouldn't lag (Craft hover restraint).
+              // Instant hover / active swaps — frequent pointer sweeps shouldn't lag (hover restraint, design.md).
               transition={INSTANT}
             >
               {label}

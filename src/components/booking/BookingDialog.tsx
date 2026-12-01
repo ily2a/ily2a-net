@@ -1,14 +1,15 @@
 'use client'
 
-import type { CSSProperties, RefObject } from 'react'
+import type { RefObject } from 'react'
 import { m, AnimatePresence } from 'motion/react'
 import CloseButton from '@/components/buttons/CloseButton'
 import { SPRING_SNAP } from '@/constants/animations'
+import { CAL_BOOKING_URL, SITE_NAME } from '@/constants/site'
 
-// Single source of truth for the Cal.com booking URL. Used by both iframe
-// embeds (with ?embed=true) and the error-fallback "open in a new tab" link.
-const CAL_BOOKING_URL = 'https://cal.com/ily2a/intro'
-const CAL_EMBED_URL   = `${CAL_BOOKING_URL}?embed=true`
+// The iframe loads the embed view of the booking page; the error fallback
+// links to the full page.
+const CAL_EMBED_URL = `${CAL_BOOKING_URL}?embed=true`
+const DIALOG_TITLE  = `Book a call with ${SITE_NAME}`
 
 const FRAME_CLASS =
   'bg-transparent border border-brand rounded-pill overflow-hidden backdrop-blur-[8px]'
@@ -50,24 +51,14 @@ export default function BookingDialog({
   onIframeLoad,
   onIframeError,
 }: BookingDialogProps) {
-  // Geometry that depends on viewport band — Tailwind can't express these
-  // computed heights / absolute insets without duplicating the JS breakpoint logic.
-  const frameStyle: CSSProperties = isNarrowLayout ? {
-    position:  'relative',
-    width:     '100%',
-    maxWidth:  '860px',
-    // dvh, not vh: on mobile, 100vh includes the area behind the collapsible
-    // browser chrome, which clipped the dialog's bottom edge while the URL bar
-    // was visible. dvh tracks the actual visible viewport.
-    height:    isMobile ? 'calc(100dvh - 40px)' : 'calc(100dvh - 80px)',
-    maxHeight: '800px',
-  } : {
-    position: 'absolute',
-    top:      '64px',
-    bottom:   '64px',
-    left:     '160px',
-    right:    '160px',
-  }
+  // Frame geometry per viewport band. The band comes from JS (BookingButton's
+  // isMobile / isNarrowLayout), so the classes are picked here, not by
+  // breakpoint variants. dvh, not vh: on mobile, 100vh includes the area behind
+  // the collapsible browser chrome, which clipped the dialog's bottom edge
+  // while the URL bar was visible. dvh tracks the actual visible viewport.
+  const frameGeometry = isNarrowLayout
+    ? `relative w-full max-w-[860px] max-h-[800px] ${isMobile ? 'h-[calc(100dvh-40px)]' : 'h-[calc(100dvh-80px)]'}`
+    : 'absolute inset-y-16 inset-x-40'
 
   return (
     <AnimatePresence>
@@ -79,9 +70,11 @@ export default function BookingDialog({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={SPRING_SNAP}
-          className={`fixed inset-0 z-[9999] bg-surface-blur backdrop-blur-[4px] [overscroll-behavior:none]${
-            isNarrowLayout ? ' flex items-center justify-center' : ''
-          }${isNarrowLayout ? (isMobile ? ' p-5' : ' p-10') : ''}`}
+          // Keep a space after every class: a class written right against ${
+          // isn't seen by Tailwind's scanner, so it would never be generated.
+          className={`fixed inset-0 z-[9999] bg-surface-blur backdrop-blur-[4px] overscroll-none ${
+            isNarrowLayout ? `flex items-center justify-center ${isMobile ? 'p-5' : 'p-10'}` : ''
+          }`}
         >
           <m.div
             key="frame"
@@ -94,10 +87,9 @@ export default function BookingDialog({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.98 }}
             transition={SPRING_SNAP}
-            className={FRAME_CLASS}
-            style={frameStyle}
+            className={`${FRAME_CLASS} ${frameGeometry}`}
           >
-            <h2 id="booking-dialog-title" className="sr-only">Book a call with Ily Ameur</h2>
+            <h2 id="booking-dialog-title" className="sr-only">{DIALOG_TITLE}</h2>
             <div className={`absolute top-4 z-10 ${isMobile ? 'right-4' : 'left-4'}`}>
               <CloseButton ref={closeButtonRef} onClick={onClose} />
             </div>
@@ -136,14 +128,14 @@ export default function BookingDialog({
                 Mobile/tablet: scrollable wrapper + dynamic height from Cal.com postMessages.
                 Desktop: iframe fills container, overflow:hidden clips the footer bar. */}
             {!iframeError && (isNarrowLayout ? (
-              <div className="h-full overflow-y-auto [touch-action:pan-y] [-webkit-overflow-scrolling:touch]">
+              <div className="h-full overflow-y-auto touch-pan-y">
                 {/* sandbox is set below; allow-same-origin+scripts is required for Cal.com auth/cookies. */}
                 {/* react-doctor-disable-next-line react-doctor/iframe-missing-sandbox */}
                 <iframe
                   key={iframeKey}
                   ref={iframeRef}
                   src={CAL_EMBED_URL}
-                  title="Book a call with Ily Ameur"
+                  title={DIALOG_TITLE}
                   width="100%"
                   height={iframeHeight}
                   sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
@@ -159,7 +151,7 @@ export default function BookingDialog({
                 key={iframeKey}
                 ref={iframeRef}
                 src={CAL_EMBED_URL}
-                title="Book a call with Ily Ameur"
+                title={DIALOG_TITLE}
                 width="100%"
                 sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
                 onLoad={onIframeLoad}

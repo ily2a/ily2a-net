@@ -11,7 +11,7 @@ Personal portfolio and case study site for Ily Ameur — design engineer. Built 
 | UI | React 19 + Motion (`motion/react`, LazyMotion) |
 | Styling | Tailwind CSS v4 (semantic type classes in `globals.css`; see design.md) |
 | CMS | Sanity v6 (hosted Studio at `/studio`) |
-| Booking | Cal.com embed |
+| Booking | Cal.com booking page in an iframe dialog (no Cal.com SDK) |
 | WebGL | OGL |
 | Font | Satoshi via `next/font/local` (self-hosted) |
 | Analytics | Vercel Speed Insights + Analytics |
@@ -95,6 +95,7 @@ src/
 │   ├── error.tsx         # Error boundary page
 │   ├── loading.tsx       # Loading UI
 │   ├── not-found.tsx     # 404 page
+│   ├── manifest.ts       # Web app manifest (/manifest.webmanifest)
 │   ├── sitemap.ts        # Dynamic sitemap
 │   ├── craft/            # Project gallery + dynamic case study pages
 │   ├── api/
@@ -107,7 +108,7 @@ src/
 │   ├── booking/          # Cal.com booking trigger + dialog
 │   ├── buttons/          # Button and CTA components
 │   ├── effects/          # Cursor, glass, spotlight, text-reveal effects
-│   ├── errors/           # Error boundary wrappers
+│   ├── errors/           # SilentErrorBoundary for decorative subtrees
 │   ├── nav/              # Navbar, floating nav, logo, ToC, scroll helpers
 │   ├── portable-text/    # Sanity Portable Text renderers
 │   ├── providers/        # App-level providers (motion, analytics)
@@ -182,7 +183,7 @@ GROQ queries live in [src/sanity/lib/queries.ts](src/sanity/lib/queries.ts). Con
 - **NavbarButton** — navbar-specific button variant
 
 **Booking** (`components/booking/`)
-- **BookingButton** — Cal.com booking embed trigger; owns the open/close orchestration, scroll-lock, focus trap, dynamic iframe height, and a 15 s load-timeout fallback that surfaces an "open in new tab" link if the embed fails. Each open remounts the iframe (`iframeKey`) so a reopen during the exit animation still gets a fresh `onLoad`. Cal.com `postMessage` close/height events are parsed via [cal-embed-message.ts](src/lib/cal-embed-message.ts) (`fullType` from the current embed SDK and legacy `type` payloads)
+- **BookingButton** — opens the Cal.com booking page in a dialog (a plain iframe; the page's theme comes from the Cal.com account settings); owns the open/close orchestration, scroll-lock, focus trap, dynamic iframe height, and a 15 s load-timeout fallback that surfaces an "open in new tab" link if the embed fails. Each open remounts the iframe (`iframeKey`) so a reopen during the exit animation still gets a fresh `onLoad`. Cal.com `postMessage` close/height events are parsed via [cal-embed-message.ts](src/lib/cal-embed-message.ts) (`fullType` from the current embed SDK and legacy `type` payloads)
 - **BookingDialog** — presentational booking dialog (backdrop, framed card, spinner / error fallback, Cal.com iframe); render-only, portaled by BookingButton
 
 **Visual Effects**
@@ -204,7 +205,7 @@ GROQ queries live in [src/sanity/lib/queries.ts](src/sanity/lib/queries.ts). Con
 - **TableOfContents** — in-page navigation for long case studies
 - **ScrollToSection** — handles `?scrollTo=<section>` deep links on the home page with a smooth scroll (respects `prefers-reduced-motion`)
 - **CloseButton** — reusable modal/overlay close button
-- **ErrorBoundary** / **SilentErrorBoundary** — React error boundary wrappers
+- **SilentErrorBoundary** — renders nothing when a decorative subtree throws (cursor, nav, analytics, live preview, contact). Page errors go to `src/app/error.tsx`, whose "Try again" calls Next's `retry()` to re-fetch the failed segment
 
 ## Design
 
@@ -217,13 +218,14 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 - **Text** — `#F3F5F6`
 - **Shadows** — `shadow-glass-card` (glass cards), `shadow-glass-edge` (navbar glass, cursor), `shadow-elevated` (prototype embed, demo device frames), `shadow-thumb` (demo Web / Mobile switch), `--shadow-cta-glow` / `--shadow-cta-pressed` (Book a call CTA), `--shadow-icon-pressed` / `--shadow-close-pressed` (icon and close button press states; all four read by Motion)
 - **Radius** — `rounded-pill` 8px (buttons, tags, chips), `rounded-input` 10px, `rounded-button-inset` 7px, `rounded-glass` 12px (cards, panels, media), `rounded-thumb` 6px (demo switch thumb), `rounded-device` 56px / `rounded-device-screen` 46px (demo phone frame), `rounded-full` for circles/capsules; no other steps
-- **Breakpoints** — `sm: 390px`, `mobile: 600px`, `tab: 730px`, `md: 810px`, `desk: 1088px`, `lg: 1200px`, `xl: 1440px` (all mirrored in JS via `BREAKPOINTS` in [tokens.ts](src/constants/tokens.ts))
+- **Breakpoints** — `mobile: 600px`, `tab: 730px`, `md: 810px`, `desk: 1088px`, `lg: 1200px`, `xl: 1440px`, the complete set: Tailwind's default `sm` and `2xl` are switched off (all mirrored in JS via `BREAKPOINTS` in [tokens.ts](src/constants/tokens.ts))
+- **Page gutter** — 16px (`px-4`) on every page and section below `tab`
 
 ## Constants
 
 - **animations.ts** — shared Motion animation configs (`SPRING_SNAP`, `SPRING_CURSOR`, `SPRING_ENTRANCE`, `SPRING_NAV`, …)
 - **tokens.ts** — JS mirrors of the `globals.css` tokens, for contexts where CSS variables can't be used: palette hex (`BACKGROUND`, `AMETHYST`, `MASK_BLACK`) for WebGL shaders, Next.js metadata strings and CSS mask stops; every `--radius-*` token (`RADII`) for SVG / inline geometry; every `--breakpoint-*` token (`BREAKPOINTS`) for layout decisions made in JS
-- **site.ts** — `SITE_URL`, `SITE_NAME`, `SITE_BRAND` (Google site name `ily2a` / `applicationName`), `LINKEDIN_URL`, `X_URL`, `SITE_DESCRIPTION`, `CRAFT_DESCRIPTION`
+- **site.ts** — `SITE_URL`, `SITE_NAME`, `SITE_BRAND` (Google site name `ily2a` / `applicationName`), `EMAIL`, `LINKEDIN_HANDLE` / `LINKEDIN_URL`, `X_HANDLE` / `X_URL`, `CAL_BOOKING_URL`, `OG_IMAGE` (default share image and its size), `SITE_DESCRIPTION`, `CRAFT_DESCRIPTION`. Components read these instead of typing the name, email, handles or URLs
 
 ## Data
 
@@ -262,7 +264,7 @@ Image optimization is configured for `cdn.sanity.io`. The following permanent (3
 
 [next.config.ts](next.config.ts) ships:
 
-- A strict [Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP) for the public site (`/((?!studio).*)`), allowlisting Sanity, Cal.com (incl. Pusher websocket origins for the embed), Figma embeds, and Vercel telemetry / Live. Fonts are self-hosted; `font-src` is `'self' https://vercel.live`. The CSP tightens to your specific Sanity project's origins when `NEXT_PUBLIC_SANITY_PROJECT_ID` is set. Dev builds also allow `'unsafe-eval'` on `script-src` for React callstacks.
+- A strict [Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP) for the public site (`/((?!studio).*)`), allowlisting Sanity, Figma embeds, Vercel telemetry / Live, and Cal.com as a frame only (`frame-src`): what the booking iframe loads is governed by Cal.com's own CSP. Fonts are self-hosted; `font-src` is `'self' https://vercel.live`. The CSP tightens to your specific Sanity project's origins when `NEXT_PUBLIC_SANITY_PROJECT_ID` is set. Dev builds also allow `'unsafe-eval'` on `script-src` for React callstacks.
 - A separate, more permissive CSP scoped to `/studio(.*)` because Sanity Studio's plugin system needs `unsafe-eval` and broader connect-src. It also allows Sanity 6's UI font host (`design-system-static.sanity.io`). The Studio uses `next-sanity/studio/client-component`, which skips the `core.sanity-cdn.com` dashboard bridge script, so that host isn't allowed. Studio does **not** inherit the public-site HSTS / framing / permissions headers — only its CSP.
 - On public routes: HSTS preload (1 year, `includeSubDomains`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, and a `Permissions-Policy` denying camera/microphone/geolocation.
 
@@ -304,4 +306,5 @@ Components/hooks that need a DOM should add `// @vitest-environment jsdom` at th
 - **Sitemap** — App Router [src/app/sitemap.ts](src/app/sitemap.ts); pulls case study slugs from Sanity via `fetchSanityListStatic`
 - **robots.txt** — static, lives at [public/robots.txt](public/robots.txt) (sitemap URL hardcoded to production `ily2a.net`)
 - **JSON-LD** — root `WebSite` + `Person` from [src/app/layout.tsx](src/app/layout.tsx) (`SITE_BRAND` / `SITE_NAME`, `sameAs` LinkedIn + X); case studies also emit `CreativeWork` on [craft/[slug]](src/app/craft/[slug]/page.tsx)
-- **OG image** — site default [public/og-image.jpg](public/og-image.jpg); case studies prefer the Sanity cover (1200×630) with that file as fallback
+- **OG image** — site default [public/og-image.jpg](public/og-image.jpg) (`OG_IMAGE` in site.ts); case studies prefer the Sanity cover (1200×630) with that file as fallback
+- **Web app manifest** — generated by [src/app/manifest.ts](src/app/manifest.ts) from `SITE_BRAND`, `SITE_DESCRIPTION` and the `BACKGROUND` token, served at `/manifest.webmanifest`

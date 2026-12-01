@@ -14,7 +14,7 @@ import { sanityFetch, fetchSanityListStatic } from '@/sanity/lib/live'
 import { CASE_STUDY_BY_SLUG_QUERY, CASE_STUDY_SLUGS_QUERY } from '@/sanity/lib/queries'
 import { urlFor, displayHeightFor, type SanityImageDimensions } from '@/sanity/lib/image'
 import type { SanityImageObject } from '@sanity/image-url'
-import { SITE_URL, SITE_NAME, SITE_BRAND, CRAFT_DESCRIPTION } from '@/constants/site'
+import { SITE_URL, SITE_NAME, SITE_BRAND, CRAFT_DESCRIPTION, OG_IMAGE } from '@/constants/site'
 import { safeJsonLd } from '@/lib/json-ld'
 import TableOfContents, { type TocItem } from '@/components/nav/TableOfContents'
 import PasswordGate from '@/components/auth/PasswordGate'
@@ -25,7 +25,7 @@ import { BREAKPOINTS } from '@/constants/tokens'
 // Mirrors the column width at each breakpoint (page padding, then minus the
 // lg/xl sidebar) so retina screens stop fetching the 2× candidate for a ~900px slot.
 const COVER_SIZES = [
-  `(max-width: ${BREAKPOINTS.TAB - 1}px) min(100vw - 40px, 600px)`,
+  `(max-width: ${BREAKPOINTS.TAB - 1}px) min(100vw - 32px, 600px)`,
   `(max-width: ${BREAKPOINTS.DESK - 1}px) calc(100vw - 80px)`,
   `(max-width: ${BREAKPOINTS.LG - 1}px) calc(100vw - 112px)`,
   `(max-width: ${BREAKPOINTS.XL - 1}px) calc(100vw - 468px)`,
@@ -38,7 +38,6 @@ interface CaseStudyDetail {
   _createdAt?: string
   _updatedAt?: string
   title: string
-  slug?: { current: string }
   description?: string
   client?: string
   role?: string
@@ -99,7 +98,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // its own native size — declare whichever is actually served.
   const ogImage = data.coverImage?.url
     ? { url: `${data.coverImage.url}?w=1200&h=630&fit=crop&auto=format`, width: 1200, height: 630 }
-    : { url: '/og-image.jpg', width: 1644, height: 916 }
+    : OG_IMAGE
   const description = data.description || `${data.title} — case study by ${SITE_NAME}. ${CRAFT_DESCRIPTION}`
   return {
     title: `${data.title} — ${SITE_NAME}`,
@@ -222,7 +221,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
       <SilentErrorBoundary><FloatingNav /></SilentErrorBoundary>
       <SilentErrorBoundary><BackToTop /></SilentErrorBoundary>
 
-      <div className="w-full flex justify-center px-5 py-10 tab:px-10 tab:py-12 desk:px-14 desk:py-14 xl:px-20 xl:py-16">
+      <div className="w-full flex justify-center px-4 py-10 tab:px-10 tab:py-12 desk:px-14 desk:py-14 xl:px-20 xl:py-16">
         <article className="w-full max-w-[600px] flex flex-col gap-12 items-start tab:max-w-none lg:flex-row lg:gap-14 xl:max-w-[1440px]">
 
           {/* ── LEFT: main content ──
@@ -284,9 +283,9 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
             <div className="flex flex-col gap-10">
 
               {contextSections.map(({ label, content }) => (
-                <section key={label} className="flex flex-col gap-[14px]">
+                <section key={label} className="flex flex-col gap-3.5">
                   <h2 id={toId(label)} className="heading-2 text-brand scroll-mt-10">{label}</h2>
-                  <div className="flex flex-col gap-[10px]">
+                  <div className="flex flex-col gap-2.5">
                     <PortableText value={content} components={ptSection} />
                   </div>
                 </section>
@@ -358,7 +357,7 @@ function SidebarContent({ metaFields, tags, headingAs: Heading = 'h3' }: { metaF
         // role="list" re-declared intentionally: Safari+VoiceOver drops the implicit
         // list role when list-style is removed.
         // react-doctor-disable-next-line react-doctor/no-redundant-roles
-        <ul className="flex flex-wrap gap-[6px] list-none p-0 m-0 mt-3" role="list">
+        <ul className="flex flex-wrap gap-1.5 mt-3" role="list">
           {tags.map((tag) => (
             <li key={tag} className="project-card__tag text-caption">{tag}</li>
           ))}

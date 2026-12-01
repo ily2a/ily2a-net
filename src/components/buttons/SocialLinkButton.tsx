@@ -69,7 +69,7 @@ export default function SocialLinkButton({ network }: { network: keyof typeof NE
         backgroundColor: states[state].backgroundColor,
         boxShadow:       states[state].boxShadow,
       }}
-      // Hover is instant (Craft hover restraint); only press keeps the snap spring.
+      // Hover is instant (hover restraint, design.md); only press keeps the snap spring.
       transition={state === 'pressed' ? SPRING_SNAP : INSTANT}
       className="inline-flex items-center justify-center shrink-0 h-11 w-11 rounded-pill border border-transparent"
     >

@@ -1,4 +1,4 @@
-// Shared Framer Motion spring configs
+// Shared Motion spring configs
 // SPRING_SNAP   — instant button state feedback (hover/press), Apple-style
 // SPRING_CURSOR — custom cursor follow; tight tracking with a hint of ease
 // SPRING_ENTRANCE — hero element entrance (slow, weighted)
@@ -18,12 +18,17 @@ export const INSTANT: Transition = { duration: 0 }
 export const textRevealSpring = (scaled: boolean, delay: number): Transition =>
   ({ type: 'spring', stiffness: 400, damping: scaled ? 30 : 40, mass: 1, delay })
 
-// Custom easing curve — stronger than the built-in CSS/Framer easings.
+// Custom easing curve — stronger than the built-in CSS/Motion easings.
 // EASE_OUT is the canonical UI-entrance curve (starts fast, settles smoothly).
 export const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1]
 
+// Programmatic page scroll (navbar, ToC, Back to top, ?scrollTo= deep links).
+// Longer and softer than UI feedback because it moves the whole page.
+export const EASE_SCROLL: [number, number, number, number] = [0.32, 0.72, 0, 1]
+export const SCROLL_DURATION = 0.8 // seconds
+
 // Shared micro-lift for button hover — 1px rise gives a tactile hint without
-// disturbing layout. Kept as `{ y }` (Framer Motion value channel) rather
+// disturbing layout. Kept as `{ y }` (Motion value channel) rather
 // than a literal `transform` string: the full-string form composites on the
 // GPU but overrides any concurrent `scale`/`y`/`x` value channels (entrance
 // animations, whileTap), leaving buttons stuck at the wrong size.
@@ -31,7 +36,7 @@ export const HOVER_LIFT = { y: -1 }
 
 // Coordinated entrance delays (seconds) — timed relative to TextReveal sequence.
 // TextReveal animates word-by-word at 0.06s/word.
-// First line (12 words) finishes ≈ 1.2s; second line (7 words) finishes ≈ 2.0s.
+// First line (12 words) finishes ≈ 1.2s; second line (6 words) finishes ≈ 2.0s.
 export const HERO_SUBTITLE_DELAY = 1.2  // second TextReveal line starts right after first settles
 export const HERO_BUTTON_DELAY   = 2.0  // CTA buttons appear as second text line settles
 export const HERO_NAV_DELAY      = 2.4  // navbar slides up just after buttons

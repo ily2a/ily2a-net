@@ -2,13 +2,12 @@ import "./globals.css"
 import { Suspense, type ReactNode } from "react"
 import type { Metadata, Viewport } from "next"
 import localFont from "next/font/local"
-import { SITE_URL, SITE_NAME, SITE_BRAND, SITE_DESCRIPTION, LINKEDIN_URL, X_URL } from "@/constants/site"
+import { SITE_URL, SITE_NAME, SITE_BRAND, SITE_DESCRIPTION, LINKEDIN_URL, X_URL, X_HANDLE, OG_IMAGE } from "@/constants/site"
 import { BACKGROUND } from "@/constants/tokens"
 import { safeJsonLd } from "@/lib/json-ld"
 import SmoothCursor from "@/components/effects/SmoothCursor"
 import { SanityLive } from "@/sanity/lib/live"
 import MotionProvider from "@/components/providers/MotionProvider"
-import ErrorBoundary from "@/components/errors/ErrorBoundary"
 import SilentErrorBoundary from "@/components/errors/SilentErrorBoundary"
 import SpeedInsightsWrapper from "@/components/providers/SpeedInsightsWrapper"
 import { Analytics } from "@vercel/analytics/next"
@@ -43,7 +42,7 @@ const jsonLd = {
       "name": SITE_NAME,
       "jobTitle": "Design Engineer",
       "url": SITE_URL,
-      "image": `${SITE_URL}/og-image.jpg`,
+      "image": `${SITE_URL}${OG_IMAGE.url}`,
       "description": SITE_DESCRIPTION,
       "knowsAbout": ["Product Design", "Design Systems", "Frontend Engineering", "UX Design"],
       "sameAs": [LINKEDIN_URL, X_URL],
@@ -72,7 +71,7 @@ export const metadata: Metadata = {
     'React',
     'React Native',
     'Figma',
-    'Ily Ameur',
+    SITE_NAME,
   ],
   openGraph: {
     title: `${SITE_NAME} : Design Engineer`,
@@ -81,14 +80,14 @@ export const metadata: Metadata = {
     siteName: SITE_BRAND,
     locale: "en_GB",
     type: "website",
-    images: [{ url: '/og-image.jpg', width: 1644, height: 916, alt: `${SITE_NAME} — Design Engineer` }],
+    images: [{ ...OG_IMAGE, alt: `${SITE_NAME} — Design Engineer` }],
   },
   twitter: {
     card: "summary_large_image",
-    creator: "@Ily_2A",
+    creator: `@${X_HANDLE}`,
     title: `${SITE_NAME} : Design Engineer`,
     description: SITE_DESCRIPTION,
-    images: [{ url: '/og-image.jpg', alt: `${SITE_NAME} — Design Engineer` }],
+    images: [{ url: OG_IMAGE.url, alt: `${SITE_NAME} — Design Engineer` }],
   },
   metadataBase: new URL(SITE_URL),
   alternates: {
@@ -102,7 +101,7 @@ export const metadata: Metadata = {
     ],
     apple: { url: '/favicons/apple-touch-icon.png', sizes: '180x180' },
   },
-  manifest: '/site.webmanifest',
+  // The web app manifest comes from src/app/manifest.ts; Next adds its <link>.
   verification: {
     google: '0-HV9XZQSqf9eZl3DdSQmATQGNcfB9UEvqSzjQkorrM',
   },
@@ -132,9 +131,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <MotionProvider>
           {/* SmoothCursor is decorative — silenced so a crash never wipes page content */}
           <SilentErrorBoundary><SmoothCursor /></SilentErrorBoundary>
-          <ErrorBoundary>
-            {children}
-          </ErrorBoundary>
+          {/* Page errors are caught by src/app/error.tsx, which Next nests
+              inside this layout around every page. */}
+          {children}
           {/* SanityLive sets up real-time preview — runs in background, no loading UI needed.
               Dev only: SanityLive calls draftMode() internally, which forces dynamic
               rendering of every route in the app. NODE_ENV is statically replaced at

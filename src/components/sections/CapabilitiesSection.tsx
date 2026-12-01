@@ -86,11 +86,16 @@ const TOOLS = [
   { name: 'Rive',   logo: '/logos/rive.svg'   },
 ]
 
+// Outlined pill shared by the card tags, skills and tools.
+const TAG_PILL = 'inline-flex items-center px-3 py-1.25 border border-text-subtle rounded-pill text-tag text-text-primary'
+
 function Tags({ items }: { items: string[] }) {
   return (
-    <ul className="flex flex-wrap gap-2 list-none p-0 m-0">
+    // role="list" re-declared: Safari+VoiceOver drops the implicit list role when list-style is removed.
+    // react-doctor-disable-next-line react-doctor/no-redundant-roles
+    <ul className="flex flex-wrap gap-2" role="list">
       {items.map((item) => (
-        <li key={item} className="inline-flex items-center px-3 py-[5px] border border-text-subtle rounded-pill text-tag text-text-primary">
+        <li key={item} className={TAG_PILL}>
           {item}
         </li>
       ))}
@@ -130,7 +135,7 @@ export default function CapabilitiesSection() {
                     <Image src={card.icon} alt="" aria-hidden="true" width={40} height={40} sizes="40px" className="w-10 h-10 object-contain shrink-0" />
                     <h3 className="heading-sub text-text-primary">{card.title}</h3>
                   </div>
-                  <hr className={`h-[6px] border-0 rounded-full m-0 bg-linear-to-r ${card.divider} to-transparent`} aria-hidden="true" />
+                  <hr className={`h-[6px] border-0 rounded-full bg-linear-to-r ${card.divider} to-transparent`} aria-hidden="true" />
                 </div>
                 <p className="text-body-card text-brand">{card.description}</p>
                 <Tags items={card.tags} />
@@ -155,12 +160,12 @@ export default function CapabilitiesSection() {
                 <Image src="/capabilities-icons/arrow.png" alt="" aria-hidden="true" width={40} height={40} sizes="40px" className="w-10 h-10 object-contain shrink-0" />
                 <h3 className="heading-sub text-text-primary">Skills</h3>
               </div>
-              <hr className="h-[6px] border-0 rounded-full m-0 bg-linear-to-r from-amethyst-400 via-amethyst-700 to-transparent" aria-hidden="true" />
+              <hr className="h-[6px] border-0 rounded-full bg-linear-to-r from-amethyst-400 via-amethyst-700 to-transparent" aria-hidden="true" />
             </div>
             <div className="flex flex-col gap-3">
               {SKILL_GROUPS.map((group) => (
                 <div key={group.label} className="flex flex-row items-start gap-4">
-                  <p className="inline-flex items-center w-[52px] shrink-0 px-3 py-[5px] text-skill-label text-brand">{group.label}</p>
+                  <p className="inline-flex items-center w-[52px] shrink-0 px-3 py-1.25 text-skill-label text-brand">{group.label}</p>
                   <Tags items={group.items} />
                 </div>
               ))}
@@ -175,12 +180,14 @@ export default function CapabilitiesSection() {
                 <Image src="/capabilities-icons/brain.png" alt="" aria-hidden="true" width={40} height={40} sizes="40px" className="w-10 h-10 object-contain shrink-0" />
                 <h3 className="heading-sub text-text-primary">Tools</h3>
               </div>
-              <hr className="h-[6px] border-0 rounded-full m-0 bg-linear-to-r from-amethyst-500 via-amethyst-900 to-transparent" aria-hidden="true" />
+              <hr className="h-[6px] border-0 rounded-full bg-linear-to-r from-amethyst-500 via-amethyst-900 to-transparent" aria-hidden="true" />
             </div>
             <p className="text-body-card text-brand">The stack I work in daily</p>
-            <ul className="flex flex-wrap gap-2 list-none p-0 m-0">
+            {/* role="list" re-declared: Safari+VoiceOver drops the implicit list role when list-style is removed. */}
+            {/* react-doctor-disable-next-line react-doctor/no-redundant-roles */}
+            <ul className="flex flex-wrap gap-2" role="list">
               {TOOLS.map((tool) => (
-                <li key={tool.name} className="inline-flex items-center gap-[6px] px-3 py-[5px] border border-text-subtle rounded-pill text-tag text-text-primary">
+                <li key={tool.name} className={`${TAG_PILL} gap-1.5`}>
                   <Image src={tool.logo} alt="" aria-hidden="true" width={16} height={16} sizes="16px" className="w-4 h-4 object-contain shrink-0" />
                   {tool.name}
                 </li>

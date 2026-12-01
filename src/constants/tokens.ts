@@ -44,7 +44,6 @@ export const RADII = {
 // For layout decisions made in JS rather than purely in CSS variants
 // (navbar/hero switching, and the Cal.com booking modal frame geometry).
 export const BREAKPOINTS = {
-  SM:     390,  // --breakpoint-sm
   MOBILE: 600,  // --breakpoint-mobile: compact navbar / stacked hero layout
   TAB:    730,  // --breakpoint-tab: compact tablet / landscape phone
   MD:     810,  // --breakpoint-md: mobile↔tablet boundary (booking modal frame)

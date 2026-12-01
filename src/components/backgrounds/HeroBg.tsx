@@ -5,8 +5,6 @@ import { Renderer, Program, Mesh, Triangle } from 'ogl'
 import { useWebGLBackground } from '@/hooks/useWebGLBackground'
 import { hexToRgbNormalized } from '@/lib/color'
 
-const MAX_COLORS = 8
-
 // Shader source strings defined at module level — created once, never recreated.
 const VERTEX_SHADER = `
 attribute vec2 position;
@@ -35,11 +33,6 @@ uniform vec3  uColor0;
 uniform vec3  uColor1;
 uniform vec3  uColor2;
 uniform vec3  uColor3;
-uniform vec3  uColor4;
-uniform vec3  uColor5;
-uniform vec3  uColor6;
-uniform vec3  uColor7;
-uniform int   uColorCount;
 varying vec2 vUv;
 
 float rand(vec2 co){
@@ -49,27 +42,15 @@ vec2 rotate2D(vec2 p, float a){
   float c = cos(a); float s = sin(a);
   return mat2(c, -s, s, c) * p;
 }
+// Four evenly spaced stops: 0 → 1 → 2 → 3.
 vec3 getGradientColor(float t){
-  float tt = clamp(t, 0.0, 1.0);
-  int count = uColorCount;
-  if (count < 2) count = 2;
-  float scaled = tt * float(count - 1);
+  float scaled = clamp(t, 0.0, 1.0) * 3.0;
   float seg = floor(scaled);
   float f = fract(scaled);
   if (seg < 1.0) return mix(uColor0, uColor1, f);
-  if (seg < 2.0 && count > 2) return mix(uColor1, uColor2, f);
-  if (seg < 3.0 && count > 3) return mix(uColor2, uColor3, f);
-  if (seg < 4.0 && count > 4) return mix(uColor3, uColor4, f);
-  if (seg < 5.0 && count > 5) return mix(uColor4, uColor5, f);
-  if (seg < 6.0 && count > 6) return mix(uColor5, uColor6, f);
-  if (seg < 7.0 && count > 7) return mix(uColor6, uColor7, f);
-  if (count > 7) return uColor7;
-  if (count > 6) return uColor6;
-  if (count > 5) return uColor5;
-  if (count > 4) return uColor4;
-  if (count > 3) return uColor3;
-  if (count > 2) return uColor2;
-  return uColor1;
+  if (seg < 2.0) return mix(uColor1, uColor2, f);
+  if (seg < 3.0) return mix(uColor2, uColor3, f);
+  return uColor3;
 }
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
@@ -104,21 +85,10 @@ void main() {
 }
 `
 
-const prepStops = (stops: string[]): { arr: [number, number, number][]; count: number } => {
-  const base = stops.slice(0, MAX_COLORS)
-  // The loops below pad `base` to exactly MAX_COLORS entries, so every index
-  // read here is in-bounds; the non-null assertions just satisfy the compiler.
-  if (base.length === 1) base.push(base[0]!)
-  while (base.length < MAX_COLORS) base.push(base[base.length - 1]!)
-  const arr: [number, number, number][] = []
-  for (let i = 0; i < MAX_COLORS; i++) arr.push(hexToRgbNormalized(base[i]!))
-  const count = Math.max(2, Math.min(MAX_COLORS, stops.length))
-  return { arr, count }
-}
-
 interface HeroBgProps {
   onFirstFrame?: () => void
-  gradientColors: string[]
+  /** Hex stops for the shader's four-stop gradient, first to last. */
+  gradientColors: readonly [string, string, string, string]
   angle: number
   noise: number
   blindCount: number
@@ -176,7 +146,6 @@ const HeroBg = ({
     canvas.className = 'w-full h-full block'
     container.appendChild(canvas)
 
-    const { arr: colorArr, count: colorCount } = prepStops(gradientColors)
     const uniforms = {
       iResolution: { value: [gl.drawingBufferWidth, gl.drawingBufferHeight, 1] },
       iMouse:            { value: [0, 0] },
@@ -187,15 +156,10 @@ const HeroBg = ({
       uSpotlightRadius:  { value: spotlightRadius },
       uSpotlightSoftness:{ value: spotlightSoftness },
       uSpotlightOpacity: { value: spotlightOpacity },
-      uColor0:           { value: colorArr[0] },
-      uColor1:           { value: colorArr[1] },
-      uColor2:           { value: colorArr[2] },
-      uColor3:           { value: colorArr[3] },
-      uColor4:           { value: colorArr[4] },
-      uColor5:           { value: colorArr[5] },
-      uColor6:           { value: colorArr[6] },
-      uColor7:           { value: colorArr[7] },
-      uColorCount:       { value: colorCount },
+      uColor0:           { value: hexToRgbNormalized(gradientColors[0]) },
+      uColor1:           { value: hexToRgbNormalized(gradientColors[1]) },
+      uColor2:           { value: hexToRgbNormalized(gradientColors[2]) },
+      uColor3:           { value: hexToRgbNormalized(gradientColors[3]) },
     }
 
     const program = new Program(gl, { vertex: VERTEX_SHADER, fragment: FRAGMENT_SHADER, uniforms })

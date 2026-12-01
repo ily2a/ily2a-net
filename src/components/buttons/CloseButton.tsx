@@ -46,10 +46,10 @@ const CloseButton = forwardRef<HTMLButtonElement, { onClick?: () => void }>(func
         borderColor:     states[state].borderColor,
         boxShadow:       states[state].boxShadow,
       }}
-      // Hover is instant (Craft hover restraint); only press keeps the snap spring.
+      // Hover is instant (hover restraint, design.md); only press keeps the snap spring.
       transition={state === 'pressed' ? SPRING_SNAP : INSTANT}
       aria-label="Close"
-      className="flex items-center justify-center shrink-0 relative overflow-hidden w-11 h-11 min-w-11 min-h-11 rounded-pill border-2 border-solid p-[6px]"
+      className="flex items-center justify-center shrink-0 relative overflow-hidden w-11 h-11 min-w-11 min-h-11 rounded-pill border-2 p-1.5"
     >
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <path

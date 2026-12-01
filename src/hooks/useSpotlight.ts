@@ -9,7 +9,7 @@ import { useCallback, useRef, type MouseEvent as ReactMouseEvent } from 'react'
 //
 // Rect is cached via ResizeObserver + scroll/resize listeners so the RAF
 // callback can stay layout-read-free. Calling getBoundingClientRect() inside
-// RAF would force a mid-frame layout recalc whenever Framer Motion is
+// RAF would force a mid-frame layout recalc whenever Motion is
 // concurrently writing transforms (modal opens, entrance animations) — with
 // multiple spotlight buttons in-viewport at once, that compounds to several
 // forced reads per frame during hover.

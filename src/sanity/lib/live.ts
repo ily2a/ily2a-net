@@ -37,13 +37,9 @@ export const sanityFetch = ((options: Parameters<typeof baseSanityFetch>[0]) =>
 // Request-time only: defineLive's sanityFetch calls draftMode() internally, so
 // this must run inside a render/request context. For build-time data functions
 // (generateStaticParams, sitemap) use fetchSanityListStatic instead.
-export async function fetchSanityList<T>(
-  label: string,
-  query: string,
-  params?: Record<string, unknown>,
-): Promise<T[]> {
+export async function fetchSanityList<T>(label: string, query: string): Promise<T[]> {
   try {
-    const { data } = await sanityFetch({ query, params })
+    const { data } = await sanityFetch({ query })
     return (data ?? []) as T[]
   } catch (e) {
     console.error(`[${label}] Sanity fetch failed:`, e)
@@ -56,13 +52,9 @@ export async function fetchSanityList<T>(
 // because defineLive calls draftMode() internally, which throws
 // `next-dynamic-api-wrong-context` at build time (no HTTP request). Queries the
 // plain published client directly instead. Same degrade-to-empty + log contract.
-export async function fetchSanityListStatic<T>(
-  label: string,
-  query: string,
-  params?: Record<string, unknown>,
-): Promise<T[]> {
+export async function fetchSanityListStatic<T>(label: string, query: string): Promise<T[]> {
   try {
-    const data = await client.fetch<T[]>(query, params ?? {}, { perspective: 'published' })
+    const data = await client.fetch<T[]>(query, {}, { perspective: 'published' })
     return data ?? []
   } catch (e) {
     console.error(`[${label}] Sanity fetch failed:`, e)

@@ -1,6 +1,6 @@
 import { getClientIp, createRateLimiter, timingSafeStringEqual } from '@/lib/route-security'
 
-// 10 attempts per IP per hour — tighter than contact (5/hr) since this is auth.
+// 10 attempts per IP per hour: tight, because this checks a password.
 // The per-IP throttle is per-instance and IP-trust depends on the platform
 // setting x-real-ip (see getClientIp); on non-Vercel hosts x-forwarded-for is
 // spoofable, so brute-force resistance ultimately rests on CASE_STUDY_PASSWORD

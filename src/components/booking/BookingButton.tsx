@@ -45,14 +45,10 @@ export default function BookingButton({ static: isStatic = false, className = ''
   const isTablet       = width >= BREAKPOINTS.MD && width < BREAKPOINTS.LG
   const isNarrowLayout = isMobile || isTablet
 
-  // Cal.com is initialised lazily. Bundle is prefetched on first hover/focus
-  // so the network + parse cost is off the critical click→paint path.
-  const calInitialized   = useRef(false)
-  // prefetchAttempted is sticky — never reset on failure. Repeatedly hovering
-  // the trigger over a flaky network must not retry the dynamic import on
-  // every pointerenter/focus. calInitialized still resets so a click can
-  // reattempt init even after a prefetch failed.
-  const prefetchAttempted = useRef(false)
+  // The dialog is a plain iframe of the Cal.com booking page, so there is no
+  // Cal.com SDK here: its cal('ui', …) config only reaches iframes the SDK
+  // creates itself. The page's theme and brand colour come from the Cal.com
+  // account settings.
   const closeButtonRef  = useRef<HTMLButtonElement>(null)
   const frameRef        = useRef<HTMLDivElement>(null)    // modal content container for focus trap
   const iframeRef       = useRef<HTMLIFrameElement>(null) // iframe element — used to validate postMessage source
@@ -60,7 +56,8 @@ export default function BookingButton({ static: isStatic = false, className = ''
   const focusableRef    = useRef<HTMLElement[]>([])       // cached focusable elements — queried once on open
   const isOpeningRef    = useRef(false)                   // synchronous open guard — blocks double-click before state settles
   // Tracks whether this component currently contributes to the global modal
-  // counter (useModalOpen). Set sync in handleOpen, cleared in handleClose.
+  // counter (modal-store's pushModalOpen/popModalOpen). Set sync in
+  // handleOpen, cleared in handleClose.
   // Cleanup pops via this flag — not via dataset.scrollY — because the body-
   // style mutation runs in rAF, and an unmount between push and rAF would
   // otherwise leak the count permanently.
@@ -68,43 +65,6 @@ export default function BookingButton({ static: isStatic = false, className = ''
   // Stores the open-rAF handle so unmount can cancel a pending body-style
   // mutation that hasn't fired yet.
   const openRafRef      = useRef<number | null>(null)
-
-  const initCal = async () => {
-    if (calInitialized.current) return
-    calInitialized.current = true
-    try {
-      const { getCalApi } = await import('@calcom/embed-react')
-      const cal = await getCalApi()
-      cal('ui', {
-        theme: 'dark',
-        // Cal.com types require every theme key, but it accepts a single theme
-        // at runtime — we only style dark. Cast keeps the dark-only config.
-        cssVarsPerTheme: {
-          dark: {
-            'cal-brand':          'var(--color-brand)',
-            'cal-brand-emphasis': 'var(--color-amethyst-300)',
-            'cal-bg':             'var(--color-surface)',
-            'cal-bg-subtle':      'var(--color-background)',
-            'cal-border':         'var(--color-text-subtle)',
-            'cal-text':           'var(--color-text-primary)',
-            'cal-text-subtle':    'var(--color-text-secondary)',
-          }
-        } as Record<string, Record<string, string>>,
-        hideEventTypeDetails: false,
-        layout: 'month_view',
-      })
-    } catch {
-      // Cal.com failed to load — modal still renders the iframe directly.
-      // Reset the flag so the next open can reattempt initialisation.
-      calInitialized.current = false
-    }
-  }
-
-  const prefetchCal = () => {
-    if (prefetchAttempted.current) return
-    prefetchAttempted.current = true
-    import('@calcom/embed-react').catch(() => {})
-  }
 
   // If the iframe doesn't load within the timeout, surface an error UI so the
   // spinner doesn't hang indefinitely on flaky networks or Cal.com outages.
@@ -238,7 +198,7 @@ export default function BookingButton({ static: isStatic = false, className = ''
     triggerRef.current = document.activeElement as HTMLElement | null
     // Capture scroll position synchronously (need it before React re-renders
     // and the body style change moves the page), but defer the actual layout
-    // mutation + Cal.com bundle load to RAF so the spinner can paint first.
+    // mutation to RAF so the spinner can paint first.
     const scrollY = window.scrollY
     modalCounterRef.current = true
     pushModalOpen()
@@ -256,7 +216,6 @@ export default function BookingButton({ static: isStatic = false, className = ''
       document.body.style.position  = 'fixed'
       document.body.style.top       = `-${scrollY}px`
       document.body.style.width     = '100%'
-      initCal()
     })
   }
 
@@ -271,7 +230,7 @@ export default function BookingButton({ static: isStatic = false, className = ''
         }}
         whileHover={{
           ...HOVER_LIFT,
-          // Instant hover — don't inherit the entrance spring (Craft hover restraint).
+          // Instant hover — don't inherit the entrance spring (hover restraint, design.md).
           transition: INSTANT,
         }}
         whileTap={{
@@ -281,12 +240,10 @@ export default function BookingButton({ static: isStatic = false, className = ''
         }}
         transition={{ ...SPRING_ENTRANCE, delay: isStatic ? 0 : HERO_BUTTON_DELAY }}
         onClick={handleOpen}
-        onPointerEnter={prefetchCal}
-        onFocus={prefetchCal}
         aria-label="Book a call"
-        className={`inline-flex items-center justify-center h-11 px-4 rounded-pill cursor-pointer border-0 bg-linear-to-b from-amethyst-100 to-amethyst-400 text-amethyst-950 ${className}`}
+        className={`inline-flex items-center justify-center h-11 px-4 rounded-pill bg-linear-to-b from-amethyst-100 to-amethyst-400 text-amethyst-950 ${className}`}
       >
-        <span className="btn-label leading-none">Book a call</span>
+        <span className="btn-label">Book a call</span>
       </m.button>
 
       {mounted && createPortal(

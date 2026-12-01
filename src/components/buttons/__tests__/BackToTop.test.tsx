@@ -8,7 +8,7 @@ import BackToTop from '@/components/buttons/BackToTop'
 // defineProperty below) make it writable at runtime.
 const setScrollY = (y: number) => { (window as unknown as { scrollY: number }).scrollY = y }
 
-// Strip Framer Motion so visibility is deterministic (no enter/exit animation
+// Strip Motion so visibility is deterministic (no enter/exit animation
 // timing): m.* -> the underlying tag (forwardRef for the spotlight callback
 // ref), AnimatePresence -> passthrough so `{visible && <button/>}` mounts and
 // unmounts synchronously. The app uses LazyMotion's `m`, not `motion`.

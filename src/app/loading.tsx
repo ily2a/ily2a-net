@@ -4,7 +4,7 @@ export default function Loading() {
       <p className="sr-only">Loading, please wait…</p>
       {/* ── Hero skeleton ── */}
       <section className="relative h-screen">
-        <div className="relative z-10 flex justify-center pt-[120px] px-5 pb-7 md:pt-[88px] md:px-10 md:pb-6 lg:px-16 lg:pb-16">
+        <div className="relative z-10 flex justify-center pt-30 px-4 pb-7 md:pt-22 md:px-10 md:pb-6 lg:px-16 lg:pb-16">
           <div className="flex flex-col gap-6 w-full max-w-[680px]">
             <div className="skeleton h-14 w-64 rounded-pill" />
             <div className="flex flex-col gap-3">

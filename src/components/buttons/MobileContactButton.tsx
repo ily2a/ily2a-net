@@ -54,7 +54,7 @@ export default function MobileContactButton({ onClick, 'aria-current': ariaCurre
       aria-current={ariaCurrent}
       whileTap={{ scale: 0.97 }}
       transition={SPRING_SNAP}
-      className="relative inline-flex items-center justify-center w-full h-11 rounded-pill border border-glass-border bg-surface cursor-pointer overflow-hidden select-none [-webkit-tap-highlight-color:transparent]"
+      className="relative inline-flex items-center justify-center w-full h-11 rounded-pill border border-glass-border bg-surface overflow-hidden select-none"
     >
       <span className="btn-label relative z-[1] text-text-primary pointer-events-none">
         Contact

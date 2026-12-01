@@ -105,8 +105,11 @@
     inset -3px 0 6px var(--color-brand);
 
   /* ─── Breakpoints ─────────────────────────────────────────── */
-  --breakpoint-sm:     390px;
-  --breakpoint-mobile: 600px;  /* compact navbar / stacked hero (between sm and tab); also read in JS via BREAKPOINTS */
+  /* The complete set. Tailwind's default sm (40rem) and 2xl (96rem) are
+     switched off, so a stray sm: or 2xl: class can't pick up an off-system width. */
+  --breakpoint-sm:     initial;
+  --breakpoint-2xl:    initial;
+  --breakpoint-mobile: 600px;  /* compact navbar / stacked hero; also read in JS via BREAKPOINTS */
   --breakpoint-tab:    730px;  /* compact tablet / landscape phone */
   --breakpoint-md:     810px;
   --breakpoint-desk:   1088px; /* compact desktop */
@@ -114,20 +117,23 @@
   --breakpoint-xl:     1440px;
 }
 
-/* ─── Base Reset ──────────────────────────────────────────────── */
+/* Box-sizing, margin and padding resets come from Tailwind's preflight
+   (@import "tailwindcss" above), so there is no separate reset here. */
+
+/* Tailwind v4's preflight leaves buttons on the default arrow. Restore the
+   pointer in one place instead of adding cursor-pointer per component. */
 @layer base {
-  *, *::before, *::after {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
   }
 }
 
 /* ─── Scrollbar ───────────────────────────────────────────────── */
-::-webkit-scrollbar { width: 6px; border-radius: 10px; }
+::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: none; }
-::-webkit-scrollbar-thumb { background: var(--color-scrollbar); border-radius: 10px; }
-::-webkit-scrollbar-thumb:hover { background: var(--color-scrollbar-hover); }
+::-webkit-scrollbar-thumb { @apply rounded-full bg-scrollbar; }
+::-webkit-scrollbar-thumb:hover { @apply bg-scrollbar-hover; }
 
 html {
   /* bg on html paints the document canvas (overscroll); body keeps the same token for the page. */
@@ -142,21 +148,30 @@ body {
 
 /* Hide cursor everywhere — custom cursor handles it (desktop only).
    Gated on body.smooth-cursor-active so reduced-motion users (and any
-   case where SmoothCursor doesn't mount) keep the native cursor. */
+   case where SmoothCursor doesn't mount) keep the native cursor.
+   :where() keeps this at zero specificity, so the text-field and
+   keyboard-focus restorations below still win while it's active. */
 @media (any-hover: hover) and (any-pointer: fine) {
-  body.smooth-cursor-active,
-  body.smooth-cursor-active *,
-  body.smooth-cursor-active *::before,
-  body.smooth-cursor-active *::after {
+  :where(body.smooth-cursor-active),
+  :where(body.smooth-cursor-active) *,
+  :where(body.smooth-cursor-active) *::before,
+  :where(body.smooth-cursor-active) *::after {
     cursor: none !important;
   }
 }
 
-/* Restore natural cursor for text inputs */
-input, textarea, select, [contenteditable="true"] {
-  cursor: text !important;
+/* 16px stops iOS from zooming the page when a field takes focus. */
+input, textarea, select {
   font-family: inherit;
   font-size: 16px;
+}
+
+/* Native text cursor over text fields, even while the custom cursor hides
+   everything else. Checkboxes, radios and button-type inputs aren't text. */
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]),
+textarea,
+[contenteditable="true"] {
+  cursor: text !important;
 }
 
 input:focus-visible, textarea:focus-visible {
@@ -242,7 +257,7 @@ section:focus-visible {
 .text-field-input { @apply font-sans text-base; }
 .text-notice     { @apply text-sm; }
 /* Inline <code> in portable text — relative em keeps it nested to surrounding type */
-.text-inline-code { @apply rounded-pill border border-glass-border bg-glass-bg px-1.5 py-0.5 font-mono text-[0.85em] text-text-primary [overflow-wrap:anywhere]; }
+.text-inline-code { @apply rounded-pill border border-glass-border bg-glass-bg px-1.5 py-0.5 font-mono text-[0.85em] text-text-primary wrap-anywhere; }
 
 /* Form microcopy — inline field validation */
 .text-form-error { @apply text-[12px]; }
@@ -300,12 +315,12 @@ section:focus-visible {
 }
 
 .project-card__tags {
-  @apply flex gap-[6px] flex-wrap list-none p-0 m-0;
+  @apply flex gap-1.5 flex-wrap;
 }
 
 .project-card__tag {
   /* Type comes from .text-caption in the JSX. */
-  @apply inline-flex items-center min-h-7 px-[10px] text-background bg-brand rounded-pill;
+  @apply inline-flex items-center min-h-7 px-2.5 text-background bg-brand rounded-pill;
 }
 
 .project-card__text {
@@ -322,44 +337,27 @@ section:focus-visible {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   TESTIMONIALS SECTION
+   GLASS CARDS (testimonials + capabilities)
    ══════════════════════════════════════════════════════════════ */
 
-.testimonial-card {
-  @apply relative overflow-hidden bg-glass-bg border border-glass-border p-5 tab:p-6 flex flex-col gap-4;
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  box-shadow: var(--shadow-glass-card);
-}
-@media (min-width: 730px) {
-  .testimonial-card {
-    backdrop-filter: blur(32px) saturate(180%);
-    -webkit-backdrop-filter: blur(32px) saturate(180%);
-  }
-}
-
-/* ══════════════════════════════════════════════════════════════
-   CAPABILITIES SECTION
-   ══════════════════════════════════════════════════════════════ */
-
-.cap-card__spotlight {
-  @apply pointer-events-none absolute inset-0;
-  border-radius: inherit;
+.testimonial-card,
+.cap-card {
+  /* Blur through the backdrop-* utilities, like the contact card. A raw
+     backdrop-filter + -webkit-backdrop-filter pair gets collapsed by the CSS
+     pipeline to the -webkit- one, which only Safari reads. */
+  @apply relative overflow-hidden bg-glass-bg border border-glass-border p-5 tab:p-6 flex flex-col gap-4
+    backdrop-blur-[16px] backdrop-saturate-[180%] tab:backdrop-blur-[32px] shadow-glass-card;
 }
 
 .cap-card {
   /* min-h-min: overflow-hidden would otherwise let CSS Grid shrink this
      below its content (Skills wraps taller than Tools) and clip the tags. */
-  @apply relative overflow-hidden min-h-min bg-glass-bg border border-glass-border p-5 tab:p-6 flex flex-col gap-4;
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  box-shadow: var(--shadow-glass-card);
+  @apply min-h-min;
 }
-@media (min-width: 730px) {
-  .cap-card {
-    backdrop-filter: blur(32px) saturate(180%);
-    -webkit-backdrop-filter: blur(32px) saturate(180%);
-  }
+
+.cap-card__spotlight {
+  @apply pointer-events-none absolute inset-0;
+  border-radius: inherit;
 }
 
 
@@ -382,8 +380,6 @@ section:focus-visible {
   );
   background-size: 200% 100%;
   background-position: 0% 0%;
-  border: none;
-  cursor: pointer;
   color: var(--color-amethyst-950);
   /* Sanctioned CSS exception (design.md): background-position sweep + paired
      color on hover/active. Durations stay under the 300ms UI ceiling. */

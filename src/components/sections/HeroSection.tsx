@@ -10,7 +10,7 @@ import { AMETHYST } from '@/constants/tokens'
 import HeroBg from '@/components/backgrounds/HeroBg'
 import { HERO_SUBTITLE_DELAY, EASE_OUT } from '@/constants/animations'
 
-const HERO_COLORS = [AMETHYST[950], AMETHYST[700], AMETHYST[400], AMETHYST[300]]
+const HERO_COLORS = [AMETHYST[950], AMETHYST[700], AMETHYST[400], AMETHYST[300]] as const
 
 function HeroBackground() {
   const [bgReady, setBgReady] = useState(false)
@@ -64,7 +64,7 @@ export default function HeroSection({ children }: { children?: ReactNode }) {
   return (
     <section id="hero" tabIndex={-1} className="relative h-screen outline-none">
       <HeroBackground />
-      <div className="relative z-10 flex justify-center pt-[120px] px-5 pb-7 md:pt-[88px] md:px-10 md:pb-6 lg:px-16 lg:pb-16">
+      <div className="relative z-10 flex justify-center pt-30 px-4 pb-7 md:pt-22 md:px-10 md:pb-6 lg:px-16 lg:pb-16">
         <div className="w-full max-w-[680px] flex flex-col gap-6">
           {children}
           <div className="flex flex-col gap-4">

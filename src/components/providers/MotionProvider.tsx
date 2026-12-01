@@ -11,7 +11,7 @@ import type { ReactNode } from 'react'
  *  - applies `reducedMotion="user"` globally so every animation respects the OS
  *    preference.
  *
- * Not `strict`: the embedded Sanity Studio route renders its own Framer Motion
+ * Not `strict`: the embedded Sanity Studio route renders its own Motion
  * (full `motion`) inside this tree, and strict mode would throw on it.
  *
  * Must be a separate 'use client' file so it can be imported from the server layout.

@@ -31,7 +31,7 @@ export default function PortableTextLink({ href, children }: { href: string; chi
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-brand underline underline-offset-4 [overflow-wrap:anywhere]"
+      className="text-brand underline underline-offset-4 wrap-anywhere"
       whileHover={{ opacity: 0.75 }}
       transition={SPRING_SNAP}
     >

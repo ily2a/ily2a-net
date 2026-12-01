@@ -50,7 +50,7 @@ function DeviceSwitch({ value, onChange }: { value: DemoDevice; onChange: (devic
             type="button"
             aria-pressed={active}
             onClick={() => onChange(option.device)}
-            className="relative min-w-16 cursor-pointer px-3 py-1 text-caption"
+            className="relative min-w-16 px-3 py-1 text-caption"
             initial={false}
             animate={{ color: active ? 'var(--color-text-primary)' : 'var(--color-text-secondary)' }}
             transition={SPRING_SNAP}

@@ -13,12 +13,14 @@ const ContentSecurityPolicy = [
   "default-src 'self'",
   // Next.js requires unsafe-inline for its runtime scripts (inline styles/scripts injected by the framework)
   // React dev mode requires unsafe-eval for callstack reconstruction; never used in production
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://vercel.live https://cal.com https://app.cal.com https://va.vercel-scripts.com`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://vercel.live https://va.vercel-scripts.com`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://cdn.sanity.io https://cal.com https://app.cal.com https://vercel.com https://vercel.live",
+  "img-src 'self' data: blob: https://cdn.sanity.io https://vercel.com https://vercel.live",
   `font-src 'self' https://vercel.live`,
+  // Cal.com appears only as the booking dialog's iframe. What the iframe loads
+  // is governed by Cal.com's own CSP, so it needs no other directive here.
   `frame-src https://cal.com https://app.cal.com https://www.figma.com https://embed.figma.com https://vercel.live`,
-  `connect-src 'self' ${sanityConnectSrc} https://cal.com https://app.cal.com https://*.pusher.com wss://*.pusher.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://vitals.vercel-analytics.com`,
+  `connect-src 'self' ${sanityConnectSrc} https://vitals.vercel-insights.com https://va.vercel-scripts.com https://vitals.vercel-analytics.com`,
   "worker-src 'none'",
   "object-src 'none'",
   "base-uri 'self'",
@@ -56,7 +58,7 @@ const nextConfig: NextConfig = {
       },
     ],
     // Note: do NOT set unoptimized: true globally — it disables WebP/AVIF conversion
-    // for all images. SVG components that need it set unoptimized per-instance.
+    // for all images. next/image already serves .svg files unoptimized by itself.
   },
 
   compiler: {

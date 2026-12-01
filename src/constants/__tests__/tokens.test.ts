@@ -15,8 +15,10 @@ function cssVar(name: string): string {
 }
 
 const px = (name: string) => Number.parseFloat(cssVar(name))
+// Every --<prefix>-* that holds a value. `initial` switches a Tailwind default
+// off (e.g. --breakpoint-sm), so it isn't a token to mirror.
 const tokenNames = (prefix: string) =>
-  [...css.matchAll(new RegExp(`--${prefix}-([a-z-]+):`, 'g'))].map((m) => m[1]).sort()
+  [...css.matchAll(new RegExp(`--${prefix}-([a-z0-9-]+):(?!\\s*initial\\b)`, 'g'))].map((m) => m[1]).sort()
 // RADII.BUTTON_INSET ↔ --radius-button-inset
 const cssName = (key: string) => key.toLowerCase().replaceAll('_', '-')
 
@@ -40,5 +42,10 @@ describe('tokens.ts mirrors globals.css', () => {
   it('mirrors every --radius-* and --breakpoint-* token', () => {
     expect(tokenNames('radius')).toEqual(Object.keys(RADII).map(cssName).sort())
     expect(tokenNames('breakpoint')).toEqual(Object.keys(BREAKPOINTS).map(cssName).sort())
+  })
+
+  it("switches off Tailwind's default sm and 2xl breakpoints", () => {
+    expect(cssVar('breakpoint-sm')).toBe('initial')
+    expect(cssVar('breakpoint-2xl')).toBe('initial')
   })
 })

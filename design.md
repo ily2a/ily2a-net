@@ -64,13 +64,15 @@ Dark theme only. Amethyst is the single brand hue.
 |                |           | `amethyst-950` | `#2e2937` |
 
 `--color-brand` = `amethyst-400`. Filled CTAs use `amethyst-400` (default) or
-`amethyst-700` (dark) backgrounds with `amethyst-950`/`amethyst-100` text.
+`amethyst-700` (dark) backgrounds with `amethyst-950`/`amethyst-100` text. The
+floating `BackToTop` button is the one darker fill: `amethyst-900` with
+`amethyst-100` text.
 
 ### Core tokens
 
 | Token | Value | Use |
 |---|---|---|
-| `background` | `#0D1012` | Page background; also `themeColor` + WebGL clear |
+| `background` | `#0D1012` | Page background; also `themeColor` and the web app manifest colours (`src/app/manifest.ts`) |
 | `surface` | `#151A1E` | Cards, raised panels, skeletons |
 | `surface-blur` | `rgba(21,26,30,.50)` | Translucent surface over media |
 | `text-primary` | `#F3F5F6` | Body and headings |
@@ -146,8 +148,14 @@ inlining a one-off scale.
 
 ## Spacing, Radius & Breakpoints
 
-Spacing uses the default Tailwind scale. Cards (`.testimonial-card`, `.cap-card`)
-pad `p-5` on mobile, `tab:p-6` up; the contact card steps `p-6 → tab:p-10 → desk:p-14`.
+Spacing uses the default Tailwind scale. Write steps (`gap-1.5`, `py-1.25`,
+`pt-30`), not arbitrary px. The one px value left is `FloatingLabelInput`'s
+`left-[14px]`, which has to match the 14px its JS notch geometry uses.
+
+Page gutter: every section and page pads `px-4` (16px) below `tab`, then
+`tab:px-10 → desk:px-14 → xl:px-20` (the hero steps at `md:px-10 → lg:px-16`).
+Cards (`.testimonial-card`, `.cap-card`) pad `p-5` on mobile, `tab:p-6` up; the
+contact card steps `p-6 → tab:p-10 → desk:p-14`.
 
 Radius tokens (`globals.css` `@theme` → `rounded-*`; JS mirrors in `constants/tokens.ts` as `RADII`):
 
@@ -168,15 +176,16 @@ link and the demo browser frame's URL bar take `rounded-pill`. The booking
 dialog frame also takes `rounded-pill` on purpose (keep it at 8px). The live-demo
 phone frame copies a real device's corners with `rounded-device` /
 `rounded-device-screen`. Circles and capsules (avatars, spinner, ripple, the
-6px capability divider bars) take `rounded-full`. No other radius is in use:
+6px capability divider bars, the scrollbar thumb) take `rounded-full`. No other radius is in use:
 never Tailwind steps like `rounded-sm`/`md`/`lg`/`xl`/`2xl`.
 
 Breakpoints are custom tokens — mirror them in `tokens.ts` (`BREAKPOINTS`) when a
-layout decision is made in JS rather than CSS:
+layout decision is made in JS rather than CSS. These six are the complete set:
+Tailwind's default `sm` and `2xl` are switched off (`initial` in `@theme`), so
+`sm:` and `2xl:` classes don't exist.
 
 | Token | Width | Purpose |
 |---|---|---|
-| `sm` | 390px | |
 | `mobile` | 600px | Compact navbar / stacked hero (**JS-read**) |
 | `tab` | 730px | Compact tablet / landscape phone |
 | `md` | 810px | Mobile↔tablet boundary (booking modal frame) |
@@ -193,14 +202,17 @@ on any drift.
 
 ## Glass Surfaces
 
-Two recipes — do not conflate them.
+Three recipes — do not conflate them.
 
 **Card / panel glass** (`.testimonial-card`, `.cap-card`; also the contact info
 card and craft sidebar via the same tokens):
 
 - Fill `bg-glass-bg`, edge `border-glass-border`
-- `.testimonial-card` / `.cap-card`: `backdrop-filter: blur(16px) saturate(180%)`
-  on mobile, stepping to `blur(32px)` at ≥730px (`tab`)
+- `.testimonial-card` / `.cap-card` (one shared rule): `backdrop-blur-[16px]
+  backdrop-saturate-[180%]` on mobile, stepping to `tab:backdrop-blur-[32px]`.
+  Always blur through these utilities. A hand-written `backdrop-filter` +
+  `-webkit-backdrop-filter` pair gets collapsed by the CSS pipeline to the
+  `-webkit-` one, which only Safari reads.
 - Cap cards also paint a `--color-cap-spotlight` radial at `--mx`/`--my` via
   `useSpotlight` (not `SpotlightLayer` / `--color-spotlight`)
 - Contact info card + craft sidebar: fixed `backdrop-blur-[32px]` /
@@ -214,6 +226,9 @@ card and craft sidebar via the same tokens):
 - Inset edge highlights via `shadow-glass-edge` (glass-border top / glass-bg
   bottom, no drop); the custom cursor pill reuses it
 - Fixed `h-16` + `rounded-glass` (`12px`); the caller sizes it via `className`
+
+**Frosted pill** (`TestimonialsButton`, the hero's "Echoes about me"):
+`bg-surface-blur` + `backdrop-blur-md` (12px) behind a `border-glass-border` edge.
 
 **Elevated frame** (`shadow-elevated`, `0 8px 32px var(--color-shadow-strong)`):
 a plain lifted drop with no glass edges, for the craft prototype embed and the
@@ -250,6 +265,10 @@ reach for these before authoring a new transition.
 - `EASE_OUT` = `[0.23, 1, 0.32, 1]` — canonical UI-entrance curve (fast start,
   smooth settle). The `.gradient-button` CSS transition reuses these exact
   coefficients as `cubic-bezier`.
+- `EASE_SCROLL` = `[0.32, 0.72, 0, 1]` over `SCROLL_DURATION` (0.8s) —
+  programmatic page scroll (`lib/scroll.ts`: navbar, ToC, Back to top,
+  `?scrollTo=` deep links). Longer and softer than UI feedback because it moves
+  the whole page.
 
 **Conventions**
 - `HOVER_LIFT = { y: -1 }` — 1px tactile rise on button hover. Kept as a value
@@ -257,9 +276,14 @@ reach for these before authoring a new transition.
   `scale`/entrance channels instead of overriding them.
 - `whileTap={{ scale: 0.97 }}` — default press feedback on filled CTAs; some
   buttons opt out (e.g. `BookingButton` inset shadow, `TestimonialsButton` on
-  desktop, craft tag color taps).
+  desktop, the Craft section's mobile "View all projects" text link, which taps
+  to the brand colour).
 - `STAGGER_PARENT` / `STAGGER_CHILD` — card-grid entrance (Craft, Capabilities): 50ms stagger, children `y 12→0` over 0.3s `EASE_OUT`.
 - `INSTANT` — `{ duration: 0 }` for hover/default swaps that must not inherit a spring.
+- **Hover restraint.** Hover on controls the pointer sweeps across often (icon
+  buttons, the ToC, CTA hover lift) is instant (`INSTANT`); only press keeps
+  `SPRING_SNAP`. Text links in content (portable-text links, the Craft "View all
+  projects" link) keep a `SPRING_SNAP` fade.
 - `textRevealSpring(scaled, delay)` — TextReveal word spring (stiffness 400).
   Split words are separated by real space characters, never by margin alone:
   Google, copy-paste and screen readers read margin-spaced spans as one
@@ -300,6 +324,14 @@ reach for these before authoring a new transition.
 `useButtonState` is the shared default/hover/pressed machine; pass `isMobile` to
 suppress hover on touch.
 
+Buttons get `cursor: pointer` from one base rule in `globals.css` (Tailwind v4's
+preflight leaves them on the arrow). Don't add `cursor-pointer` per component.
+
+When a `className` template interpolates, keep a space after the last class
+before `${…}`. A class written right against `${` isn't seen by Tailwind's
+scanner, so it is never generated (`overscroll-none` on the booking backdrop
+was silently missing that way).
+
 ### Cursor spotlight
 `useSpotlight` writes RAF-throttled `--mx`/`--my` CSS vars on the target.
 `SpotlightLayer` paints the white radial for filled CTAs (`SpotlightButton`,
@@ -322,8 +354,10 @@ and the iframe's own pointer takes over: a cross-origin frame stops sending this
 page pointer events, so the custom cursor can't follow inside it. It also fades out
 when the pointer leaves the window, and reappears at the pointer on the next move.
 
-Text inputs restore the native text cursor; keyboard focus restores
-`cursor: auto` so focus is always locatable. Disabled entirely when
+Text fields restore the native text cursor; keyboard focus restores
+`cursor: auto` so focus is always locatable. Both win because the hide rule
+sits in `:where()` at zero specificity. Checkboxes, radios and other non-text
+inputs stay hidden like everything else. Disabled entirely when
 `prefers-reduced-motion` is set.
 
 ---

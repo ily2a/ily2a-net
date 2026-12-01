@@ -6,7 +6,7 @@ import { EASE_OUT } from '@/constants/animations'
 import { RADII } from '@/constants/tokens'
 
 const GAP_PAD  = 4
-const LBL_LEFT = 14
+const LBL_LEFT = 14 // px; FloatingLabel's left-[14px] must match, so it stays px, not a scale step
 const R        = RADII.INPUT
 
 const INPUT_CLS = "text-field-input block w-full rounded-input px-3.5 py-3 outline-none border-0 text-text-primary bg-input-bg"

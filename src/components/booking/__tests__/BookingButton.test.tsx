@@ -31,12 +31,6 @@ vi.mock('motion/react', () => ({
   },
 }))
 
-// getCalApi() injects Cal.com's embed script. Opening the dialog must not
-// touch the network; the iframe src is left for jsdom, which does not fetch it.
-vi.mock('@calcom/embed-react', () => ({
-  getCalApi: () => Promise.resolve(() => {}),
-}))
-
 beforeAll(() => {
   // useWindowWidth snapshots window.innerWidth (1024 in jsdom — the tablet
   // band, below LG — so the iframe's height attribute is the live iframeHeight).

@@ -4,9 +4,7 @@ import type { AriaAttributes } from 'react'
 import { m } from 'motion/react'
 import { useButtonState } from '@/hooks/useButtonState'
 import { ICON_LINK_BUTTON_STATES } from '@/components/buttons/SocialLinkButton'
-import { useWindowWidth } from '@/hooks/useWindowWidth'
 import { SPRING_SNAP, INSTANT } from '@/constants/animations'
-import { BREAKPOINTS } from '@/constants/tokens'
 
 const CraftIcon = ({ color }: { color: string }) => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -30,13 +28,13 @@ const states = ICON_LINK_BUTTON_STATES
 interface NavbarButtonProps {
   icon: keyof typeof ICONS
   label: string
+  /** Compact navbar (from FloatingNav): icon only, and no hover state on touch. */
+  isMobile: boolean
   onClick: () => void
   'aria-current'?: AriaAttributes['aria-current']
 }
 
-export default function NavbarButton({ icon, label, onClick, 'aria-current': ariaCurrent }: NavbarButtonProps) {
-  const width    = useWindowWidth()
-  const isMobile = width > 0 && width <= BREAKPOINTS.MOBILE
+export default function NavbarButton({ icon, label, isMobile, onClick, 'aria-current': ariaCurrent }: NavbarButtonProps) {
   const { state, handlers } = useButtonState({ isMobile })
   const Icon = ICONS[icon]
   const s    = states[state]
@@ -54,9 +52,9 @@ export default function NavbarButton({ icon, label, onClick, 'aria-current': ari
         backgroundColor: s.backgroundColor,
         boxShadow:       s.boxShadow,
       }}
-      // Hover is instant (Craft hover restraint); only press keeps the snap spring.
+      // Hover is instant (hover restraint, design.md); only press keeps the snap spring.
       transition={state === 'pressed' ? SPRING_SNAP : INSTANT}
-      className={`inline-flex items-center justify-center shrink-0 rounded-pill h-11 border border-transparent ${isMobile ? 'w-11 p-0 gap-0' : 'w-[104px] gap-2 py-[15px] px-[19px]'}`}
+      className={`inline-flex items-center justify-center shrink-0 rounded-pill h-11 border border-transparent ${isMobile ? 'w-11' : 'w-[104px] gap-2'}`}
     >
       <Icon color={s.iconColor} />
       {!isMobile && (

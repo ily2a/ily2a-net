@@ -1,11 +1,10 @@
 import { animate, type AnimationPlaybackControls } from 'motion/react'
+import { EASE_SCROLL, SCROLL_DURATION } from '@/constants/animations'
 
-// Shared smooth-scroll helper. Uses Framer Motion's animate() instead of
+// Shared smooth-scroll helper. Uses Motion's animate() instead of
 // scrollIntoView({ behavior: 'smooth' }) because the browser API exposes no
 // duration control and iOS Safari defaults to a much faster scroll than the
 // rest of the site's motion language.
-const EASE: [number, number, number, number] = [0.32, 0.72, 0, 1]
-const DURATION = 0.8
 
 // Module-level controller so concurrent calls (e.g. user clicks ToC link
 // while a programmatic scroll is mid-animate) don't both write to
@@ -17,8 +16,8 @@ export function scrollToY(y: number, prefersReduced = false): void {
   current = null
   if (prefersReduced) { window.scrollTo(0, y); return }
   const controls = animate(window.scrollY, y, {
-    duration: DURATION,
-    ease:     EASE,
+    duration: SCROLL_DURATION,
+    ease:     EASE_SCROLL,
     onUpdate: (v) => window.scrollTo(0, v),
     onComplete: () => { if (current === controls) current = null },
     onStop:     () => { if (current === controls) current = null },

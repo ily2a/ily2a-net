@@ -50,9 +50,9 @@ export default function CopyEmailButton({ email }: { email: string }) {
           backgroundColor: states[state].backgroundColor,
           boxShadow:       states[state].boxShadow,
         }}
-        // Hover is instant (Craft hover restraint); only press keeps the snap spring.
+        // Hover is instant (hover restraint, design.md); only press keeps the snap spring.
         transition={state === 'pressed' ? SPRING_SNAP : INSTANT}
-        className="inline-flex items-center justify-center shrink-0 h-11 w-11 rounded-pill border border-transparent cursor-pointer"
+        className="inline-flex items-center justify-center shrink-0 h-11 w-11 rounded-pill border border-transparent"
       >
         <svg
           width={20}
@@ -69,7 +69,7 @@ export default function CopyEmailButton({ email }: { email: string }) {
             {copied ? (
               <m.path key="check" d="M20 6 9 17l-5-5" {...ICON_MOTION} />
             ) : (
-              <m.g key="copy" {...ICON_MOTION} style={{ transformOrigin: 'center' }}>
+              <m.g key="copy" {...ICON_MOTION}>
                 <CopyIcon />
               </m.g>
             )}

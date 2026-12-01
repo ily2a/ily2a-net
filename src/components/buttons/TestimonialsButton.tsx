@@ -19,7 +19,7 @@ export default function TestimonialsButton({ instant }: { instant: boolean }) {
       whileHover={{
         ...HOVER_LIFT,
         borderColor: 'var(--color-border-hover)',
-        // Instant hover — don't inherit the entrance spring (Craft hover restraint).
+        // Instant hover — don't inherit the entrance spring (hover restraint, design.md).
         transition: INSTANT,
       }}
       whileTap={isMobile ? { scale: 0.97 } : { y: 0 }}
@@ -27,9 +27,9 @@ export default function TestimonialsButton({ instant }: { instant: boolean }) {
       onClick={() =>
         scrollToElement(document.getElementById('testimonials'), prefersReduced)
       }
-      className="inline-flex items-center justify-center h-11 px-4 rounded-pill cursor-pointer border border-solid border-glass-border bg-surface-blur text-text-primary backdrop-blur-md"
+      className="inline-flex items-center justify-center h-11 px-4 rounded-pill border border-glass-border bg-surface-blur text-text-primary backdrop-blur-md"
     >
-      <span className="btn-label leading-none">Echoes about me</span>
+      <span className="btn-label">Echoes about me</span>
     </m.button>
   )
 }

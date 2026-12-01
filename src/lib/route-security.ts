@@ -3,9 +3,8 @@ import { timingSafeEqual } from 'crypto'
 // Shared API helpers used by route handlers under src/app/api/.
 //
 // Why these live here: rate-limiting + IP extraction + constant-time string
-// comparison are security-relevant primitives that were previously copy-pasted
-// across contact, unlock, and revalidate routes. A bug fixed in one copy used
-// to silently miss the others — extracting them keeps behaviour consistent.
+// comparison are security-relevant primitives shared by the unlock and
+// revalidate routes. One copy means a fix can't miss a route.
 
 /**
  * Returns the client IP for a request.

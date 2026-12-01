@@ -16,7 +16,6 @@
     "a11y": "axe http://localhost:3000 --tags wcag2a,wcag2aa,wcag21aa,wcag22aa --exit"
   },
   "dependencies": {
-    "@calcom/embed-react": "^1.5.3",
     "@portabletext/react": "^8.0.1",
     "@portabletext/types": "^4.0.2",
     "@sanity/image-url": "^2.1.1",

@@ -5,12 +5,18 @@ import Link from 'next/link'
 import FloatingNav from '@/components/nav/FloatingNav'
 import SilentErrorBoundary from '@/components/errors/SilentErrorBoundary'
 
-export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+// `retry` (stable since Next 16.3) re-fetches the failed segment before
+// re-rendering it. `reset` only re-renders, which can't recover from a
+// Server Component error such as a failed Sanity fetch.
+// Named ErrorPage, not Error, so `instanceof Error` below means the global.
+export default function ErrorPage({ error, retry }: { error: unknown; retry: () => void }) {
   // Surface the error so a production crash leaves a trace. Server-component
   // errors reach the client only as a digest; log it (removeConsole keeps
-  // console.error in prod) instead of discarding the object.
+  // console.error in prod) instead of discarding the object. A Client
+  // Component can throw a non-Error value, so narrow before reading digest.
   useEffect(() => {
-    console.error('[app/error]', error.digest ?? error)
+    const digest = error instanceof Error ? (error as Error & { digest?: string }).digest : undefined
+    console.error('[app/error]', digest ?? error)
   }, [error])
 
   return (
@@ -24,7 +30,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
         <div className="flex gap-3">
           <button
             type="button"
-            onClick={reset}
+            onClick={retry}
             className="btn-label text-brand underline"
           >
             Try again

@@ -11,8 +11,8 @@ import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useActiveSection } from '@/hooks/useActiveSection'
 import { scrollToElement } from '@/lib/scroll'
 
-const GLASS_CLASS_MOBILE  = 'w-[calc(100vw-32px)] max-w-[440px] shrink-0 box-border'
-const GLASS_CLASS_DESKTOP = 'w-[472px] min-w-[472px] shrink-0 box-border'
+const GLASS_CLASS_MOBILE  = 'w-[calc(100vw-32px)] max-w-[440px] shrink-0'
+const GLASS_CLASS_DESKTOP = 'w-[472px] min-w-[472px] shrink-0'
 
 const VALID_SECTIONS = new Set(['hero', 'work', 'capabilities', 'contact'])
 
@@ -50,11 +50,11 @@ const Navbar = memo(function Navbar({ isMobile }: { isMobile: boolean }) {
     <GlassSurface className={isMobile ? GLASS_CLASS_MOBILE : GLASS_CLASS_DESKTOP}>
       <nav
         aria-label="Main navigation"
-        className="inline-flex items-center justify-center gap-4 w-full h-full py-2 px-6 box-border"
+        className="inline-flex items-center justify-center gap-4 w-full h-full py-2 px-6"
       >
         <Logo isMobile={isMobile} onClick={() => navTo('hero')} />
-        <NavbarButton icon="craft"  label="Craft"  onClick={() => navTo('work')}         aria-current={activeSection === 'work'         ? 'true' : undefined} />
-        <NavbarButton icon="skills" label="Skills" onClick={() => navTo('capabilities')} aria-current={activeSection === 'capabilities' ? 'true' : undefined} />
+        <NavbarButton icon="craft"  label="Craft"  isMobile={isMobile} onClick={() => navTo('work')}         aria-current={activeSection === 'work'         ? 'true' : undefined} />
+        <NavbarButton icon="skills" label="Skills" isMobile={isMobile} onClick={() => navTo('capabilities')} aria-current={activeSection === 'capabilities' ? 'true' : undefined} />
         {isMobile ? (
           <div className="flex-1 min-w-0">
             <MobileContactButton onClick={() => navTo('contact')} aria-current={activeSection === 'contact' ? 'true' : undefined} />

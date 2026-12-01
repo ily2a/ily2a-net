@@ -14,7 +14,7 @@ interface ButtonStateHandlers {
 
 /**
  * Shared button state machine used across all interactive buttons.
- * Handles default / hover / pressed states with Framer Motion event handlers.
+ * Handles default / hover / pressed states with Motion event handlers.
  *
  * @param options.isMobile — disables hover state on touch devices
  */

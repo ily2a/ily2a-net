@@ -161,7 +161,7 @@ const ProjectCard = memo(function ProjectCard({ project, priority }: { project: 
         {/* Mobile: tags pinned inside image at bottom — hidden on desktop */}
         {/* role="list" re-declared: Safari+VoiceOver drops the implicit list role when list-style is removed. */}
         {/* react-doctor-disable-next-line react-doctor/no-redundant-roles */}
-        <ul className="tab:hidden absolute bottom-3 left-3 right-3 flex gap-[6px] flex-wrap z-[2] list-none p-0 m-0" role="list">
+        <ul className="tab:hidden absolute bottom-3 left-3 right-3 z-[2] flex flex-wrap gap-1.5" role="list">
           {project.tags?.map((tag) => (
             <li key={tag} className="project-card__tag text-caption">{tag}</li>
           ))}
@@ -175,7 +175,7 @@ const ProjectCard = memo(function ProjectCard({ project, priority }: { project: 
       </div>
 
       {/* ── Mobile: title + subtitle below image — hidden on desktop ── */}
-      <div className="tab:hidden pt-[10px] px-1 pb-0 flex flex-col gap-2">
+      <div className="tab:hidden pt-2.5 px-1 flex flex-col gap-2">
         <h3 className="project-card__title heading-2">{project.title}</h3>
         <p className="project-card__subtitle text-md">{project.description}</p>
       </div>

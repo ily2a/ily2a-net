@@ -3,9 +3,10 @@ import Link from 'next/link'
 import FloatingNav from '@/components/nav/FloatingNav'
 import SilentErrorBoundary from '@/components/errors/SilentErrorBoundary'
 import NotFoundPasswordBg from '@/components/backgrounds/NotFoundPasswordBg'
+import { SITE_NAME } from '@/constants/site'
 
 export const metadata: Metadata = {
-  title: '404 — Page not found | Ily Ameur',
+  title: `404 — Page not found | ${SITE_NAME}`,
   description: 'The page you tried to reach does not exist. Head back to the homepage.',
   robots: { index: false },
 }

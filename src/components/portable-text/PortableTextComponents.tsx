@@ -19,16 +19,14 @@ const BODY_IMAGE_SIZES = `(max-width: ${BREAKPOINTS.MOBILE}px) 100vw, (max-width
 
 // Portable Text component overrides used by case-study pages.
 //
-// Three flavours:
-//   ptBase    — minimal block + list rules shared by all variants
-//   ptBody    — full body content: headings, blockquote, image figures, links, marks
-//   ptSection — short context blurbs (Brief / Problem / Goals / Strategy);
-//               no headings, only inline marks
-//
-// makePtBody(headingIdMap) — factory variant that resolves heading ids from a
-//   pre-deduplicated map keyed by block._key. Pass this when the page builds a
-//   Table of Contents with dedupeIds() so that DOM ids match ToC anchors even
-//   when two headings share the same text.
+//   ptBase    — paragraphs, lists, inline code and safe links, shared by both
+//   ptSection — short context blurbs (Brief / Problem / Goals / Strategy):
+//               ptBase as is, so no headings or media
+//   makePtBody(headingIdMap) — the case-study body: ptBase plus headings,
+//               blockquote, image figures and live demos. Heading ids come
+//               from a pre-deduplicated map keyed by block._key, so DOM ids
+//               match the Table of Contents anchors built with dedupeIds()
+//               even when two headings share the same text.
 
 // Image block value as authored in the caseStudy schema — a Sanity image with
 // alt/caption plus the lqip placeholder projected by the GROQ query.
@@ -61,6 +59,16 @@ const InlineCode = ({ children }: { children?: ReactNode }) => (
   </code>
 )
 
+// Only http(s), mailto and tel hrefs become links; anything else keeps the
+// brand colour without being clickable.
+const SafeLink = ({ value, children }: PortableTextMarkComponentProps<LinkMark>) => {
+  const href = /^(https?|mailto|tel):/.test(value?.href ?? '') ? (value?.href ?? null) : null
+  if (!href) return <span className="text-brand">{children}</span>
+  return <PortableTextLink href={href}>{children}</PortableTextLink>
+}
+
+// List items, strong and em use @portabletext/react's defaults (<li>,
+// <strong>, <em>), so they aren't overridden here.
 const ptBase = {
   block: {
     normal: ({ children, value }: PortableTextComponentProps<PortableTextBlock>) => {
@@ -73,9 +81,9 @@ const ptBase = {
     bullet: ({ children }: { children?: ReactNode }) => <ul className="list-disc pl-5 flex flex-col gap-1 text-md text-text-primary">{children}</ul>,
     number: ({ children }: { children?: ReactNode }) => <ol className="list-decimal pl-5 flex flex-col gap-1 text-md text-text-primary">{children}</ol>,
   },
-  listItem: {
-    bullet: ({ children }: { children?: ReactNode }) => <li>{children}</li>,
-    number: ({ children }: { children?: ReactNode }) => <li>{children}</li>,
+  marks: {
+    code: InlineCode,
+    link: SafeLink,
   },
 }
 
@@ -108,8 +116,8 @@ export function makePtBody(headingIdMap: Record<string, string>): PortableTextCo
         </blockquote>
       ),
     },
-    list:     ptBase.list,
-    listItem: ptBase.listItem,
+    list:  ptBase.list,
+    marks: ptBase.marks,
     types: {
       image: ({ value }: PortableTextTypeComponentProps<CaseStudyImageValue>) => {
         const url = urlFor(value).width(1200).auto('format').url()
@@ -140,24 +148,7 @@ export function makePtBody(headingIdMap: Record<string, string>): PortableTextCo
         <LiveDemo demo={value.demo} caption={value.caption} />
       ),
     },
-    marks: {
-      strong: ({ children }: { children?: ReactNode }) => <strong>{children}</strong>,
-      em:     ({ children }: { children?: ReactNode }) => <em>{children}</em>,
-      code:   InlineCode,
-      link:   ({ value, children }: PortableTextMarkComponentProps<LinkMark>) => {
-        const href = /^(https?|mailto|tel):/.test(value?.href ?? '') ? (value?.href ?? null) : null
-        if (!href) return <span className="text-brand">{children}</span>
-        return <PortableTextLink href={href}>{children}</PortableTextLink>
-      },
-    },
   }
 }
 
-export const ptSection: PortableTextComponents = {
-  ...ptBase,
-  marks: {
-    strong: ({ children }: { children?: ReactNode }) => <strong>{children}</strong>,
-    em:     ({ children }: { children?: ReactNode }) => <em>{children}</em>,
-    code:   InlineCode,
-  },
-}
+export const ptSection: PortableTextComponents = ptBase

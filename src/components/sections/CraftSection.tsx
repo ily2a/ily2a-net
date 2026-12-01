@@ -33,7 +33,7 @@ export default function CraftSection({
     <section
       id="work"
       tabIndex={-1}
-      className={`outline-none w-full flex justify-center px-4 py-7 tab:px-10 tab:py-8 desk:px-14 desk:py-10 xl:px-20${navOffset ? ' pt-[60px]' : ''}`}
+      className={`outline-none w-full flex justify-center px-4 py-7 tab:px-10 tab:py-8 desk:px-14 desk:py-10 xl:px-20${navOffset ? ' pt-15' : ''}`}
     >
       <div className="w-full max-w-[600px] flex flex-col gap-5 tab:gap-8 tab:max-w-none xl:max-w-[1440px]">
         <div className="flex flex-col gap-2">
@@ -44,7 +44,7 @@ export default function CraftSection({
                 <div className="tab:hidden">
                   <MotionLink
                     href="/craft"
-                    className="inline-flex items-center h-9 px-[6px] link-label no-underline"
+                    className="inline-flex items-center h-9 px-1.5 link-label no-underline"
                     animate={{ color: 'var(--color-text-primary)' }}
                     whileHover={{ color: 'var(--color-brand)' }}
                     whileTap={{ color: 'var(--color-brand)' }}

@@ -146,7 +146,6 @@ function setupContactBg(container: HTMLElement, settings: ContactBgProps): WebGL
   gl.clearColor(0, 0, 0, 0)
   gl.enable(gl.BLEND)
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
-  gl.canvas.style.backgroundColor = 'transparent'
 
   const geometry = new Triangle(gl)
   if (geometry.attributes.uv) delete geometry.attributes.uv
