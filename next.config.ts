@@ -90,15 +90,9 @@ const nextConfig: NextConfig = {
       },
       // Long-cache static assets that ship from /public. Filenames are stable
       // (no Next.js content hash) so updates require a deploy with a renamed
-      // file or cache bust. Fonts get the full year + immutable since they're
-      // truly invariant; favicons get a month since they may rotate during
-      // brand work but rarely.
-      {
-        source: '/fonts/(.*)',
-        headers: [
-          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
-        ],
-      },
+      // file or cache bust. Favicons get a month since they may rotate during
+      // brand work but rarely. (Satoshi needs no rule: next/font serves it from
+      // hashed /_next/static/media files, which Next already caches as immutable.)
       {
         source: '/favicons/(.*)',
         headers: [

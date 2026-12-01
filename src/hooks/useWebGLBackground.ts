@@ -4,8 +4,8 @@ import { useEffect, type RefObject } from 'react'
 import { subscribeToModalOpen, getModalOpen } from '@/lib/modal-store'
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
-// Match each background's IntersectionObserver rootMargin so the synchronous
-// mount-time visibility guess agrees with what the observer will report.
+// The IntersectionObserver's rootMargin below. The synchronous mount-time
+// visibility guess uses it too, so both agree on what counts as on-screen.
 const ROOT_MARGIN_PX = 200
 
 // The contract a background's setup(container) must return. It builds its own

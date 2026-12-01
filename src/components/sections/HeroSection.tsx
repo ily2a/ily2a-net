@@ -62,10 +62,10 @@ export default function HeroSection({ children }: { children?: ReactNode }) {
   const introPlayed = useHeroIntroPlayed()
 
   return (
-    <section id="hero" tabIndex={-1} className="relative h-screen outline-none">
+    <section id="hero" tabIndex={-1} className="relative h-screen">
       <HeroBackground />
       <div className="relative z-10 flex justify-center pt-30 px-4 pb-7 md:pt-22 md:px-10 md:pb-6 lg:px-16 lg:pb-16">
-        <div className="w-full max-w-[680px] flex flex-col gap-6">
+        <div className="w-full max-w-170 flex flex-col gap-6">
           {children}
           <div className="flex flex-col gap-4">
             <TextReveal

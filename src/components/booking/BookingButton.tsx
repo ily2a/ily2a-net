@@ -260,7 +260,6 @@ export default function BookingButton({ static: isStatic = false, className = ''
           iframeError={iframeError}
           iframeHeight={iframeHeight}
           onIframeLoad={() => setIframeLoaded(true)}
-          onIframeError={() => setIframeError(true)}
         />,
         document.body,
       )}

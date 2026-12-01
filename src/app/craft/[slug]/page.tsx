@@ -195,7 +195,6 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
     ...(data.industry ? [{ label: 'Industry', value: data.industry }] : []),
   ]
 
-
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
@@ -222,7 +221,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
       <SilentErrorBoundary><BackToTop /></SilentErrorBoundary>
 
       <div className="w-full flex justify-center px-4 py-10 tab:px-10 tab:py-12 desk:px-14 desk:py-14 xl:px-20 xl:py-16">
-        <article className="w-full max-w-[600px] flex flex-col gap-12 items-start tab:max-w-none lg:flex-row lg:gap-14 xl:max-w-[1440px]">
+        <article className="w-full max-w-column flex flex-col gap-12 items-start tab:max-w-none lg:flex-row lg:gap-14 xl:max-w-page">
 
           {/* ── LEFT: main content ──
               w-full is load-bearing on mobile. The article is `flex-col items-start`,
@@ -262,7 +261,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
                   alt={data.coverImage?.alt || data.title}
                   width={1400}
                   height={coverHeight}
-                  priority
+                  preload
                   sizes={COVER_SIZES}
                   className="w-full h-auto block object-cover"
                   placeholder={data.coverImage?.lqip ? 'blur' : 'empty'}
@@ -322,7 +321,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
 
           {/* ── RIGHT: sidebar (desktop only) ── */}
           <aside
-            className="hidden lg:flex lg:flex-col lg:gap-6 w-[300px] xl:w-[320px] shrink-0 self-stretch"
+            className="hidden lg:flex lg:flex-col lg:gap-6 w-75 xl:w-80 shrink-0 self-stretch"
             aria-label="Project details"
           >
             <SidebarContent metaFields={metaFields} tags={data.tags} />

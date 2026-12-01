@@ -54,7 +54,7 @@ export default function NavbarButton({ icon, label, isMobile, onClick, 'aria-cur
       }}
       // Hover is instant (hover restraint, design.md); only press keeps the snap spring.
       transition={state === 'pressed' ? SPRING_SNAP : INSTANT}
-      className={`inline-flex items-center justify-center shrink-0 rounded-pill h-11 border border-transparent ${isMobile ? 'w-11' : 'w-[104px] gap-2'}`}
+      className={`inline-flex items-center justify-center shrink-0 rounded-pill h-11 border border-transparent ${isMobile ? 'w-11' : 'w-26 gap-2'}`}
     >
       <Icon color={s.iconColor} />
       {!isMobile && (

@@ -13,7 +13,9 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <main id="main-content" className="relative flex items-center justify-center min-h-screen overflow-hidden">
+    // isolate gives the page its own stacking layer, so NotFoundPasswordBg's
+    // -z-10 sits above the body background instead of behind it.
+    <main id="main-content" className="relative isolate flex items-center justify-center min-h-screen overflow-hidden">
       <NotFoundPasswordBg />
 
       <SilentErrorBoundary><FloatingNav /></SilentErrorBoundary>

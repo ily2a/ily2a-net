@@ -59,7 +59,7 @@ export default function ContactButton({ onClick, 'aria-current': ariaCurrent }: 
       // Visible label span below carries the accessible name — adding aria-label
       // here would override the visible text and drift if either changes.
       aria-current={ariaCurrent}
-      className="relative inline-flex items-center justify-center w-[104px] h-11 rounded-pill overflow-visible select-none shrink-0 appearance-none [--ca:62deg]"
+      className="relative inline-flex items-center justify-center w-26 h-11 rounded-pill overflow-visible select-none shrink-0 appearance-none [--ca:62deg]"
     >
       <div className={`${LAYER_CLASS} bg-surface`} />
       {/* Gradient layers fade in on hover via Motion variants */}

@@ -105,8 +105,8 @@ function Tags({ items }: { items: string[] }) {
 
 export default function CapabilitiesSection() {
   return (
-    <section id="capabilities" tabIndex={-1} className="outline-none w-full flex justify-center px-4 py-7 tab:px-10 tab:py-8 desk:px-14 desk:py-10 xl:px-20">
-      <div className="w-full max-w-[600px] flex flex-col gap-5 tab:gap-8 tab:max-w-none xl:max-w-[1440px]">
+    <section id="capabilities" tabIndex={-1} className="w-full flex justify-center px-4 py-7 tab:px-10 tab:py-8 desk:px-14 desk:py-10 xl:px-20">
+      <div className="w-full max-w-column flex flex-col gap-5 tab:gap-8 tab:max-w-none xl:max-w-page">
 
         {/* ── Header ── */}
         <div className="flex flex-col gap-2">
@@ -135,7 +135,7 @@ export default function CapabilitiesSection() {
                     <Image src={card.icon} alt="" aria-hidden="true" width={40} height={40} sizes="40px" className="w-10 h-10 object-contain shrink-0" />
                     <h3 className="heading-sub text-text-primary">{card.title}</h3>
                   </div>
-                  <hr className={`h-[6px] border-0 rounded-full bg-linear-to-r ${card.divider} to-transparent`} aria-hidden="true" />
+                  <hr className={`h-1.5 border-0 rounded-full bg-linear-to-r ${card.divider} to-transparent`} aria-hidden="true" />
                 </div>
                 <p className="text-body-card text-brand">{card.description}</p>
                 <Tags items={card.tags} />
@@ -160,12 +160,12 @@ export default function CapabilitiesSection() {
                 <Image src="/capabilities-icons/arrow.png" alt="" aria-hidden="true" width={40} height={40} sizes="40px" className="w-10 h-10 object-contain shrink-0" />
                 <h3 className="heading-sub text-text-primary">Skills</h3>
               </div>
-              <hr className="h-[6px] border-0 rounded-full bg-linear-to-r from-amethyst-400 via-amethyst-700 to-transparent" aria-hidden="true" />
+              <hr className="h-1.5 border-0 rounded-full bg-linear-to-r from-amethyst-400 via-amethyst-700 to-transparent" aria-hidden="true" />
             </div>
             <div className="flex flex-col gap-3">
               {SKILL_GROUPS.map((group) => (
                 <div key={group.label} className="flex flex-row items-start gap-4">
-                  <p className="inline-flex items-center w-[52px] shrink-0 px-3 py-1.25 text-skill-label text-brand">{group.label}</p>
+                  <p className="inline-flex items-center w-13 shrink-0 px-3 py-1.25 text-skill-label text-brand">{group.label}</p>
                   <Tags items={group.items} />
                 </div>
               ))}
@@ -180,7 +180,7 @@ export default function CapabilitiesSection() {
                 <Image src="/capabilities-icons/brain.png" alt="" aria-hidden="true" width={40} height={40} sizes="40px" className="w-10 h-10 object-contain shrink-0" />
                 <h3 className="heading-sub text-text-primary">Tools</h3>
               </div>
-              <hr className="h-[6px] border-0 rounded-full bg-linear-to-r from-amethyst-500 via-amethyst-900 to-transparent" aria-hidden="true" />
+              <hr className="h-1.5 border-0 rounded-full bg-linear-to-r from-amethyst-500 via-amethyst-900 to-transparent" aria-hidden="true" />
             </div>
             <p className="text-body-card text-brand">The stack I work in daily</p>
             {/* role="list" re-declared: Safari+VoiceOver drops the implicit list role when list-style is removed. */}

@@ -20,7 +20,7 @@ const fragmentShader = `
 precision highp float;
 
 uniform float uTime;
-uniform vec3 uResolution;
+uniform vec2 uResolution;
 uniform float uSpeed;
 uniform float uInnerLines;
 uniform float uOuterLines;
@@ -69,7 +69,7 @@ vec2 rotate2D(vec2 p, float angle) {
 }
 
 void main() {
-  vec2 coords = gl_FragCoord.xy / uResolution.xy;
+  vec2 coords = gl_FragCoord.xy / uResolution;
   coords = coords * 2.0 - 1.0;
   coords = rotate2D(coords, uRotation);
 
@@ -181,7 +181,7 @@ function setupNotFoundPasswordBg(container: HTMLElement): WebGLBackgroundContext
   // misspelled or removed uniform fails typecheck instead of throwing per frame.
   const uniforms = {
     uTime:           { value: 0 },
-    uResolution:     { value: [gl.canvas.width, gl.canvas.height, gl.canvas.width / gl.canvas.height] },
+    uResolution:     { value: [gl.canvas.width, gl.canvas.height] },
     uSpeed:          { value: SPEED },
     uInnerLines:     { value: INNER_LINE_COUNT },
     uOuterLines:     { value: OUTER_LINE_COUNT },
@@ -205,11 +205,7 @@ function setupNotFoundPasswordBg(container: HTMLElement): WebGLBackgroundContext
 
   function resize() {
     renderer.setSize(container.offsetWidth, container.offsetHeight);
-    uniforms.uResolution.value = [
-      gl.canvas.width,
-      gl.canvas.height,
-      gl.canvas.width / gl.canvas.height,
-    ];
+    uniforms.uResolution.value = [gl.canvas.width, gl.canvas.height];
   }
 
   return {

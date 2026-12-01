@@ -88,11 +88,11 @@ const caseStudy = defineType({
     }),
     defineField({
       name: 'cardImageHover',
-      title: 'Card Image — Hover / Press',
+      title: 'Card Image — Hover',
       type: 'image',
       group: 'meta',
       options: { hotspot: true },
-      description: 'Shown on hover (desktop) or press (mobile)',
+      description: 'Shown on hover with a mouse or trackpad. Touch devices (phones, tablets) only show the default image',
       validation: Rule => Rule.required(),
     }),
     defineField({

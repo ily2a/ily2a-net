@@ -156,7 +156,7 @@ function setupContactBg(container: HTMLElement, settings: ContactBgProps): WebGL
     uTime:       { value: 0 },
     uAmplitude:  { value: settings.amplitude },
     uColorStops: { value: settings.colorStops.map(hexToRgbNormalized) },
-    uResolution: { value: [container.offsetWidth, container.offsetHeight] },
+    uResolution: { value: [gl.drawingBufferWidth, gl.drawingBufferHeight] },
     uBlend:      { value: settings.blend },
   }
   const program = new Program(gl, { vertex: VERT, fragment: FRAG, uniforms })
@@ -168,7 +168,9 @@ function setupContactBg(container: HTMLElement, settings: ContactBgProps): WebGL
     const width = container.offsetWidth
     const height = container.offsetHeight
     renderer.setSize(width, height)
-    uniforms.uResolution.value = [width, height]
+    // gl_FragCoord counts device pixels, so divide by the drawing buffer, not
+    // the CSS size (on a 1.5x screen that ran the aurora's uv from 0 to 1.5).
+    uniforms.uResolution.value = [gl.drawingBufferWidth, gl.drawingBufferHeight]
   }
 
   return {

@@ -61,8 +61,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
   vec2 pr = rotate2D(p, uAngle);
   pr.x /= aspect;
   vec2 uv = pr * 0.5 + 0.5;
-  vec2 uvMod = uv;
-  float t = uvMod.x;
+  float t = uv.x;
   t = 1.0 - abs(1.0 - 2.0 * fract(t)); // mirrored gradient
   vec3 base = getGradientColor(t);
   vec2 offset = vec2(iMouse.x / iResolution.x, iMouse.y / iResolution.y);
@@ -71,7 +70,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
   float dn = d / r;
   float spot = (1.0 - 2.0 * pow(dn, uSpotlightSoftness)) * uSpotlightOpacity;
   vec3 cir = vec3(spot);
-  float stripe = fract(uvMod.x * max(uBlindCount, 1.0));
+  float stripe = fract(uv.x * max(uBlindCount, 1.0));
   vec3 ran = vec3(stripe);
   vec3 col = cir + base - ran;
   col += (rand(gl_FragCoord.xy + iTime) - 0.5) * uNoise;

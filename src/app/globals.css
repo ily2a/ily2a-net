@@ -64,12 +64,16 @@
   --radius-device:       56px; /* live-demo phone bezel */
   --radius-device-screen: 46px; /* phone screen inside the bezel's 10px padding */
 
+  /* ─── Containers (max-w-*) ────────────────────────────────── */
+  --container-column: 600px;  /* section content below tab, lifted with tab:max-w-none */
+  --container-page:   1440px; /* section content at xl */
+
   /* ─── Font ────────────────────────────────────────────────── */
   --font-sans: var(--font-satoshi), sans-serif;
 
   /* ─── Glass Surface ───────────────────────────────────────── */
-  /* Darker, more prominent glass card — used by the contact info card and
-     craft sidebar. Two inset highlights + a deep drop shadow. */
+  /* Glass cards and panels: testimonial + capability cards, the contact info
+     card and the craft sidebar. Two inset highlights + a deep drop shadow. */
   --shadow-glass-card:
     inset 0 1px 0 var(--color-glass-highlight),
     inset 0 -1px 0 var(--color-glass-shade),
@@ -106,10 +110,11 @@
 
   /* ─── Breakpoints ─────────────────────────────────────────── */
   /* The complete set. Tailwind's default sm (40rem) and 2xl (96rem) are
-     switched off, so a stray sm: or 2xl: class can't pick up an off-system width. */
+     switched off, so a stray sm: or 2xl: class can't pick up an off-system width.
+     All six are mirrored in JS as BREAKPOINTS (constants/tokens.ts). */
   --breakpoint-sm:     initial;
   --breakpoint-2xl:    initial;
-  --breakpoint-mobile: 600px;  /* compact navbar / stacked hero; also read in JS via BREAKPOINTS */
+  --breakpoint-mobile: 600px;  /* compact navbar / stacked hero */
   --breakpoint-tab:    730px;  /* compact tablet / landscape phone */
   --breakpoint-md:     810px;
   --breakpoint-desk:   1088px; /* compact desktop */
@@ -253,8 +258,8 @@ section:focus-visible {
 .link-label      { @apply font-medium tracking-[-0.01em] leading-[120%] text-[16px] text-balance whitespace-nowrap; }
 .text-toc        { @apply text-[13px] xl:text-[14px] font-medium leading-[1.4] tracking-[-0.01em]; }
 .text-cursor     { @apply text-[14px] font-medium whitespace-nowrap tracking-[0.02em]; }
-.text-field-label { @apply font-sans text-base leading-none; }
-.text-field-input { @apply font-sans text-base; }
+.text-field-label { @apply text-base leading-none; }
+.text-field-input { @apply text-base; }
 .text-notice     { @apply text-sm; }
 /* Inline <code> in portable text — relative em keeps it nested to surrounding type */
 .text-inline-code { @apply rounded-pill border border-glass-border bg-glass-bg px-1.5 py-0.5 font-mono text-[0.85em] text-text-primary wrap-anywhere; }
@@ -297,10 +302,7 @@ section:focus-visible {
   @apply object-cover;
 }
 
-.project-card__blur {
-  @apply absolute inset-0;
-}
-
+.project-card__blur,
 .project-card__blur-layer {
   @apply absolute inset-0;
 }

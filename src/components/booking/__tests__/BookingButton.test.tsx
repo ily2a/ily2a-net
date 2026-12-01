@@ -68,8 +68,8 @@ describe('BookingButton', () => {
   })
 
   it('resets the iframe error, loading state, and height each time the dialog opens', async () => {
-    // React does not subscribe to the iframe error event, so onError never
-    // runs. The failure UI the reset must clear is the 15s load timeout.
+    // The 15s load timeout is the only way into the failure UI (React wires
+    // no error listener on iframes), so that's what the reset must clear.
     vi.useFakeTimers()
     try {
       render(React.createElement(BookingButton))

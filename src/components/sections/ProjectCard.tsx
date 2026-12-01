@@ -108,7 +108,10 @@ const ProjectCard = memo(function ProjectCard({ project, priority }: { project: 
               alt={project.title}
               fill
               sizes={CARD_IMAGE_SIZES}
-              priority={priority}
+              // Above-the-fold cards (priorityCount on /craft) load now, at high
+              // priority. Not `preload`: on two columns either card can be the LCP.
+              loading={priority ? 'eager' : undefined}
+              fetchPriority={priority ? 'high' : undefined}
               className="project-card__img"
               placeholder={project.cardImageDefault.lqip ? 'blur' : 'empty'}
               blurDataURL={project.cardImageDefault.lqip}

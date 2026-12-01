@@ -19,7 +19,6 @@ if (typeof window !== 'undefined') {
     if (listeners.size === 0) return
     clearTimeout(debounceTimer)
     debounceTimer = setTimeout(() => {
-      currentWidth = window.innerWidth
       listeners.forEach(fn => fn())
     }, 100)
   })

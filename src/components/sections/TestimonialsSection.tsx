@@ -2,19 +2,18 @@ import Image from 'next/image'
 import { TESTIMONIALS } from '@/data/testimonials'
 import TestimonialsBg from '@/components/backgrounds/TestimonialsBg'
 
-
 export default function TestimonialsSection() {
   return (
     <section
       id="testimonials"
       tabIndex={-1}
-      className="outline-none w-full relative overflow-hidden flex justify-center px-4 py-7 tab:px-10 tab:py-8 desk:px-14 desk:py-10 xl:px-20"
+      className="w-full relative overflow-hidden flex justify-center px-4 py-7 tab:px-10 tab:py-8 desk:px-14 desk:py-10 xl:px-20"
     >
       {/* ── WebGL background ── */}
       <TestimonialsBg />
 
       {/* ── Content ── */}
-      <div className="w-full max-w-[600px] relative z-[1] flex flex-col gap-5 tab:gap-8 tab:max-w-none xl:max-w-[1440px]">
+      <div className="w-full max-w-column relative z-[1] flex flex-col gap-5 tab:gap-8 tab:max-w-none xl:max-w-page">
         <div className="flex flex-col gap-2">
           <h2 className="heading-section text-text-primary">Echoes about me</h2>
           <p className="text-md text-text-secondary">
@@ -27,7 +26,7 @@ export default function TestimonialsSection() {
           {TESTIMONIALS.map(({ name, role, avatar, quote, wide }) => (
             <article
               key={name}
-              className={`testimonial-card rounded-glass${wide ? ' col-span-full' : ''}`}
+              className={`testimonial-card rounded-glass ${wide ? 'col-span-full' : ''}`}
             >
               <div className="flex items-center gap-3">
                 <Image

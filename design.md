@@ -148,9 +148,15 @@ inlining a one-off scale.
 
 ## Spacing, Radius & Breakpoints
 
-Spacing uses the default Tailwind scale. Write steps (`gap-1.5`, `py-1.25`,
-`pt-30`), not arbitrary px. The one px value left is `FloatingLabelInput`'s
-`left-[14px]`, which has to match the 14px its JS notch geometry uses.
+Spacing and sizing use the default Tailwind scale. Write steps (`gap-1.5`,
+`py-1.25`, `w-26`, `max-w-170`), not arbitrary px. px stays only inside
+`calc()` (`w-[calc(100vw-32px)]`) and in `FloatingLabelInput`'s `left-[14px]`,
+which has to match the 14px its JS notch geometry uses.
+
+Section content is capped by two container tokens (`--container-*` in
+`globals.css`, read by `max-w-*`): `max-w-column` (600px) below `tab`, lifted
+with `tab:max-w-none`, and `max-w-page` (1440px) at `xl`. Every home section,
+the craft index, the case-study article and the loading skeleton use the pair.
 
 Page gutter: every section and page pads `px-4` (16px) below `tab`, then
 `tab:px-10 → desk:px-14 → xl:px-20` (the hero steps at `md:px-10 → lg:px-16`).
@@ -186,7 +192,7 @@ Tailwind's default `sm` and `2xl` are switched off (`initial` in `@theme`), so
 
 | Token | Width | Purpose |
 |---|---|---|
-| `mobile` | 600px | Compact navbar / stacked hero (**JS-read**) |
+| `mobile` | 600px | Compact navbar / stacked hero |
 | `tab` | 730px | Compact tablet / landscape phone |
 | `md` | 810px | Mobile↔tablet boundary (booking modal frame) |
 | `desk` | 1088px | Compact desktop |
@@ -194,7 +200,8 @@ Tailwind's default `sm` and `2xl` are switched off (`initial` in `@theme`), so
 | `xl` | 1440px | Widest step |
 
 Mirrored in `tokens.ts`: `BACKGROUND`, `AMETHYST`, every `--radius-*` (`RADII`)
-and every `--breakpoint-*` (`BREAKPOINTS`). `MASK_BLACK` is JS-only; other
+and every `--breakpoint-*` (`BREAKPOINTS`; all six are read in JS: navbar,
+booking modal, image `sizes`, live demos). `MASK_BLACK` is JS-only; other
 `--color-*` tokens stay CSS-only. `src/constants/__tests__/tokens.test.ts` fails
 on any drift.
 
@@ -362,11 +369,12 @@ inputs stay hidden like everything else. Disabled entirely when
 
 ---
 
-### Layering (z-index)
+## Layering (z-index)
 Fixed overlays stack in this order, lowest first. Keep new layers on these steps:
 
 | Layer | z | Where |
 |---|---|---|
+| Background behind page content | `-z-10` | `NotFoundPasswordBg`. Its parent must be a stacking context (`isolate` on the 404 `<main>`, the gate's own `z-[200]`), or the body background paints over it |
 | In-flow stacking inside a component | `z-[1]`–`z-10` | text over spotlights, card overlays |
 | Floating nav, Back to top | `z-50` | `FloatingNav`, `BackToTop` |
 | Password gate | `z-[200]` | `PasswordGate` |
@@ -409,6 +417,8 @@ RAF when off-screen, tab-hidden, or modal-occluded (via the framework-agnostic
 Contact / NotFoundPassword cap DPR at 1.5; `TestimonialsVeil` hard-codes
 `dpr: 1` (expensive CPPN fragment). Colors come from `tokens.ts` hex →
 `hexToRgbNormalized` (`lib/color.ts`) since CSS vars can't reach shader uniforms.
+Resolution uniforms are in drawing-buffer pixels, the unit `gl_FragCoord` counts
+in: dividing by CSS pixels stretched `ContactBg` 1.5× on retina screens.
 Hero shows a CSS gradient placeholder until the first frame, then crossfades —
 no late pop-in, and a graceful fallback if WebGL never paints.
 

@@ -92,6 +92,7 @@ src/
 ├── app/                  # Next.js App Router pages & API routes
 │   ├── page.tsx          # Home page
 │   ├── layout.tsx        # Root layout
+│   ├── fonts/            # Satoshi .woff2 files, read by next/font/local in layout.tsx
 │   ├── error.tsx         # Error boundary page
 │   ├── loading.tsx       # Loading UI
 │   ├── not-found.tsx     # 404 page
@@ -161,7 +162,7 @@ GROQ queries live in [src/sanity/lib/queries.ts](src/sanity/lib/queries.ts). Con
 
 **Home Page Sections**
 - **HeroSection** — hero with entrance animations (played once per session)
-- **CraftSection** — featured projects grid on the home page
+- **CraftSection** — project grid: the four featured projects on the home page, every project on `/craft`
 - **CapabilitiesSection** — services / capabilities list
 - **TestimonialsSection** — client testimonials grid
 - **ContactSection** — contact card: Book a call CTA, email (copy-to-clipboard), LinkedIn and X; the section reuses the testimonials WebGL veil behind it at 35% opacity
@@ -218,6 +219,7 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 - **Text** — `#F3F5F6`
 - **Shadows** — `shadow-glass-card` (glass cards), `shadow-glass-edge` (navbar glass, cursor), `shadow-elevated` (prototype embed, demo device frames), `shadow-thumb` (demo Web / Mobile switch), `--shadow-cta-glow` / `--shadow-cta-pressed` (Book a call CTA), `--shadow-icon-pressed` / `--shadow-close-pressed` (icon and close button press states; all four read by Motion)
 - **Radius** — `rounded-pill` 8px (buttons, tags, chips), `rounded-input` 10px, `rounded-button-inset` 7px, `rounded-glass` 12px (cards, panels, media), `rounded-thumb` 6px (demo switch thumb), `rounded-device` 56px / `rounded-device-screen` 46px (demo phone frame), `rounded-full` for circles/capsules; no other steps
+- **Containers** — `max-w-column` 600px (section content below `tab`), `max-w-page` 1440px (at `xl`)
 - **Breakpoints** — `mobile: 600px`, `tab: 730px`, `md: 810px`, `desk: 1088px`, `lg: 1200px`, `xl: 1440px`, the complete set: Tailwind's default `sm` and `2xl` are switched off (all mirrored in JS via `BREAKPOINTS` in [tokens.ts](src/constants/tokens.ts))
 - **Page gutter** — 16px (`px-4`) on every page and section below `tab`
 

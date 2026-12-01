@@ -102,7 +102,7 @@ export function DeviceFrame({ device, screen, url, children }: DeviceFrameProps)
             <span className="size-2.5 rounded-full bg-text-subtle" />
           </div>
           {url && (
-            <div className="flex-1 max-w-[360px] mx-auto truncate rounded-pill bg-glass-bg px-3 py-1 text-center text-caption text-text-secondary">
+            <div className="flex-1 max-w-90 mx-auto truncate rounded-pill bg-glass-bg px-3 py-1 text-center text-caption text-text-secondary">
               {url}
             </div>
           )}

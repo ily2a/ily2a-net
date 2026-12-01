@@ -27,7 +27,6 @@ interface BookingDialogProps {
   iframeError: boolean
   iframeHeight: number
   onIframeLoad: () => void
-  onIframeError: () => void
 }
 
 /**
@@ -49,7 +48,6 @@ export default function BookingDialog({
   iframeError,
   iframeHeight,
   onIframeLoad,
-  onIframeError,
 }: BookingDialogProps) {
   // Frame geometry per viewport band. The band comes from JS (BookingButton's
   // isMobile / isNarrowLayout), so the classes are picked here, not by
@@ -57,7 +55,7 @@ export default function BookingDialog({
   // the collapsible browser chrome, which clipped the dialog's bottom edge
   // while the URL bar was visible. dvh tracks the actual visible viewport.
   const frameGeometry = isNarrowLayout
-    ? `relative w-full max-w-[860px] max-h-[800px] ${isMobile ? 'h-[calc(100dvh-40px)]' : 'h-[calc(100dvh-80px)]'}`
+    ? `relative w-full max-w-215 max-h-200 ${isMobile ? 'h-[calc(100dvh-40px)]' : 'h-[calc(100dvh-80px)]'}`
     : 'absolute inset-y-16 inset-x-40'
 
   return (
@@ -140,7 +138,6 @@ export default function BookingDialog({
                   height={iframeHeight}
                   sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
                   onLoad={onIframeLoad}
-                  onError={onIframeError}
                   className="block border-0 w-full"
                 />
               </div>
@@ -155,7 +152,6 @@ export default function BookingDialog({
                 width="100%"
                 sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
                 onLoad={onIframeLoad}
-                onError={onIframeError}
                 className="block border-0 w-full h-[calc(100%+80px)]"
               />
             ))}
