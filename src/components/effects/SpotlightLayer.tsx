@@ -5,7 +5,7 @@
 export default function SpotlightLayer() {
   return (
     <span
-      aria-hidden
+      aria-hidden="true"
       className="pointer-events-none absolute inset-0"
       style={{ background: 'radial-gradient(circle 80px at var(--mx, 50%) var(--my, 50%), var(--color-spotlight), transparent)' }}
     />

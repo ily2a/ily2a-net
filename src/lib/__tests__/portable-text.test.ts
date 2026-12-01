@@ -1,5 +1,16 @@
 import { describe, it, expect } from 'vitest'
-import { toId, dedupeIds } from '@/lib/portable-text'
+import { blockText, toId, dedupeIds } from '@/lib/portable-text'
+
+describe('blockText', () => {
+  it('joins the text of every span', () => {
+    const block = { _type: 'block', children: [{ _type: 'span', text: 'Hello ' }, { _type: 'span', text: 'World' }] }
+    expect(blockText(block)).toBe('Hello World')
+  })
+
+  it('returns an empty string for a block with no spans', () => {
+    expect(blockText({ _type: 'block', children: [] })).toBe('')
+  })
+})
 
 // These drive Table-of-Contents anchor ids and their uniqueness. A regression
 // silently scrolls deep links to the wrong heading (or nowhere).

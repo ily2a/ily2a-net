@@ -18,7 +18,7 @@ import { SITE_URL, SITE_NAME, SITE_BRAND, CRAFT_DESCRIPTION, OG_IMAGE } from '@/
 import { safeJsonLd } from '@/lib/json-ld'
 import TableOfContents, { type TocItem } from '@/components/nav/TableOfContents'
 import PasswordGate from '@/components/auth/PasswordGate'
-import { toId, dedupeIds } from '@/lib/portable-text'
+import { blockText, toId, dedupeIds } from '@/lib/portable-text'
 import { makePtBody, ptSection } from '@/components/portable-text/PortableTextComponents'
 import { ARTICLE_IMAGE_SIZES } from '@/constants/layout'
 
@@ -151,7 +151,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
   const bodyHeadings: TocBuildItem[] = (data.body ?? [])
     .filter(block => block._type === 'block' && typeof block.style === 'string' && ['h1', 'h2', 'h3'].includes(block.style))
     .map(block => {
-      const text = (block.children as { text?: string }[] | undefined)?.map(c => c.text ?? '').join('') ?? ''
+      const text = blockText(block)
       // style is filtered to 'h1' | 'h2' | 'h3' above, so [1] is always present.
       return { _key: block._key, id: toId(text), label: text, level: parseInt((block.style as string)[1]!) }
     })
@@ -346,7 +346,7 @@ function SidebarContent({ metaFields, tags, headingAs: Heading = 'h3' }: { metaF
         // role="list" re-declared intentionally: Safari+VoiceOver drops the implicit
         // list role when list-style is removed.
         // react-doctor-disable-next-line react-doctor/no-redundant-roles
-        <ul className="flex flex-wrap gap-1.5 mt-3" role="list">
+        <ul className="project-card__tags mt-3" role="list">
           {tags.map((tag) => (
             <li key={tag} className="project-card__tag text-caption">{tag}</li>
           ))}

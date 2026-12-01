@@ -1,7 +1,14 @@
 // Pure helpers for working with Portable Text content. Kept separate from
-// the React component definitions in components/portable-text/PortableTextComponents.tsx
-// so server-only code (sitemaps, metadata) can reach for them without
-// pulling React/JSX into a non-render context.
+// the React renderers in components/portable-text/PortableTextComponents.tsx,
+// so the case-study page can build its table of contents from the same
+// heading ids without pulling in the renderers.
+
+import type { PortableTextBlock } from '@portabletext/types'
+
+/** A block's plain text: its spans' text joined. */
+export function blockText(block: PortableTextBlock): string {
+  return (block.children as { text?: string }[] | undefined)?.map(c => c.text ?? '').join('') ?? ''
+}
 
 /** Slugifies a heading string into a URL-safe id for in-page anchors. */
 export function toId(text: string): string {

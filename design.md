@@ -101,8 +101,9 @@ floating `BackToTop` button is the one darker fill: `amethyst-900` with
 Self-hosted **Satoshi** via `next/font/local` (weights 300/400/500/700), exposed
 as `--font-satoshi` → `--font-sans`. Inputs are pinned to `16px` to stop iOS
 zoom-on-focus. The rule skips `.demo-scope`: live-demo fields keep their own
-designs' sizes, which are all 16px or more. Only those four weights exist: don't use `font-semibold` (600
-renders as Bold) and no italic face is loaded, so italics are browser-synthesized.
+designs' sizes, which are all 16px or more. Only those four weights exist:
+don't use `font-semibold` (600 renders as Bold) and no italic face is loaded,
+so italics are browser-synthesized.
 
 Type is **not** ad-hoc per component. Use the semantic utility classes from
 `globals.css` — they bundle size, weight, tracking, leading, and responsive steps.
@@ -165,7 +166,8 @@ Page gutter: every section and page pads `px-4` (16px) below `tab`, then
 Cards (`.testimonial-card`, `.cap-card`) pad `p-5` on mobile, `tab:p-6` up; the
 contact card steps `p-6 → tab:p-10 → desk:p-14`.
 
-Radius tokens (`globals.css` `@theme` → `rounded-*`; JS mirrors in `constants/tokens.ts` as `RADII`):
+Radius tokens (`globals.css` `@theme` → `rounded-*`; the fixed ones are
+mirrored in `constants/tokens.ts` as `RADII`):
 
 | Token | Value | Use |
 |---|---|---|
@@ -184,8 +186,9 @@ link and the demo browser frame's URL bar take `rounded-pill`. The booking
 dialog frame also takes `rounded-pill` on purpose (keep it at 8px). The live-demo
 phone frame copies a real device's corners with `rounded-device` /
 `rounded-device-screen`. They scale with the phone: `DeviceFrame` sets
-`--device-screen-width`, so a smaller phone gets proportionally smaller corners. Circles and capsules (avatars, spinner, ripple, the
-6px capability divider bars, the scrollbar thumb) take `rounded-full`. The one
+`--device-screen-width`, so a smaller phone gets proportionally smaller
+corners. Circles and capsules (avatars, spinner, ripple, the 6px capability
+divider bars, the scrollbar thumb) take `rounded-full`. The one
 `rounded-none` is a live demo in full screen, which drops the phone bezel and
 fills the screen. No other radius is in use: never Tailwind steps like
 `rounded-sm`/`md`/`lg`/`xl`/`2xl`.
@@ -204,7 +207,8 @@ Tailwind's default `sm` and `2xl` are switched off (`initial` in `@theme`), so
 | `lg` | 1200px | Tablet↔desktop boundary |
 | `xl` | 1440px | Widest step |
 
-Mirrored in `tokens.ts`: `BACKGROUND`, `AMETHYST`, every `--radius-*` (`RADII`)
+Mirrored in `tokens.ts`: `BACKGROUND`, `AMETHYST`, every fixed `--radius-*`
+(`RADII`; the phone frame's two scale with the phone, so they have no px value)
 and every `--breakpoint-*` (`BREAKPOINTS`; all six are read in JS: navbar,
 booking modal, image `sizes`, live demos). Compare them with `<`, like a CSS
 min-width variant: `width < BREAKPOINTS.TAB` means "below `tab:`". `MASK_BLACK`
@@ -296,10 +300,12 @@ reach for these before authoring a new transition.
   channel (`{ y }`), never a `transform` string, so it composes with concurrent
   `scale`/entrance channels instead of overriding them.
 - `whileTap={{ scale: 0.97 }}` — default press feedback on filled CTAs; some
-  buttons opt out (e.g. `BookingButton` inset shadow, `TestimonialsButton` on
-  desktop, the Craft section's mobile "View all projects" text link, which taps
-  to the brand colour).
-- `STAGGER_PARENT` / `STAGGER_CHILD` — card-grid entrance (Craft, Capabilities): 50ms stagger, children `y 12→0` over 0.3s `EASE_OUT`.
+  buttons opt out (e.g. `BookingButton` inset shadow, `TestimonialsButton`
+  with a mouse, where the press drops the hover lift instead, and the Craft
+  section's mobile "View all projects" text link, which taps to the brand
+  colour).
+- `STAGGER_PARENT` / `STAGGER_CHILD` — card-grid entrance (Craft,
+  Capabilities): 50ms stagger, children `y 12→0` over 0.3s `EASE_OUT`.
 - `INSTANT` — `{ duration: 0 }` for hover/default swaps that must not inherit a spring.
 - **Hover restraint.** Hover on controls the pointer sweeps across often (icon
   buttons, the ToC, CTA hover lift) is instant (`INSTANT`); only press keeps
@@ -342,16 +348,20 @@ reach for these before authoring a new transition.
   booking trigger + modal (`BookingButton`, `BookingDialog`) is its own feature
   in `components/booking/`.
 
-`useButtonState` is the shared default/hover/pressed machine; pass `isMobile` to
-suppress hover on touch.
+`useButtonState` is the shared default/hover/pressed machine. Motion fires
+hover only for a mouse, trackpad or pen, so after a tap the button returns to
+hover only while a real hover is in progress: touch screens of any width go
+back to default, never sticking in the hover style.
 
 ### Hover vs touch layouts
 Hover exists only with a mouse or trackpad. Tablets are touch devices, so a
-width breakpoint alone never decides a hover-dependent layout. The `mouse:`
-variant (`globals.css`, same test as `FINE_POINTER_QUERY`) does. `ProjectCard`
-uses the hover layout (info revealed on hover or keyboard focus) only with
-`tab:mouse:`. Phones and touch tablets get the phone layout at any width: tags
-inside the image, title and description below, tap scale.
+width breakpoint alone never decides a hover-dependent layout or press
+feedback. The `mouse:` variant (`globals.css`, same test as
+`FINE_POINTER_QUERY`) does, and `useIsTouch()` (`hooks/useIsTouch.ts`) is the
+same test in JS. `ProjectCard` uses the hover layout (info revealed on hover or
+keyboard focus) only with `tab:mouse:`. Phones and touch tablets get the phone
+layout at any width: tags inside the image, title and description below, tap
+scale (`useIsTouch`, which also picks `TestimonialsButton`'s press).
 
 Inside live demos, hover classes use the `demo-hover:` variant instead of
 `hover:`. It needs a hovering pointer and is off inside the phone frame (phones

@@ -311,44 +311,49 @@ section:focus-visible {
    PROJECT CARD
    ══════════════════════════════════════════════════════════════ */
 
-.project-card__img {
-  @apply object-cover;
-}
+/* In the components layer so utilities beside these classes win: the touch
+   layout's tags and text carry tab:mouse:hidden, which an unlayered
+   `display: flex` here would override. */
+@layer components {
+  .project-card__img {
+    @apply object-cover;
+  }
 
-.project-card__blur,
-.project-card__blur-layer {
-  @apply absolute inset-0;
-}
+  .project-card__blur,
+  .project-card__blur-layer {
+    @apply absolute inset-0;
+  }
 
-.project-card__scrim {
-  @apply absolute inset-0;
-  background: linear-gradient(to bottom, transparent 20%, var(--color-scrim) 100%);
-}
+  .project-card__scrim {
+    @apply absolute inset-0;
+    background: linear-gradient(to bottom, transparent 20%, var(--color-scrim) 100%);
+  }
 
-.project-card__content {
-  @apply absolute inset-0 flex flex-col justify-end gap-3 p-6 z-[3];
-}
+  .project-card__content {
+    @apply absolute inset-0 flex flex-col justify-end gap-3 p-6 z-[3];
+  }
 
-.project-card__tags {
-  @apply flex gap-1.5 flex-wrap;
-}
+  .project-card__tags {
+    @apply flex gap-1.5 flex-wrap;
+  }
 
-.project-card__tag {
-  /* Type comes from .text-caption in the JSX. */
-  @apply inline-flex items-center min-h-7 px-2.5 text-background bg-brand rounded-pill;
-}
+  .project-card__tag {
+    /* Type comes from .text-caption in the JSX. */
+    @apply inline-flex items-center min-h-7 px-2.5 text-background bg-brand rounded-pill;
+  }
 
-.project-card__text {
-  @apply flex flex-col gap-2;
-}
+  .project-card__text {
+    @apply flex flex-col gap-2;
+  }
 
-.project-card__title {
-  @apply text-text-primary;
-}
+  .project-card__title {
+    @apply text-text-primary;
+  }
 
-.project-card__subtitle {
-  /* Type comes from .text-md in the JSX. */
-  @apply text-text-primary/75;
+  .project-card__subtitle {
+    /* Type comes from .text-md in the JSX. */
+    @apply text-text-primary/75;
+  }
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -360,7 +365,7 @@ section:focus-visible {
   /* Blur through the backdrop-* utilities, like the contact card. A raw
      backdrop-filter + -webkit-backdrop-filter pair gets collapsed by the CSS
      pipeline to the -webkit- one, which only Safari reads. */
-  @apply relative overflow-hidden bg-glass-bg border border-glass-border p-5 tab:p-6 flex flex-col gap-4
+  @apply relative overflow-hidden rounded-glass bg-glass-bg border border-glass-border p-5 tab:p-6 flex flex-col gap-4
     backdrop-blur-[16px] backdrop-saturate-[180%] tab:backdrop-blur-[32px] shadow-glass-card;
 }
 

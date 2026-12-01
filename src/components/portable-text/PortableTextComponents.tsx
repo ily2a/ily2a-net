@@ -10,7 +10,7 @@ import type {
 import type { TypedObject } from '@portabletext/types'
 import type { SanityImageObject } from '@sanity/image-url'
 import { urlFor, displayHeightFor, type SanityImageDimensions } from '@/sanity/lib/image'
-import { toId } from '@/lib/portable-text'
+import { blockText, toId } from '@/lib/portable-text'
 import PortableTextLink from '@/components/portable-text/PortableTextLink'
 import LiveDemo from '@/demos/LiveDemo'
 import { ARTICLE_IMAGE_SIZES } from '@/constants/layout'
@@ -44,9 +44,6 @@ interface LinkMark extends TypedObject {
   href?: string
 }
 
-const getBlockText = (value: PortableTextBlock): string =>
-  (value.children as { text?: string }[] | undefined)?.map(c => c.text ?? '').join('') ?? ''
-
 // Inline code. overflow-wrap:anywhere is required, not cosmetic: tokens like
 // `Semantics/Components/button/primary` have no break opportunity (slashes don't
 // break by default), so a bare <code> sets a min-content wider than a phone column
@@ -70,7 +67,7 @@ const SafeLink = ({ value, children }: PortableTextMarkComponentProps<LinkMark>)
 const ptBase = {
   block: {
     normal: ({ children, value }: PortableTextComponentProps<PortableTextBlock>) => {
-      const text = getBlockText(value)
+      const text = blockText(value)
       if (!text.trim()) return <div className="h-4" />
       return <p className="text-md text-text-primary">{children}</p>
     },
@@ -93,7 +90,7 @@ export function makePtBody(headingIdMap: Record<string, string>): PortableTextCo
   const getId = (value: PortableTextBlock): string => {
     const mapped = value._key ? headingIdMap[value._key] : undefined
     if (mapped) return mapped
-    return toId(getBlockText(value))
+    return toId(blockText(value))
   }
 
   return {

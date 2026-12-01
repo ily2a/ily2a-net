@@ -3,14 +3,13 @@
 import { m } from 'motion/react'
 import { SPRING_ENTRANCE, HERO_BUTTON_DELAY, HOVER_LIFT, INSTANT } from '@/constants/animations'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
-import { useWindowWidth } from '@/hooks/useWindowWidth'
-import { BREAKPOINTS } from '@/constants/tokens'
+import { useIsTouch } from '@/hooks/useIsTouch'
 import { scrollToElement } from '@/lib/scroll'
 
 export default function TestimonialsButton({ instant }: { instant: boolean }) {
   const prefersReduced = usePrefersReducedMotion()
-  const width          = useWindowWidth()
-  const isMobile       = width > 0 && width < BREAKPOINTS.MD
+  // With a mouse, a press drops the hover lift; touch has no lift, so it scales.
+  const isTouch        = useIsTouch()
 
   return (
     <m.button
@@ -22,7 +21,7 @@ export default function TestimonialsButton({ instant }: { instant: boolean }) {
         // Instant hover — don't inherit the entrance spring (hover restraint, design.md).
         transition: INSTANT,
       }}
-      whileTap={isMobile ? { scale: 0.97 } : { y: 0 }}
+      whileTap={isTouch ? { scale: 0.97 } : { y: 0 }}
       transition={{ ...SPRING_ENTRANCE, delay: instant ? 0 : HERO_BUTTON_DELAY }}
       onClick={() =>
         scrollToElement(document.getElementById('testimonials'), prefersReduced)

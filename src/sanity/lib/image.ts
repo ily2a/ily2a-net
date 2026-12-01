@@ -9,11 +9,11 @@ export const urlFor = (source: SanityImageSource) => {
   return builder.image(source)
 }
 
-// Raw asset dimensions as projected by `asset->metadata.dimensions`.
+// The raw asset size from the `asset->metadata.dimensions` projection (which
+// also carries aspectRatio, unused: the crop changes the delivered ratio).
 export interface SanityImageDimensions {
   width: number
   height: number
-  aspectRatio: number
 }
 
 // Fractional insets the editor sets in the Studio crop tool.

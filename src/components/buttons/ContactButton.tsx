@@ -13,7 +13,7 @@ const LAYER_VARIANTS   = { rest: { opacity: 0 }, hover: { opacity: 1 } }
 const LAYER_TRANSITION = { duration: 0.3, ease: EASE_OUT }
 
 interface ContactButtonProps {
-  onClick?: () => void
+  onClick: () => void
   'aria-current'?: AriaAttributes['aria-current']
 }
 

@@ -38,7 +38,7 @@ export default function BackToTop() {
           className="fixed bottom-30 right-4 lg:bottom-6 lg:right-6 z-50 inline-flex items-center justify-center gap-2 rounded-pill w-10 h-10 lg:w-auto lg:px-4 lg:h-11 btn-label text-amethyst-100 overflow-hidden select-none bg-amethyst-900"
         >
           <SpotlightLayer />
-          <svg className="relative z-10" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <svg className="relative z-10" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M12 19V5M5 12l7-7 7 7"/>
           </svg>
           <span className="relative z-10 hidden lg:inline">Back to top</span>

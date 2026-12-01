@@ -44,7 +44,8 @@ export const RADII = {
 // A mouse or trackpad: where the custom cursor runs (SmoothCursor, and the
 // cursor: none rule in globals.css), so where demos don't go full screen,
 // since a full-screen demo would cover the cursor. Also where ProjectCard uses
-// its hover layout; the `mouse:` variant in globals.css is the same test.
+// its hover layout; the `mouse:` variant in globals.css and useIsTouch()
+// (hooks/useIsTouch.ts) are the same test.
 export const FINE_POINTER_QUERY = '(any-hover: hover) and (any-pointer: fine)'
 
 // ─── Breakpoints (px) ────────────────────────────────────────────

@@ -1,6 +1,6 @@
 'use client'
 
-import { forwardRef } from 'react'
+import type { Ref } from 'react'
 import { m } from 'motion/react'
 import { useButtonState, type ButtonState } from '@/hooks/useButtonState'
 import { SPRING_SNAP, INSTANT } from '@/constants/animations'
@@ -33,7 +33,8 @@ const states: Record<ButtonState, CloseButtonStyle> = {
   },
 }
 
-const CloseButton = forwardRef<HTMLButtonElement, { onClick?: () => void }>(function CloseButton({ onClick }, ref) {
+// React 19: ref is a plain prop, so no forwardRef. Callers focus it on open.
+export default function CloseButton({ ref, onClick }: { ref: Ref<HTMLButtonElement>; onClick: () => void }) {
   const { state, handlers } = useButtonState()
 
   return (
@@ -59,6 +60,4 @@ const CloseButton = forwardRef<HTMLButtonElement, { onClick?: () => void }>(func
       </svg>
     </m.button>
   )
-})
-
-export default CloseButton
+}

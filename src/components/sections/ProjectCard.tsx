@@ -1,13 +1,14 @@
 'use client'
 
-import { memo, useSyncExternalStore, type SyntheticEvent } from 'react'
+import { memo, type SyntheticEvent } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { m, type Variants } from 'motion/react'
 import type { SanityImageObject } from '@sanity/image-url'
 import { urlFor } from '@/sanity/lib/image'
+import { useIsTouch } from '@/hooks/useIsTouch'
 import { EASE_OUT } from '@/constants/animations'
-import { BREAKPOINTS, FINE_POINTER_QUERY, MASK_BLACK } from '@/constants/tokens'
+import { BREAKPOINTS, MASK_BLACK } from '@/constants/tokens'
 
 const MotionLink = m.create(Link)
 
@@ -63,17 +64,6 @@ const hoverImgVariants: Variants = {
 const imgUrl = (source: CardImage) => urlFor(source).width(800).auto('format').url()
 const onImgError = (e: SyntheticEvent<HTMLImageElement>) => { e.currentTarget.style.display = 'none' }
 
-// Subscribe to FINE_POINTER_QUERY (the `mouse:` variant's test) via
-// useSyncExternalStore, so isTouch stays in sync without a setState-in-effect
-// cascade. SSR snapshot is false so server output matches the mouse default.
-const subscribePointer = (cb: () => void): (() => void) => {
-  const mql = window.matchMedia(FINE_POINTER_QUERY)
-  mql.addEventListener('change', cb)
-  return () => mql.removeEventListener('change', cb)
-}
-const getTouchSnapshot       = () => !window.matchMedia(FINE_POINTER_QUERY).matches
-const getTouchServerSnapshot = () => false
-
 // Single CSS-responsive card — no JS layout branching, no hydration CLS.
 // Mouse or trackpad from tab (730px) up (`tab:mouse:`): plain image, all info
 // revealed on hover or keyboard focus with the blur overlay.
@@ -84,7 +74,7 @@ const getTouchServerSnapshot = () => false
 // whileTap is gated by isTouch so mouse clicks never trigger the scale —
 // only touch devices get the press-down feedback.
 const ProjectCard = memo(function ProjectCard({ project, priority }: { project: ProjectCardData; priority: boolean }) {
-  const isTouch = useSyncExternalStore(subscribePointer, getTouchSnapshot, getTouchServerSnapshot)
+  const isTouch = useIsTouch()
 
   return (
     <MotionLink
@@ -100,7 +90,7 @@ const ProjectCard = memo(function ProjectCard({ project, priority }: { project: 
       data-cursor-label="View project"
     >
       {/* ── Image + overlay container ── */}
-      <div className="relative aspect-[16/10] w-full">
+      <div className="relative aspect-16/10 w-full">
 
         {/* Image wrapper */}
         <div className="absolute inset-0 rounded-glass overflow-hidden">
@@ -167,7 +157,7 @@ const ProjectCard = memo(function ProjectCard({ project, priority }: { project: 
         {/* Touch / narrow: tags pinned inside image at bottom — hidden with a mouse from tab up */}
         {/* role="list" re-declared: Safari+VoiceOver drops the implicit list role when list-style is removed. */}
         {/* react-doctor-disable-next-line react-doctor/no-redundant-roles */}
-        <ul className="tab:mouse:hidden absolute bottom-3 left-3 right-3 z-[2] flex flex-wrap gap-1.5" role="list">
+        <ul className="project-card__tags tab:mouse:hidden absolute bottom-3 left-3 right-3 z-[2]" role="list">
           {project.tags?.map((tag) => (
             <li key={tag} className="project-card__tag text-caption">{tag}</li>
           ))}
@@ -181,7 +171,7 @@ const ProjectCard = memo(function ProjectCard({ project, priority }: { project: 
       </div>
 
       {/* ── Touch / narrow: title + subtitle below image — hidden with a mouse from tab up ── */}
-      <div className="tab:mouse:hidden pt-2.5 px-1 flex flex-col gap-2">
+      <div className="project-card__text tab:mouse:hidden pt-2.5 px-1">
         <h3 className="project-card__title heading-2">{project.title}</h3>
         <p className="project-card__subtitle text-md">{project.description}</p>
       </div>

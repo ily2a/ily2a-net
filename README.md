@@ -181,7 +181,6 @@ GROQ queries live in [src/sanity/lib/queries.ts](src/sanity/lib/queries.ts). Con
 - **CopyEmailButton** — copies the contact email, swaps to a check for 2 s; shares `SocialLinkButton`'s state styles
 - **SocialLinkButton** — icon link to a social profile (`network="linkedin" | "x"`)
 - **TestimonialsButton** — hero CTA that smooth-scrolls to the testimonials section
-- **NavbarButton** — navbar-specific button variant
 
 **Booking** (`components/booking/`)
 - **BookingButton** — opens the Cal.com booking page in a dialog (a plain iframe; the page's theme comes from the Cal.com account settings); owns the open/close orchestration, scroll-lock, focus trap, dynamic iframe height, and a 15 s load-timeout fallback that surfaces an "open in new tab" link if the embed fails. Each open remounts the iframe (`iframeKey`) so a reopen during the exit animation still gets a fresh `onLoad`. Cal.com `postMessage` close/height events are parsed via [cal-embed-message.ts](src/lib/cal-embed-message.ts) (`fullType` from the current embed SDK and legacy `type` payloads)
@@ -226,7 +225,7 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 ## Constants
 
 - **animations.ts** — shared Motion animation configs (`SPRING_SNAP`, `SPRING_CURSOR`, `SPRING_ENTRANCE`, `SPRING_NAV`, …)
-- **tokens.ts** — JS mirrors of the `globals.css` tokens, for contexts where CSS variables can't be used: palette hex (`BACKGROUND`, `AMETHYST`, `MASK_BLACK`) for WebGL shaders, Next.js metadata strings and CSS mask stops; every `--radius-*` token (`RADII`) for SVG / inline geometry; every `--breakpoint-*` token (`BREAKPOINTS`) for layout decisions made in JS; `FINE_POINTER_QUERY` (mouse or trackpad present: the custom cursor, the `mouse:` variant, live-demo full screen)
+- **tokens.ts** — JS mirrors of the `globals.css` tokens, for contexts where CSS variables can't be used: palette hex (`BACKGROUND`, `AMETHYST`, `MASK_BLACK`) for WebGL shaders, Next.js metadata strings and CSS mask stops; every fixed `--radius-*` token (`RADII`) for SVG / inline geometry; every `--breakpoint-*` token (`BREAKPOINTS`) for layout decisions made in JS; `FINE_POINTER_QUERY` (mouse or trackpad present: the custom cursor, the `mouse:` variant, live-demo full screen)
 - **layout.ts** — `ARTICLE_IMAGE_SIZES`, the `sizes` string for case-study cover and body images, mirroring the article column's width at each breakpoint
 - **site.ts** — `SITE_URL`, `SITE_NAME`, `SITE_BRAND` (Google site name `ily2a` / `applicationName`), `EMAIL`, `LINKEDIN_HANDLE` / `LINKEDIN_URL`, `X_HANDLE` / `X_URL`, `CAL_BOOKING_URL`, `OG_IMAGE` (default share image and its size), `SITE_DESCRIPTION`, `CRAFT_DESCRIPTION`. Components read these instead of typing the name, email, handles or URLs
 
@@ -237,7 +236,8 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 ## Hooks
 
 - **useWindowWidth** — reactive window width for responsive logic in JS
-- **useButtonState** — manages hover/active state for custom button components
+- **useButtonState** — default / hover / pressed state for the icon and nav buttons; a tap on touch never leaves them stuck in hover
+- **useIsTouch** — true when there's no mouse or trackpad (the `mouse:` variant's test in JS); picks touch press feedback by input, not width
 - **usePrefersReducedMotion** — reads `prefers-reduced-motion` media query
 - **useHeroIntroPlayed** — session flag to skip hero entrance animation after first load
 - **useActiveSection** — tracks which home-page section is in the viewport for nav highlighting

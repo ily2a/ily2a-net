@@ -13,7 +13,7 @@ interface Ripple {
 }
 
 interface MobileContactButtonProps {
-  onClick?: () => void
+  onClick: () => void
   'aria-current'?: AriaAttributes['aria-current']
 }
 
@@ -44,7 +44,7 @@ export default function MobileContactButton({ onClick, 'aria-current': ariaCurre
     } else {
       triggerRipple(e.clientX, e.clientY)
     }
-    onClick?.()
+    onClick()
   }
 
   return (

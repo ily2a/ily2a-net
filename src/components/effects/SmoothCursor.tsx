@@ -169,30 +169,30 @@ export default function SmoothCursor() {
           element's transform (composited translate3d, off the main thread),
           so the -50% offset can't share that transform. */}
       <div className="-translate-x-1/2 -translate-y-1/2">
-      <m.div
-        className="flex items-center justify-center overflow-hidden bg-amethyst-400/20 border border-amethyst-400/40 shadow-glass-edge backdrop-blur-[20px] backdrop-saturate-300"
-        animate={{
-          width:        isHovering ? 120 : 16,
-          height:       isHovering ? 36  : 16,
-          scale:        isClicking ? 0.96 : 1,
-          borderRadius: isHovering ? RADII.PILL : 9999,
-        }}
-        transition={SPRING_SNAP}
-      >
-        <AnimatePresence>
-          {isHovering && (
-            <m.span
-              className="text-cursor text-text-primary pointer-events-none select-none"
-              initial={{ opacity: 0, scale: 0.25, filter: 'blur(4px)' }}
-              animate={{ opacity: 1, scale: 1,   filter: 'blur(0px)' }}
-              exit={{    opacity: 0, scale: 0.25, filter: 'blur(4px)' }}
-              transition={SPRING_SNAP}
-            >
-              {hoverLabel}
-            </m.span>
-          )}
-        </AnimatePresence>
-      </m.div>
+        <m.div
+          className="flex items-center justify-center overflow-hidden bg-amethyst-400/20 border border-amethyst-400/40 shadow-glass-edge backdrop-blur-[20px] backdrop-saturate-300"
+          animate={{
+            width:        isHovering ? 120 : 16,
+            height:       isHovering ? 36  : 16,
+            scale:        isClicking ? 0.96 : 1,
+            borderRadius: isHovering ? RADII.PILL : 9999,
+          }}
+          transition={SPRING_SNAP}
+        >
+          <AnimatePresence>
+            {isHovering && (
+              <m.span
+                className="text-cursor text-text-primary pointer-events-none select-none"
+                initial={{ opacity: 0, scale: 0.25, filter: 'blur(4px)' }}
+                animate={{ opacity: 1, scale: 1,   filter: 'blur(0px)' }}
+                exit={{    opacity: 0, scale: 0.25, filter: 'blur(4px)' }}
+                transition={SPRING_SNAP}
+              >
+                {hoverLabel}
+              </m.span>
+            )}
+          </AnimatePresence>
+        </m.div>
       </div>
     </m.div>
   )

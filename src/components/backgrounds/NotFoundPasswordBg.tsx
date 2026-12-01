@@ -1,10 +1,10 @@
-'use client';
+'use client'
 
-import { Renderer, Program, Mesh, Triangle } from 'ogl';
-import { useRef } from 'react';
-import { useWebGLBackground, type WebGLBackgroundContext } from '@/hooks/useWebGLBackground';
-import { AMETHYST } from '@/constants/tokens';
-import { hexToRgbNormalized } from '@/lib/color';
+import { Renderer, Program, Mesh, Triangle } from 'ogl'
+import { useRef } from 'react'
+import { useWebGLBackground, type WebGLBackgroundContext } from '@/hooks/useWebGLBackground'
+import { AMETHYST } from '@/constants/tokens'
+import { hexToRgbNormalized } from '@/lib/color'
 
 const vertexShader = `
 attribute vec2 uv;
@@ -14,7 +14,7 @@ void main() {
   vUv = uv;
   gl_Position = vec4(position, 0, 1);
 }
-`;
+`
 
 const fragmentShader = `
 precision highp float;
@@ -119,33 +119,33 @@ void main() {
 
   gl_FragColor = vec4(col, alpha);
 }
-`;
+`
 
 // Visual configuration. These were once component props, but no caller ever
 // overrides them, so they live as module constants — the WebGL setup reads them
 // directly and the loop only advances the time/mouse uniforms each frame.
-const SPEED = 0.25;
-const INNER_LINE_COUNT = 32.0;
-const OUTER_LINE_COUNT = 36.0;
-const WARP_INTENSITY = 0.9;
-const ROTATION_DEG = -45;
-const EDGE_FADE_WIDTH = 0.0;
-const COLOR_CYCLE_SPEED = 0.8;
-const BRIGHTNESS = 0.18;
-const COLOR1 = AMETHYST[400];
-const COLOR2 = AMETHYST[600];
-const COLOR3 = AMETHYST[800];
-const MOUSE_INFLUENCE = 2.0;
+const SPEED = 0.25
+const INNER_LINE_COUNT = 32.0
+const OUTER_LINE_COUNT = 36.0
+const WARP_INTENSITY = 0.9
+const ROTATION_DEG = -45
+const EDGE_FADE_WIDTH = 0.0
+const COLOR_CYCLE_SPEED = 0.8
+const BRIGHTNESS = 0.18
+const COLOR1 = AMETHYST[400]
+const COLOR2 = AMETHYST[600]
+const COLOR3 = AMETHYST[800]
+const MOUSE_INFLUENCE = 2.0
 
 export default function NotFoundPasswordBg() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  useWebGLBackground(containerRef, setupNotFoundPasswordBg);
+  const containerRef = useRef<HTMLDivElement>(null)
+  useWebGLBackground(containerRef, setupNotFoundPasswordBg)
 
   return (
     <div className="absolute inset-0 -z-10 opacity-60">
       <div ref={containerRef} className="w-full h-full" />
     </div>
-  );
+  )
 }
 
 // Builds the ogl renderer/program/mesh and returns the lifecycle contract for
@@ -158,25 +158,25 @@ function setupNotFoundPasswordBg(container: HTMLElement): WebGLBackgroundContext
     premultipliedAlpha: false,
     antialias: false,
     dpr: Math.min(window.devicePixelRatio || 1, 1.5),
-  });
-  const gl = renderer.gl;
-  gl.clearColor(0, 0, 0, 0);
+  })
+  const gl = renderer.gl
+  gl.clearColor(0, 0, 0, 0)
 
-  const currentMouse: [number, number] = [0.5, 0.5];
-  let targetMouse: [number, number] = [0.5, 0.5];
+  const currentMouse: [number, number] = [0.5, 0.5]
+  let targetMouse: [number, number] = [0.5, 0.5]
 
   function handleMouseMove(e: MouseEvent) {
-    const rect = gl.canvas.getBoundingClientRect();
+    const rect = gl.canvas.getBoundingClientRect()
     targetMouse = [
       (e.clientX - rect.left) / rect.width,
       1.0 - (e.clientY - rect.top) / rect.height,
-    ];
+    ]
   }
   function handleMouseLeave() {
-    targetMouse = [0.5, 0.5];
+    targetMouse = [0.5, 0.5]
   }
 
-  const geometry = new Triangle(gl);
+  const geometry = new Triangle(gl)
   // Written through directly (ogl keeps this object as program.uniforms), so a
   // misspelled or removed uniform fails typecheck instead of throwing per frame.
   const uniforms = {
@@ -195,17 +195,17 @@ function setupNotFoundPasswordBg(container: HTMLElement): WebGLBackgroundContext
     uColor3:         { value: hexToRgbNormalized(COLOR3) },
     uMouse:          { value: new Float32Array([0.5, 0.5]) },
     uMouseInfluence: { value: MOUSE_INFLUENCE },
-  };
-  const program = new Program(gl, { vertex: vertexShader, fragment: fragmentShader, uniforms });
-  const mesh = new Mesh(gl, { geometry, program });
+  }
+  const program = new Program(gl, { vertex: vertexShader, fragment: fragmentShader, uniforms })
+  const mesh = new Mesh(gl, { geometry, program })
 
-  container.appendChild(gl.canvas);
-  gl.canvas.addEventListener('mousemove', handleMouseMove);
-  gl.canvas.addEventListener('mouseleave', handleMouseLeave);
+  container.appendChild(gl.canvas)
+  gl.canvas.addEventListener('mousemove', handleMouseMove)
+  gl.canvas.addEventListener('mouseleave', handleMouseLeave)
 
   function resize() {
-    renderer.setSize(container.offsetWidth, container.offsetHeight);
-    uniforms.uResolution.value = [gl.canvas.width, gl.canvas.height];
+    renderer.setSize(container.offsetWidth, container.offsetHeight)
+    uniforms.uResolution.value = [gl.canvas.width, gl.canvas.height]
   }
 
   return {
@@ -214,22 +214,22 @@ function setupNotFoundPasswordBg(container: HTMLElement): WebGLBackgroundContext
     resize,
     maxFps: 60,
     render(time: number) {
-      uniforms.uTime.value = time * 0.001;
-      currentMouse[0] += 0.05 * (targetMouse[0] - currentMouse[0]);
-      currentMouse[1] += 0.05 * (targetMouse[1] - currentMouse[1]);
-      uniforms.uMouse.value[0] = currentMouse[0];
-      uniforms.uMouse.value[1] = currentMouse[1];
-      renderer.render({ scene: mesh });
+      uniforms.uTime.value = time * 0.001
+      currentMouse[0] += 0.05 * (targetMouse[0] - currentMouse[0])
+      currentMouse[1] += 0.05 * (targetMouse[1] - currentMouse[1])
+      uniforms.uMouse.value[0] = currentMouse[0]
+      uniforms.uMouse.value[1] = currentMouse[1]
+      renderer.render({ scene: mesh })
     },
     renderStatic() {
-      uniforms.uTime.value = 0;
-      renderer.render({ scene: mesh });
+      uniforms.uTime.value = 0
+      renderer.render({ scene: mesh })
     },
     dispose() {
-      gl.canvas.removeEventListener('mousemove', handleMouseMove);
-      gl.canvas.removeEventListener('mouseleave', handleMouseLeave);
-      if (container.contains(gl.canvas)) container.removeChild(gl.canvas);
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      gl.canvas.removeEventListener('mousemove', handleMouseMove)
+      gl.canvas.removeEventListener('mouseleave', handleMouseLeave)
+      if (container.contains(gl.canvas)) container.removeChild(gl.canvas)
+      gl.getExtension('WEBGL_lose_context')?.loseContext()
     },
-  };
+  }
 }

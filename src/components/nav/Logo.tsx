@@ -6,13 +6,8 @@ import { useButtonState, type ButtonState } from '@/hooks/useButtonState'
 
 const STATES: ButtonState[] = ['default', 'hover', 'pressed']
 
-interface LogoProps {
-  isMobile: boolean
-  onClick: () => void
-}
-
-export default function Logo({ isMobile, onClick }: LogoProps) {
-  const { state, handlers } = useButtonState({ isMobile })
+export default function Logo({ onClick }: { onClick: () => void }) {
+  const { state, handlers } = useButtonState()
 
   return (
     <m.button

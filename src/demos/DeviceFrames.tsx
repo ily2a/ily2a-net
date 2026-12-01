@@ -15,7 +15,7 @@ import { EASE_OUT } from '@/constants/animations'
 // position sheets and overlays against it like a viewport.
 
 /** Scales a fixed-size screen to the width of its box. */
-function ScaledScreen({ width, height, className = '', children }: DemoScreen & { className?: string; children: ReactNode }) {
+function ScaledScreen({ width, height, className, children }: DemoScreen & { className: string; children: ReactNode }) {
   const boxRef = useRef<HTMLDivElement>(null)
   const screenRef = useRef<HTMLDivElement>(null)
 
@@ -103,11 +103,11 @@ interface DeviceFrameProps {
   /** Fake address for the browser frame's URL bar. */
   url?: string
   /** Shows the demo full screen, without the bezel. Used for phones. */
-  fullscreen?: boolean
+  fullscreen: boolean
   /** Called when full screen opens or closes, including by Escape or Android's back gesture. */
-  onFullscreenChange?: (open: boolean) => void
+  onFullscreenChange: (open: boolean) => void
   /** Names the full-screen view for screen readers. */
-  label?: string
+  label: string
   children: ReactNode
 }
 
@@ -117,7 +117,7 @@ interface DeviceFrameProps {
  * demo instead of remounting it, and the demo keeps its state. Full screen
  * works the same way, so you keep your place in the demo there too.
  */
-export function DeviceFrame({ device, screen, url, fullscreen = false, onFullscreenChange, label, children }: DeviceFrameProps) {
+export function DeviceFrame({ device, screen, url, fullscreen, onFullscreenChange, label, children }: DeviceFrameProps) {
   const phone = device === 'phone'
   const [scope, animate] = useAnimate<HTMLDivElement>()
   const holderRef = useRef<HTMLDivElement>(null)
@@ -167,14 +167,14 @@ export function DeviceFrame({ device, screen, url, fullscreen = false, onFullscr
       <div
         ref={scope}
         popover="auto"
-        onToggle={e => onFullscreenChange?.(e.newState === 'open')}
+        onToggle={e => onFullscreenChange(e.newState === 'open')}
         role={fullscreen ? 'dialog' : undefined}
         aria-modal={fullscreen || undefined}
         aria-label={fullscreen ? label : undefined}
         className="group/fullscreen contents text-inherit open:fixed open:inset-0 open:m-0 open:flex open:size-full open:flex-col open:gap-2 open:overflow-hidden open:border-0 open:bg-background open:p-2"
       >
         <div className="hidden justify-end group-open/fullscreen:flex">
-          <CloseButton ref={closeRef} onClick={() => onFullscreenChange?.(false)} />
+          <CloseButton ref={closeRef} onClick={() => onFullscreenChange(false)} />
         </div>
         <div
           // A query container the frame's width is measured against, for the phone's corners.
@@ -190,7 +190,7 @@ export function DeviceFrame({ device, screen, url, fullscreen = false, onFullscr
             } ${FULLSCREEN_FRAME}`}
           >
             {!phone && (
-              <div aria-hidden className="flex items-center gap-3 px-4 h-10 border-b border-glass-border">
+              <div aria-hidden="true" className="flex items-center gap-3 px-4 h-10 border-b border-glass-border">
                 <div className="flex gap-1.5">
                   <span className="size-2.5 rounded-full bg-text-subtle" />
                   <span className="size-2.5 rounded-full bg-text-subtle" />

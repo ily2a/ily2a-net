@@ -52,7 +52,7 @@ const Navbar = memo(function Navbar({ isMobile }: { isMobile: boolean }) {
         aria-label="Main navigation"
         className="inline-flex items-center justify-center gap-4 w-full h-full py-2 px-6"
       >
-        <Logo isMobile={isMobile} onClick={() => navTo('hero')} />
+        <Logo onClick={() => navTo('hero')} />
         <NavbarButton icon="craft"  label="Craft"  isMobile={isMobile} onClick={() => navTo('work')}         aria-current={activeSection === 'work'         ? 'true' : undefined} />
         <NavbarButton icon="skills" label="Skills" isMobile={isMobile} onClick={() => navTo('capabilities')} aria-current={activeSection === 'capabilities' ? 'true' : undefined} />
         {isMobile ? (

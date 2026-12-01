@@ -25,16 +25,16 @@ const ICONS = { craft: CraftIcon, skills: SkillsIcon }
 interface NavbarButtonProps {
   icon: keyof typeof ICONS
   label: string
-  /** Compact navbar (from FloatingNav): icon only, and no hover state on touch. */
+  /** Compact navbar (from FloatingNav): icon only. */
   isMobile: boolean
   onClick: () => void
   'aria-current'?: AriaAttributes['aria-current']
 }
 
 export default function NavbarButton({ icon, label, isMobile, onClick, 'aria-current': ariaCurrent }: NavbarButtonProps) {
-  const { state, handlers } = useButtonState({ isMobile })
+  const { state, handlers } = useButtonState()
   const Icon = ICONS[icon]
-  // One table for both layouts: on mobile useButtonState never enters `hover`.
+  // One table for both layouts: on touch useButtonState never enters `hover`.
   const s    = ICON_LINK_BUTTON_STATES[state]
 
   return (
