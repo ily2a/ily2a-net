@@ -11,6 +11,8 @@ import { sumMacros, type Dish, type Macros, type MealType } from './data'
 export const asset = (file: string) => `/demos/bare/${file}`
 
 const PRESS = { scale: 0.98 }
+// DS Buttons fills and labels ease between states; scale keeps its spring.
+const STATE_FADE = { backgroundColor: { duration: 0.15 }, color: { duration: 0.15 } }
 
 /** Plain decorative SVG asset at its native size. */
 export function Svg({ src, width, height, className = '' }: { src: string; width: number; height: number; className?: string }) {
@@ -72,16 +74,23 @@ function HomeIndicator() {
 
 type ButtonProps = HTMLMotionProps<'button'> & { children: ReactNode }
 
-/** DS "Buttons", primary, size L, and disabled (grey fill, muted label). */
+/**
+ * DS "Buttons", primary, size L. States: Default, Pressed (darker fill while
+ * held) and Disabled (grey fill, muted label). Keyboard focus gets the web
+ * ring from .bare-focus-ring; the app's DS has no Focused state.
+ */
 export function PrimaryButton({ children, className = '', type = 'button', disabled, ...rest }: ButtonProps) {
   return (
     <m.button
       type={type}
       disabled={disabled}
-      whileTap={disabled ? undefined : PRESS}
-      className={`bare-shadow-skeu flex h-12 w-full items-center justify-center gap-2.5 rounded-[8px] px-6 text-[16px] leading-6 font-semibold transition-colors duration-150 ${
-        disabled ? 'bg-(--bare-button-disabled) text-(--bare-text-muted)' : 'bg-(--bare-button-primary) text-(--bare-text-inverse)'
-      } ${className}`}
+      initial={false}
+      animate={disabled
+        ? { backgroundColor: 'var(--bare-button-disabled)', color: 'var(--bare-text-muted)' }
+        : { backgroundColor: 'var(--bare-button-primary)', color: 'var(--bare-text-inverse)' }}
+      whileTap={disabled ? undefined : { ...PRESS, backgroundColor: 'var(--bare-button-primary-pressed)' }}
+      transition={STATE_FADE}
+      className={`bare-shadow-skeu bare-focus-ring flex h-12 w-full items-center justify-center gap-2.5 rounded-[8px] px-6 text-[16px] leading-6 font-semibold ${className}`}
       {...rest}
     >
       {children}
@@ -89,13 +98,19 @@ export function PrimaryButton({ children, className = '', type = 'button', disab
   )
 }
 
-/** DS "Buttons", Terciary, size S: mint fill, brand label, optional icon. */
+/**
+ * DS "Buttons", Terciary, size S: mint fill, brand label, optional icon.
+ * States: Default and Pressed (darker mint while held), plus the web focus ring.
+ */
 export function TerciaryButton({ children, className = '', type = 'button', ...rest }: ButtonProps) {
   return (
     <m.button
       type={type}
-      whileTap={PRESS}
-      className={`bare-shadow-skeu flex h-10 items-center justify-center gap-2.5 rounded-[8px] bg-(--bare-button-terciary) p-3 text-[16px] leading-6 font-semibold text-(--bare-text-brand) ${className}`}
+      initial={false}
+      animate={{ backgroundColor: 'var(--bare-button-terciary)' }}
+      whileTap={{ ...PRESS, backgroundColor: 'var(--bare-button-terciary-pressed)' }}
+      transition={STATE_FADE}
+      className={`bare-shadow-skeu bare-focus-ring flex h-10 items-center justify-center gap-2.5 rounded-[8px] p-3 text-[16px] leading-6 font-semibold text-(--bare-text-brand) ${className}`}
       {...rest}
     >
       {children}

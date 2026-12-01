@@ -22,10 +22,12 @@
   --bare-border-default: #bcdecc;
   --bare-border-subtle:  #dcdcdc;
 
-  /* Components/Buttons/* */
-  --bare-button-primary:  #005e4b;
-  --bare-button-terciary: #dcefe4;
-  --bare-button-disabled: #dcdcdc;
+  /* Components/Buttons/* (pressed = one step darker on the same primitive ramp) */
+  --bare-button-primary:          #005e4b;
+  --bare-button-primary-pressed:  #1f4638;
+  --bare-button-terciary:         #dcefe4;
+  --bare-button-terciary-pressed: #bcdecc;
+  --bare-button-disabled:         #dcdcdc;
 
   /* The greyed-out week arrow's fill (arrow-right-02, inactive) */
   --bare-icon-inactive: #bdbdbd;
@@ -56,6 +58,13 @@
 
 .bare-shadow-card { box-shadow: var(--bare-shadow-card); }
 .bare-shadow-skeu { box-shadow: var(--bare-shadow-skeu); }
+
+/* Keyboard focus on the DS buttons: a 2px gap, then a 2px brand ring. The app
+   itself has no Focused state (touch-only; the OS draws accessibility focus),
+   but the demo lives on a website, where desktop visitors Tab through it.
+   The global ring is already 2px in the demo's accent; only the gap differs
+   (3px site-wide). Unlayered like that rule. */
+.bare .bare-focus-ring:focus-visible { outline-offset: 2px; }
 
 /* Phones scroll with overlay scrollbars that take no room. Desktop browsers
    (Windows especially) add a ~15px bar that squeezes the 375px screen, so
