@@ -22,7 +22,9 @@ import { Receipt } from './Receipt'
 
 // Work Sans is the file's display and body font (weights 300–700 in use,
 // and its italic for the receipt's verse).
-const workSans = Work_Sans({ subsets: ['latin'], style: ['normal', 'italic'], display: 'swap' })
+// preload: false — demos load lazily, so a preload here would fetch the font on
+// every case-study page (Next preloads per route) and go unused.
+const workSans = Work_Sans({ subsets: ['latin'], style: ['normal', 'italic'], display: 'swap', preload: false })
 
 const SLIDE = {
   enter: (dir: number) => ({ x: dir * 48, opacity: 0 }),

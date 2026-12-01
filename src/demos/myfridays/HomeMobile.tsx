@@ -14,7 +14,8 @@ import { AmountRow, Countdown, Reveal, REVEAL_SPRING, SearchField, Tabs, TITLE, 
 // accordion, one at a time.
 
 // The file sets the status bar clock in Urbanist SemiBold.
-const urbanist = Urbanist({ subsets: ['latin'], weight: '600', display: 'swap' })
+// preload: false — the demo loads lazily; see myfridays/index.tsx.
+const urbanist = Urbanist({ subsets: ['latin'], weight: '600', display: 'swap', preload: false })
 
 const SPRING = { type: 'spring', stiffness: 400, damping: 30 } as const
 

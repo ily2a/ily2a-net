@@ -23,7 +23,9 @@ import { Program } from './screens/Program'
 // one screen whose progress bar and step counter move while the question
 // swaps in place. "Start now" on the last screen loops back to the splash.
 
-const publicSans = Public_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap' })
+// preload: false — demos load lazily, so a preload here would fetch the font on
+// every case-study page (Next preloads per route) and go unused.
+const publicSans = Public_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap', preload: false })
 
 type ScreenId =
   | 'splash' | 'welcome' | 'login' | 'signup' | 'paywall' | 'paywallSale'

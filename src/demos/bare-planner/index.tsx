@@ -21,7 +21,9 @@ import { Meal } from './screens/Meal'
 // The picker opens with the day you were looking at already ticked, and
 // keeps your picks when you come back from the list.
 
-const outfit = Outfit({ subsets: ['latin'], weight: ['400', '500', '600'], display: 'swap' })
+// preload: false — demos load lazily, so a preload here would fetch the font on
+// every case-study page (Next preloads per route) and go unused.
+const outfit = Outfit({ subsets: ['latin'], weight: ['400', '500', '600'], display: 'swap', preload: false })
 
 type ScreenId = 'home' | 'picker' | 'list' | 'meal'
 
