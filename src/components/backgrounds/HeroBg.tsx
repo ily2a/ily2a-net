@@ -270,8 +270,7 @@ const HeroBg = ({
   return (
     <div
       ref={containerRef}
-      aria-hidden="true"
-      className="absolute inset-0 w-full h-full mix-blend-lighten"
+      className="absolute inset-0 mix-blend-lighten"
     />
   )
 }

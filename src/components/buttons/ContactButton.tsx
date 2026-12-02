@@ -6,7 +6,11 @@ import { SPRING_SNAP, EASE_OUT } from '@/constants/animations'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 
 const LAYER_CLASS = 'absolute inset-0 rounded-pill overflow-hidden pointer-events-none'
-const GRADIENT    = 'conic-gradient(from var(--ca, 62deg), transparent 249deg, var(--color-amethyst-400) 249.6deg)'
+// Conic start angle at rest and on hover; --ca is only ever set from script, so
+// the var() fallback is the rest angle.
+const REST_ANGLE  = 62
+const HOVER_ANGLE = 224
+const GRADIENT    = `conic-gradient(from var(--ca, ${REST_ANGLE}deg), transparent 249deg, var(--color-amethyst-400) 249.6deg)`
 // The conic edge four times: sharp + blurred glow, each mirrored by rotate-180.
 const GRADIENT_LAYERS = ['', 'blur', 'rotate-180', 'blur rotate-180']
 const LAYER_VARIANTS   = { rest: { opacity: 0 }, hover: { opacity: 1 } }
@@ -20,7 +24,7 @@ interface ContactButtonProps {
 export default function ContactButton({ onClick, 'aria-current': ariaCurrent }: ContactButtonProps) {
   const buttonRef      = useRef<HTMLButtonElement>(null)
   const animRef        = useRef<AnimationPlaybackControls | null>(null)
-  const angleRef       = useRef(62)
+  const angleRef       = useRef(REST_ANGLE)
   const prefersReduced = usePrefersReducedMotion()
 
   // Cleanup-only effect; animRef is a ref and needs no dependency.
@@ -43,8 +47,8 @@ export default function ContactButton({ onClick, 'aria-current': ariaCurrent }: 
     })
   }
 
-  const handleMouseEnter = () => animateTo(224)
-  const handleMouseLeave = () => animateTo(62)
+  const handleMouseEnter = () => animateTo(HOVER_ANGLE)
+  const handleMouseLeave = () => animateTo(REST_ANGLE)
 
   return (
     <m.button
@@ -59,7 +63,7 @@ export default function ContactButton({ onClick, 'aria-current': ariaCurrent }: 
       // Visible label span below carries the accessible name — adding aria-label
       // here would override the visible text and drift if either changes.
       aria-current={ariaCurrent}
-      className="relative inline-flex items-center justify-center w-26 h-11 rounded-pill overflow-visible select-none shrink-0 appearance-none [--ca:62deg]"
+      className="relative inline-flex items-center justify-center w-26 h-11 rounded-pill overflow-visible select-none shrink-0 appearance-none"
     >
       <div className={`${LAYER_CLASS} bg-surface`} />
       {/* Gradient layers fade in on hover via Motion variants */}

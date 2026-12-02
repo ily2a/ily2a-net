@@ -21,7 +21,7 @@ function HeroBackground() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 0.5 }}
       transition={{ duration: 0.5, ease: EASE_OUT }}
-      className="absolute inset-0 w-full h-full"
+      className="absolute inset-0"
     >
       <HeroBg
         gradientColors={HERO_COLORS}
@@ -44,8 +44,7 @@ function HeroBackground() {
           decorative layer (still in the DOM at opacity 0) blocks the canvas from
           receiving pointermove, freezing the spotlight's mouse attraction. */}
       <m.div
-        aria-hidden="true"
-        className="absolute inset-0 w-full h-full pointer-events-none"
+        className="absolute inset-0 pointer-events-none"
         initial={{ opacity: 1 }}
         animate={{ opacity: bgReady ? 0 : 1 }}
         transition={{ duration: 0.24, ease: EASE_OUT }}

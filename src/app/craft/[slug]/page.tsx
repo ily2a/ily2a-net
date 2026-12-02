@@ -245,19 +245,17 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
 
             {/* Cover image */}
             {coverUrl && (
-              <div className="w-full rounded-glass overflow-hidden">
-                <Image
-                  src={coverUrl}
-                  alt={data.coverImage?.alt || data.title}
-                  width={1400}
-                  height={coverHeight}
-                  preload
-                  sizes={ARTICLE_IMAGE_SIZES}
-                  className="w-full h-auto block object-cover"
-                  placeholder={data.coverImage?.lqip ? 'blur' : 'empty'}
-                  blurDataURL={data.coverImage?.lqip}
-                />
-              </div>
+              <Image
+                src={coverUrl}
+                alt={data.coverImage?.alt || data.title}
+                width={1400}
+                height={coverHeight}
+                preload
+                sizes={ARTICLE_IMAGE_SIZES}
+                className="w-full h-auto rounded-glass block img-outline"
+                placeholder={data.coverImage?.lqip ? 'blur' : 'empty'}
+                blurDataURL={data.coverImage?.lqip}
+              />
             )}
 
             {/* Sidebar — mobile only (intentionally duplicated from desktop aside below).

@@ -11,7 +11,7 @@ import { EASE_SCROLL, SCROLL_DURATION } from '@/constants/animations'
 // window.scrollY from competing RAF loops. The latest call wins.
 let current: AnimationPlaybackControls | null = null
 
-export function scrollToY(y: number, prefersReduced = false): void {
+export function scrollToY(y: number, prefersReduced: boolean): void {
   current?.stop()
   current = null
   if (prefersReduced) { window.scrollTo(0, y); return }
@@ -25,7 +25,7 @@ export function scrollToY(y: number, prefersReduced = false): void {
   current = controls
 }
 
-export function scrollToElement(el: Element | null, prefersReduced = false): void {
+export function scrollToElement(el: Element | null, prefersReduced: boolean): void {
   if (!el) return
   scrollToY(el.getBoundingClientRect().top + window.scrollY, prefersReduced)
 }

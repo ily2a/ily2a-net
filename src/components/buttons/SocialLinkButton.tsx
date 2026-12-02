@@ -70,7 +70,7 @@ export default function SocialLinkButton({ network }: { network: keyof typeof NE
       }}
       // Hover is instant (hover restraint, design.md); only press keeps the snap spring.
       transition={state === 'pressed' ? SPRING_SNAP : INSTANT}
-      className="inline-flex items-center justify-center shrink-0 h-11 w-11 rounded-pill border border-transparent"
+      className="inline-flex items-center justify-center shrink-0 size-11 rounded-pill border border-transparent"
     >
       <svg width={size} height={size} viewBox="0 0 24 24" fill={s.iconColor} aria-hidden="true">
         <path d={path} />

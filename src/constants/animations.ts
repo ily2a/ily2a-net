@@ -1,5 +1,5 @@
 // Shared Motion spring configs
-// SPRING_SNAP   — instant button state feedback (hover/press), Apple-style
+// SPRING_SNAP   — press feedback and text-link fades, Apple-style (control hover is INSTANT)
 // SPRING_CURSOR — custom cursor follow; tight tracking with a hint of ease
 // SPRING_ENTRANCE — hero element entrance (slow, weighted)
 // SPRING_NAV    — navbar slide-up entrance

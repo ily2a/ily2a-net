@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, type ReactNode, type TouchEvent } from 'react'
+import { useState, useCallback, type PointerEvent, type ReactNode, type TouchEvent } from 'react'
 import { m } from 'motion/react'
 import Image from 'next/image'
 import { EASE_OUT, STAGGER_PARENT, STAGGER_CHILD, VIEWPORT_ONCE } from '@/constants/animations'
@@ -41,8 +41,15 @@ function SpotlightCard({ children }: { children?: ReactNode }) {
   const { ref, onMouseMove } = useSpotlight()
   const [opacity, setOpacity] = useState(0)
 
-  const handleMouseEnter = useCallback(() => setOpacity(1), [])
-  const handleMouseLeave = useCallback(() => setOpacity(0), [])
+  // Hover is mouse/trackpad only. Pointer events say which input it was; the
+  // mouse events a tap also fires don't, and turned the glow back on after the
+  // finger lifted, leaving it stuck until the next tap elsewhere.
+  const handlePointerEnter = useCallback((e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'touch') setOpacity(1)
+  }, [])
+  const handlePointerLeave = useCallback((e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'touch') setOpacity(0)
+  }, [])
 
   // Touch has no hover; set the spotlight position once from the touch point.
   // e.currentTarget is the card, so no extra ref is needed.
@@ -62,8 +69,8 @@ function SpotlightCard({ children }: { children?: ReactNode }) {
       ref={ref}
       className="cap-card"
       onMouseMove={onMouseMove}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
@@ -108,7 +115,7 @@ function CardHeader({ icon, title, divider }: { icon: string; title: string; div
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
-        <Image src={icon} alt="" aria-hidden="true" width={40} height={40} sizes="40px" className="w-10 h-10 object-contain shrink-0" />
+        <Image src={icon} alt="" aria-hidden="true" width={40} height={40} sizes="40px" className="size-10 object-contain shrink-0" />
         <h3 className="heading-sub text-text-primary">{title}</h3>
       </div>
       <hr className={`h-1.5 border-0 rounded-full bg-linear-to-r ${divider} to-transparent`} aria-hidden="true" />
@@ -182,7 +189,7 @@ export default function CapabilitiesSection() {
                 <ul className="flex flex-wrap gap-2" role="list">
                   {TOOLS.map((tool) => (
                     <li key={tool.name} className={`${TAG_PILL} gap-1.5`}>
-                      <Image src={tool.logo} alt="" aria-hidden="true" width={16} height={16} sizes="16px" className="w-4 h-4 object-contain shrink-0" />
+                      <Image src={tool.logo} alt="" aria-hidden="true" width={16} height={16} sizes="16px" className="size-4 object-contain shrink-0" />
                       {tool.name}
                     </li>
                   ))}

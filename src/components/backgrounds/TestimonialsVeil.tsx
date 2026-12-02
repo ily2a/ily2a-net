@@ -81,8 +81,7 @@ export default function TestimonialsVeil({
   return (
     <div
       ref={containerRef}
-      aria-hidden="true"
-      className="absolute inset-0 w-full h-full"
+      className="absolute inset-0"
     />
   )
 }

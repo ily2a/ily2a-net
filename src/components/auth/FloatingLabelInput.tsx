@@ -9,7 +9,7 @@ const GAP_PAD  = 4
 const LBL_LEFT = 14 // px; FloatingLabel's left-[14px] must match, so it stays px, not a scale step
 const R        = RADII.INPUT
 
-const INPUT_CLS = "text-field-input block w-full rounded-input px-3.5 py-3 outline-none border-0 text-text-primary bg-input-bg"
+const INPUT_CLS = "text-field-input block w-full rounded-input px-3.5 pr-11 py-3 outline-none border-0 text-text-primary bg-input-bg"
 
 interface Dims {
   w: number
@@ -34,7 +34,7 @@ function useDims(ref: RefObject<HTMLElement | null>): Dims {
 
 interface NotchedBorderProps {
   floated: boolean
-  hasError?: boolean
+  hasError: boolean
   focused: boolean
   labelWidth: number
   width: number
@@ -78,9 +78,9 @@ interface FloatingLabelProps {
   htmlFor: string
   labelRef: RefObject<HTMLSpanElement | null>
   floated: boolean
-  hasError?: boolean
+  hasError: boolean
   focused: boolean
-  children?: ReactNode
+  children: ReactNode
 }
 
 function FloatingLabel({ htmlFor, labelRef, floated, hasError, focused, children }: FloatingLabelProps) {
@@ -102,15 +102,15 @@ function FloatingLabel({ htmlFor, labelRef, floated, hasError, focused, children
 
 interface FloatingLabelInputProps {
   id: string
-  label?: ReactNode
-  name?: string
+  label: ReactNode
+  name: string
   type: string
-  value?: string
-  onChange?: ChangeEventHandler<HTMLInputElement>
-  hasError?: boolean
-  errorId?: string
-  autoComplete?: string
-  rightSlot?: ReactNode
+  value: string
+  onChange: ChangeEventHandler<HTMLInputElement>
+  hasError: boolean
+  errorId: string
+  autoComplete: string
+  rightSlot: ReactNode
 }
 
 export function FloatingLabelInput({
@@ -128,13 +128,11 @@ export function FloatingLabelInput({
         id={id} name={name} type={type} value={value} onChange={onChange}
         onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
         autoComplete={autoComplete} placeholder=""
-        className={`${INPUT_CLS} ${rightSlot ? 'pr-11' : ''}`}
+        className={INPUT_CLS}
         aria-invalid={hasError || undefined}
         aria-describedby={hasError ? errorId : undefined}
       />
-      {rightSlot && (
-        <div className="absolute right-3 inset-y-0 flex items-center">{rightSlot}</div>
-      )}
+      <div className="absolute right-3 inset-y-0 flex items-center">{rightSlot}</div>
       <NotchedBorder floated={floated} hasError={hasError} focused={focused} labelWidth={labelWidth} width={wrapDims.w} height={wrapDims.h} />
       <FloatingLabel htmlFor={id} labelRef={labelRef} floated={floated} hasError={hasError} focused={focused}>
         {label}

@@ -42,8 +42,8 @@ describe('scrollToY', () => {
     const second = makeControls()
     mockAnimate.mockReturnValueOnce(first).mockReturnValueOnce(second)
 
-    scrollMod.scrollToY(100)
-    scrollMod.scrollToY(200)
+    scrollMod.scrollToY(100, false)
+    scrollMod.scrollToY(200, false)
 
     expect(first.stop).toHaveBeenCalledTimes(1)
     expect(second.stop).not.toHaveBeenCalled()
@@ -56,8 +56,8 @@ describe('scrollToY', () => {
       .mockImplementationOnce((_a: unknown, _b: unknown, opts: MockControls['opts']) => { first.opts = opts; return first })
       .mockImplementationOnce((_a: unknown, _b: unknown, opts: MockControls['opts']) => { second.opts = opts; return second })
 
-    scrollMod.scrollToY(100)
-    scrollMod.scrollToY(200)
+    scrollMod.scrollToY(100, false)
+    scrollMod.scrollToY(200, false)
     // first's onComplete fires after second has already taken over — must NOT
     // reset `current`, otherwise an in-flight scroll would lose its handle.
     first.opts?.onComplete()
@@ -71,7 +71,7 @@ describe('scrollToY', () => {
 
 describe('scrollToElement', () => {
   it('does nothing when element is falsy', () => {
-    scrollMod.scrollToElement(null)
+    scrollMod.scrollToElement(null, false)
     expect(mockAnimate).not.toHaveBeenCalled()
     expect(window.scrollTo).not.toHaveBeenCalled()
   })
