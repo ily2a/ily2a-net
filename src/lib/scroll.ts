@@ -27,5 +27,9 @@ export function scrollToY(y: number, prefersReduced: boolean): void {
 
 export function scrollToElement(el: Element | null, prefersReduced: boolean): void {
   if (!el) return
-  scrollToY(el.getBoundingClientRect().top + window.scrollY, prefersReduced)
+  // Land where a native #hash jump would: short of the target by its
+  // scroll-margin-top (scroll-mt-4 on the case-study headings), not flush
+  // with the top edge. Elements without one are unaffected.
+  const margin = parseFloat(window.getComputedStyle(el).scrollMarginTop) || 0
+  scrollToY(el.getBoundingClientRect().top + window.scrollY - margin, prefersReduced)
 }

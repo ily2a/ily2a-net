@@ -2,9 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { m, useSpring, AnimatePresence } from 'motion/react'
+import { usePathname } from 'next/navigation'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { SPRING_CURSOR, SPRING_SNAP } from '@/constants/animations'
 import { FINE_POINTER_QUERY, RADII } from '@/constants/tokens'
+import { isStudioPath } from '@/lib/studio'
 
 // Any element can opt into the expanded cursor label by declaring
 // data-cursor-label="…" — an explicit contract instead of reaching into a
@@ -15,7 +18,11 @@ const IFRAME_IDLE_MS = 80
 
 export default function SmoothCursor() {
   const prefersReduced = usePrefersReducedMotion()
-  const [isEnabled,  setIsEnabled]  = useState(false)
+  const finePointer    = useMediaQuery(FINE_POINTER_QUERY)
+  const pathname       = usePathname()
+  // On for pointer-capable desktops only, and not in the embedded Studio:
+  // it's a tool with its own cursors.
+  const isEnabled      = finePointer && !prefersReduced && !isStudioPath(pathname)
   const [isVisible,  setIsVisible]  = useState(false)
   const [isHovering, setIsHovering] = useState(false)
   const [hoverLabel, setHoverLabel] = useState('')
@@ -28,28 +35,11 @@ export default function SmoothCursor() {
   const cursorX = useSpring(0, SPRING_CURSOR)
   const cursorY = useSpring(0, SPRING_CURSOR)
 
-  // Enable only on pointer-capable desktops
-  useEffect(() => {
-    const mq = window.matchMedia(FINE_POINTER_QUERY)
-    const update = () => {
-      setIsEnabled(mq.matches)
-      if (!mq.matches) {
-        hasShown.current = false
-        setIsVisible(false)
-      }
-    }
-    // Must sync after mount — matchMedia can't be read during SSR render.
-    // react-doctor-disable-next-line react-doctor/no-initialize-state
-    update()
-    mq.addEventListener('change', update)
-    return () => mq.removeEventListener('change', update)
-  }, [])
-
-  // Effect intentionally re-subscribes only on isEnabled/prefersReduced; the
+  // Effect intentionally re-subscribes only on isEnabled; the
   // listeners read live state through refs. See the eslint-disable on the deps below.
   // react-doctor-disable-next-line react-doctor/exhaustive-deps
   useEffect(() => {
-    if (!isEnabled || prefersReduced) return
+    if (!isEnabled) return
 
     // Set hover state from whatever element is (or isn't) a cursor target.
     const setHoverFromTarget = (el: HTMLElement | null) => {
@@ -145,18 +135,21 @@ export default function SmoothCursor() {
       window.removeEventListener('blur',        onBlur)
       if (scrollRaf.current) cancelAnimationFrame(scrollRaf.current)
       window.clearTimeout(idleTimer.current)
+      // Switched off (mouse gone, Studio opened): start hidden if it comes
+      // back, since the old position is stale until the next pointermove.
+      hide()
     }
   // cursorX/cursorY are stable spring objects — excluding them from deps is intentional
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isEnabled, prefersReduced]) // react-doctor-disable-line react-doctor/exhaustive-deps
+  }, [isEnabled]) // react-doctor-disable-line react-doctor/exhaustive-deps
 
   useEffect(() => {
-    if (!isEnabled || prefersReduced) return
+    if (!isEnabled) return
     document.body.classList.add('smooth-cursor-active')
     return () => document.body.classList.remove('smooth-cursor-active')
-  }, [isEnabled, prefersReduced])
+  }, [isEnabled])
 
-  if (!isEnabled || prefersReduced) return null
+  if (!isEnabled) return null
 
   return (
     <m.div

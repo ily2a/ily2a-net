@@ -4,7 +4,7 @@
 // decisions made in JS.
 //
 // Mirrored: BACKGROUND, AMETHYST, every fixed --radius-* (RADII) and every
-// --breakpoint-* (BREAKPOINTS). MASK_BLACK and FINE_POINTER_QUERY are JS-only.
+// --breakpoint-* (BREAKPOINTS). MASK_BLACK and the *_QUERY media queries are JS-only.
 // Other --color-* tokens stay CSS-only. src/constants/__tests__/tokens.test.ts
 // fails on any drift.
 
@@ -47,6 +47,7 @@ export const RADII = {
 // its hover layout; the `mouse:` variant in globals.css and useIsTouch()
 // (hooks/useIsTouch.ts) are the same test.
 export const FINE_POINTER_QUERY = '(any-hover: hover) and (any-pointer: fine)'
+export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
 // ─── Breakpoints (px) ────────────────────────────────────────────
 // For layout decisions made in JS rather than purely in CSS variants: the

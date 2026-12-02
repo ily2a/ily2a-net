@@ -17,6 +17,7 @@ beforeEach(async () => {
   globalThis.window = {
     scrollY: 0,
     scrollTo: vi.fn(),
+    getComputedStyle: () => ({ scrollMarginTop: '0px' }),
   } as unknown as Window & typeof globalThis
   scrollMod = await import('../scroll')
 })
@@ -61,10 +62,39 @@ describe('scrollToY', () => {
     // first's onComplete fires after second has already taken over — must NOT
     // reset `current`, otherwise an in-flight scroll would lose its handle.
     first.opts?.onComplete()
-    // second.onStop should still be wired against its own controls
-    expect(second.opts).toBeDefined()
-    // second.onComplete then resets current cleanly
-    expect(() => second.opts?.onComplete()).not.toThrow()
+    // `current` is still second, so the next scroll stops it. Without the
+    // guard, `current` would be null here and second would keep running.
+    mockAnimate.mockImplementationOnce(() => makeControls())
+    scrollMod.scrollToY(300, false)
+    expect(second.stop).toHaveBeenCalledTimes(1)
+  })
+
+  it('onStop only nulls `current` when current still equals the issuing controller', () => {
+    const first = makeControls()
+    const second = makeControls()
+    mockAnimate
+      .mockImplementationOnce((_a: unknown, _b: unknown, opts: MockControls['opts']) => { first.opts = opts; return first })
+      .mockImplementationOnce((_a: unknown, _b: unknown, opts: MockControls['opts']) => { second.opts = opts; return second })
+
+    scrollMod.scrollToY(100, false)
+    scrollMod.scrollToY(200, false)
+    // first's stop() (called by the second scroll) fires its onStop late.
+    first.opts?.onStop()
+    mockAnimate.mockImplementationOnce(() => makeControls())
+    scrollMod.scrollToY(300, false)
+    expect(second.stop).toHaveBeenCalledTimes(1)
+  })
+
+  it('a finished scroll clears `current`, so the next one has nothing to stop', () => {
+    const first = makeControls()
+    mockAnimate
+      .mockImplementationOnce((_a: unknown, _b: unknown, opts: MockControls['opts']) => { first.opts = opts; return first })
+      .mockImplementationOnce(() => makeControls())
+
+    scrollMod.scrollToY(100, false)
+    first.opts?.onComplete()
+    scrollMod.scrollToY(200, false)
+    expect(first.stop).not.toHaveBeenCalled()
   })
 
 })
@@ -84,5 +114,14 @@ describe('scrollToElement', () => {
     scrollMod.scrollToElement(el, false)
     // animate() called with from=50, to=200+50=250
     expect(mockAnimate).toHaveBeenCalledWith(50, 250, expect.any(Object))
+  })
+
+  it("stops short by the target's scroll-margin-top, like a native #hash jump", () => {
+    mockAnimate.mockReturnValueOnce(makeControls())
+    window.scrollY = 50
+    window.getComputedStyle = (() => ({ scrollMarginTop: '40px' })) as unknown as typeof window.getComputedStyle
+    const el = { getBoundingClientRect: () => ({ top: 200 }) } as unknown as Element
+    scrollMod.scrollToElement(el, false)
+    expect(mockAnimate).toHaveBeenCalledWith(50, 210, expect.any(Object))
   })
 })

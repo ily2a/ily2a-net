@@ -190,7 +190,9 @@ const HeroBg = ({
       const y = (rect.height - (e.clientY - rect.top)) * scale
       mouseTargetRef.current = [x, y]
     }
-    canvas.addEventListener('pointermove', onPointerMove)
+    // On window, not the canvas: the hero's text and buttons sit above the
+    // canvas, so it never sees the pointer while it's over them.
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
 
     // Page scroll changes the canvas's viewport rect without resizing it, so the
     // ResizeObserver-driven resize() never refreshes canvasRectRef. Without this,
@@ -255,7 +257,7 @@ const HeroBg = ({
         paintFrame()
       },
       dispose() {
-        canvas.removeEventListener('pointermove', onPointerMove)
+        window.removeEventListener('pointermove', onPointerMove)
         window.removeEventListener('scroll', onScroll)
         if (canvas.parentElement === container) container.removeChild(canvas)
         program.remove()

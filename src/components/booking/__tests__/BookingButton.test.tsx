@@ -4,6 +4,7 @@ import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
 import { render, screen, cleanup, fireEvent, act, waitFor } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import BookingButton from '@/components/booking/BookingButton'
+import { CAL_BOOKING_URL } from '@/constants/site'
 
 // Strip Motion: m.* -> the underlying tag. AnimatePresence keeps the last
 // child while `open` is false, which is the exit window where a reused iframe
@@ -49,9 +50,28 @@ beforeAll(() => {
 
 afterEach(() => { cleanup() })
 
-const bookButton = () => screen.getByRole('button', { name: 'Book a call' })
+const bookButton = () => screen.getByRole('link', { name: 'Book a call' })
 
 describe('BookingButton', () => {
+  it('server-renders a real link to the booking page', () => {
+    const html = renderToString(React.createElement(BookingButton))
+    expect(html).toContain(`href="${CAL_BOOKING_URL}"`)
+    expect(html).toContain('aria-haspopup="dialog"')
+  })
+
+  it('leaves modified clicks to the browser and keeps the dialog closed', () => {
+    render(React.createElement(BookingButton))
+    // Runs after React's root listener: records whether BookingButton
+    // cancelled the click, then cancels it so jsdom doesn't try to navigate.
+    let cancelled: boolean | null = null
+    const record = (e: Event) => { cancelled = e.defaultPrevented; e.preventDefault() }
+    document.addEventListener('click', record)
+    fireEvent.click(bookButton(), { metaKey: true })
+    document.removeEventListener('click', record)
+    expect(cancelled).toBe(false)
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
   it('omits the dialog portal from the server render', () => {
     // useSyncExternalStore's server snapshot is false, so createPortal never
     // runs during SSR and the Cal.com dialog is absent from the HTML.

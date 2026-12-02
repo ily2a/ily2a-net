@@ -97,7 +97,7 @@ src/
 │   ├── loading.tsx       # Loading UI
 │   ├── not-found.tsx     # 404 page
 │   ├── manifest.ts       # Web app manifest (/manifest.webmanifest)
-│   ├── sitemap.ts        # Dynamic sitemap
+│   ├── sitemap.ts        # Sitemap (prerendered; the publish webhook refreshes it)
 │   ├── craft/            # Project gallery + dynamic case study pages
 │   ├── api/
 │   │   ├── revalidate/   # On-demand ISR revalidation webhook
@@ -149,7 +149,8 @@ npx sanity@latest schema deploy
 GROQ queries live in [src/sanity/lib/queries.ts](src/sanity/lib/queries.ts). Content is read through two helpers in [src/sanity/lib/live.ts](src/sanity/lib/live.ts), and picking the right one matters:
 
 - **`sanityFetch` / `fetchSanityList`** — request-time. Backed by next-sanity's `defineLive`, which calls `draftMode()` internally for live preview. Use these from page components, `generateMetadata`, and route handlers — anywhere that runs inside a render/request context. `<SanityLive />` is mounted in the root layout in **development only** (it forces dynamic rendering); production content updates go through the ISR webhook.
-- **`fetchSanityListStatic`** — build-time. Queries the plain published client directly. Use this from `generateStaticParams` and `sitemap`, which run at build with **no request**: calling the live fetch there throws `next-dynamic-api-wrong-context` because `draftMode()` isn't available. Don't reach for the live fetch in those functions.
+- **`fetchSanityListStatic`** — build-time. Queries the plain published client directly. Use this from `generateStaticParams` and `sitemap`, which run at build with **no request**: calling the live fetch there throws `next-dynamic-api-wrong-context` because `draftMode()` isn't available. Don't reach for the live fetch in those functions. Its requests carry the same `sanity` cache tag, so the publish webhook refreshes the sitemap along with the pages.
+- **`SanityImage`** ([src/sanity/lib/SanityImage.tsx](src/sanity/lib/SanityImage.tsx)) — `next/image` with Sanity's image CDN as the loader. Pass `urlFor(image).url()` (no width: the loader sets `w`, `q`, `fit=max`, `auto=format` per srcset width), so images come straight from the original upload at every DPR. Use it for every Sanity image; `next.config.ts` has no `remotePatterns`, so the default optimizer would reject `cdn.sanity.io`.
 
 ## Components
 
@@ -183,11 +184,11 @@ GROQ queries live in [src/sanity/lib/queries.ts](src/sanity/lib/queries.ts). Con
 - **TestimonialsButton** — hero CTA that smooth-scrolls to the testimonials section
 
 **Booking** (`components/booking/`)
-- **BookingButton** — opens the Cal.com booking page in a dialog (a plain iframe; the page's theme comes from the Cal.com account settings); owns the open/close orchestration, scroll-lock, focus trap, dynamic iframe height, and a 15 s load-timeout fallback that surfaces an "open in new tab" link if the embed fails. Each open remounts the iframe (`iframeKey`) so a reopen during the exit animation still gets a fresh `onLoad`. Cal.com `postMessage` close/height events are parsed via [cal-embed-message.ts](src/lib/cal-embed-message.ts) (`fullType` from the current embed SDK and legacy `type` payloads)
+- **BookingButton** — a link to the Cal.com booking page (in the server HTML; modified clicks open it in a new tab) that a plain click opens in a dialog (a plain iframe; the page's theme comes from the Cal.com account settings); owns the open/close orchestration, scroll-lock, focus trap, dynamic iframe height, and a 15 s load-timeout fallback that surfaces an "open in new tab" link if the embed fails. Each open remounts the iframe (`iframeKey`) so a reopen during the exit animation still gets a fresh `onLoad`. Cal.com `postMessage` close/height events are parsed via [cal-embed-message.ts](src/lib/cal-embed-message.ts) (`fullType` from the current embed SDK and legacy `type` payloads)
 - **BookingDialog** — presentational booking dialog (backdrop, framed card, spinner / error fallback, Cal.com iframe); render-only, portaled by BookingButton
 
 **Visual Effects**
-- **SmoothCursor** — custom cursor with tight spring tracking (`SPRING_CURSOR`); expands to a labeled pill on `data-cursor-label` hover (desktop pointer only; off when `prefers-reduced-motion`)
+- **SmoothCursor** — custom cursor with tight spring tracking (`SPRING_CURSOR`); expands to a labeled pill on `data-cursor-label` hover (desktop pointer only; off when `prefers-reduced-motion` and in the embedded Studio)
 - **SpotlightLayer** — radial-gradient overlay painted at the `--mx` / `--my` position that `useSpotlight` tracks; the visual half of the cursor-spotlight effect, co-located so the gradient radius/color live in one place (shared by SpotlightButton, BackToTop, …)
 - **HeroBg** — WebGL (OGL) shader background for the hero section; DPR capped at 1.5 for mobile INP. A CSS gradient placeholder shows until the canvas paints its first frame (`onFirstFrame`), then crossfades out — avoids a late background pop-in on cold load and stays visible as a fallback if WebGL never renders
 - **ContactBg** — WebGL (OGL) aurora-style background inside the contact card
@@ -198,11 +199,11 @@ GROQ queries live in [src/sanity/lib/queries.ts](src/sanity/lib/queries.ts). Con
 
 **Utility**
 - **MotionProvider** — wraps the app with Motion `LazyMotion` + `domAnimation` (import `m` from `motion/react`, not the full `motion` export)
-- **SpeedInsightsWrapper** — client wrapper for Vercel Speed Insights that strips `/studio` routes from reporting
+- **SpeedInsightsWrapper** / **AnalyticsWrapper** — client wrappers for Vercel Speed Insights and Web Analytics that drop `/studio` routes from reporting (`dropStudioEvents` in [studio.ts](src/lib/studio.ts))
 - **PasswordGate** — client overlay for protected case studies (`sessionStorage` re-locks on tab close). Soft security only: the page HTML still renders server-side; this is intentional, not access control
 - **PortableTextComponents** — Portable Text renderer components for Sanity rich-text fields
 - **PortableTextLink** — animated external link used inside Portable Text; renders an external-link icon and an SR-only ", opens in new tab" announcement
-- **TableOfContents** — in-page navigation for long case studies
+- **TableOfContents** — in-page navigation for long case studies; a click smooth-scrolls, writes the `#hash` (`replaceState`) and moves focus to the heading (`tabIndex={-1}`). The current item is the last heading within 96px of the top (lowest one in the top half at the page bottom); a clicked item stays current until the visitor scrolls
 - **ScrollToSection** — handles `?scrollTo=<section>` deep links on the home page with a smooth scroll (respects `prefers-reduced-motion`)
 - **CloseButton** — reusable modal/overlay close button
 - **SilentErrorBoundary** — renders nothing when a decorative subtree throws (cursor, nav, analytics, live preview, contact). Page errors go to `src/app/error.tsx`, whose "Try again" calls Next's `retry()` to re-fetch the failed segment
@@ -237,9 +238,10 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 
 - **useWindowWidth** — reactive window width for responsive logic in JS
 - **useButtonState** — default / hover / pressed state for the icon and nav buttons; a tap on touch never leaves them stuck in hover
+- **useMediaQuery** — live `matchMedia(query).matches` via `useSyncExternalStore`; returns `serverValue` (default false) on the server and while hydrating. The hooks below and `LiveDemo` are built on it
 - **useIsTouch** — true when there's no mouse or trackpad (the `mouse:` variant's test in JS); picks touch press feedback by input, not width
-- **usePrefersReducedMotion** — reads `prefers-reduced-motion` media query
-- **useHeroIntroPlayed** — session flag to skip hero entrance animation after first load
+- **usePrefersReducedMotion** — `useMediaQuery(REDUCED_MOTION_QUERY)`
+- **useHeroIntroPlayed** — session flag to skip the hero entrance after the visitor has seen it; only `HeroSection` sets it (`markHeroIntroPlayed`), so landing on a case study first still gets the intro
 - **useActiveSection** — tracks which home-page section is in the viewport for nav highlighting
 - **useWebGLBackground** — shared lifecycle for the OGL backgrounds: pauses the RAF loop when the canvas is off-screen, the tab is hidden, or a modal covers it; honours `prefers-reduced-motion` (one static frame); and rebuilds cleanly on GL context loss/restore. Each background supplies a `setup(container)` that returns its renderer hooks (typed as `WebGLBackgroundContext`)
 - **useSpotlight** — RAF-throttled pointer tracker that writes `--mx` / `--my` CSS variables on the target element, used by buttons that paint a radial spotlight at the cursor and by the capability cards
@@ -251,7 +253,7 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 - **json-ld.ts** — safe JSON-LD serialiser for `<script>` injection
 - **modal-store.ts** — framework-agnostic singleton (no React) tracking whether any blocking modal is open via `pushModalOpen` / `popModalOpen`; WebGL backgrounds subscribe imperatively (`subscribeToModalOpen` / `getModalOpen`) to pause their RAF loops while occluded
 - **portable-text.ts** — pure helpers (`toId`, `dedupeIds`, `blockText`) for Portable Text content, server-safe
-- **scroll.ts** — Motion-based smooth-scroll helper (`animate` from `motion/react`). Holds a module-level controller and stops any in-flight animation before starting a new one, so concurrent calls (rapid nav clicks, ToC + BackToTop overlap) don't fight for `window.scrollY`. Respects `prefers-reduced-motion`
+- **scroll.ts** — Motion-based smooth-scroll helper (`animate` from `motion/react`). Holds a module-level controller and stops any in-flight animation before starting a new one, so concurrent calls (rapid nav clicks, ToC + BackToTop overlap) don't fight for `window.scrollY`. Respects `prefers-reduced-motion`, and `scrollToElement` stops short by the target's `scroll-margin-top` (as a native `#hash` jump does)
 - **cal-embed-message.ts** — parses Cal.com embed `postMessage` payloads (`CAL::__closeIframe`, `CAL::__dimensionChanged`, plus legacy `type` names) for BookingButton
 
 ## Deployment
@@ -284,7 +286,7 @@ The route uses constant-time secret comparison, a pre-auth IP limit (120/hr), an
 
 ## Tests
 
-Vitest is configured with the `node` environment by default ([vitest.config.ts](vitest.config.ts)). Tests live next to the code they cover under `__tests__/` folders:
+Vitest is configured with the `node` environment by default ([vitest.config.mts](vitest.config.mts)). Tests live next to the code they cover under `__tests__/` folders:
 
 - `src/app/api/__tests__/revalidate.test.ts`
 - `src/app/api/__tests__/unlock.test.ts`
@@ -302,11 +304,11 @@ Vitest is configured with the `node` environment by default ([vitest.config.ts](
 - `src/components/booking/__tests__/BookingButton.test.tsx`
 - `src/demos/bare-planner/__tests__/data.test.ts`
 
-Components/hooks that need a DOM should add `// @vitest-environment jsdom` at the top of the test file — the default `node` environment stays fast for helper-level unit tests. Vitest 5 uses Vite’s Oxc JSX transform (`oxc.jsx.runtime: 'automatic'` in [vitest.config.ts](vitest.config.ts)).
+Components/hooks that need a DOM should add `// @vitest-environment jsdom` at the top of the test file — the default `node` environment stays fast for helper-level unit tests. Vitest 5 uses Vite’s Oxc JSX transform (`oxc.jsx.runtime: 'automatic'` in [vitest.config.mts](vitest.config.mts)).
 
 ## SEO
 
-- **Sitemap** — App Router [src/app/sitemap.ts](src/app/sitemap.ts); pulls case study slugs from Sanity via `fetchSanityListStatic`
+- **Sitemap** — App Router [src/app/sitemap.ts](src/app/sitemap.ts); pulls case study slugs from Sanity via `fetchSanityListStatic`; prerendered, and refreshed when the publish webhook revalidates the `sanity` tag
 - **robots.txt** — static, lives at [public/robots.txt](public/robots.txt) (sitemap URL hardcoded to production `ily2a.net`)
 - **JSON-LD** — root `WebSite` + `Person` from [src/app/layout.tsx](src/app/layout.tsx) (`SITE_BRAND` / `SITE_NAME`, `sameAs` LinkedIn + X); case studies also emit `CreativeWork` on [craft/[slug]](src/app/craft/[slug]/page.tsx)
 - **OG image** — site default [public/og-image.jpg](public/og-image.jpg) (`OG_IMAGE` in site.ts); case studies prefer the Sanity cover (1200×630) with that file as fallback

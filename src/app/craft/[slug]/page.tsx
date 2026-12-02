@@ -1,6 +1,6 @@
 import { cache, type ElementType } from 'react'
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import SanityImage from '@/sanity/lib/SanityImage'
 import { notFound } from 'next/navigation'
 import HomeButton from '@/components/buttons/HomeButton'
 import ViewAllProjectsButton from '@/components/buttons/ViewAllProjectsButton'
@@ -123,7 +123,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
   if (!data) notFound()
 
   const coverUrl = data.coverImage
-    ? urlFor(data.coverImage).width(1400).auto('format').url()
+    ? urlFor(data.coverImage).url()
     : null
   // Match the height attribute to the ratio the CDN actually delivers so the
   // reserved space is correct and the cover (the page's LCP element) never
@@ -245,7 +245,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
 
             {/* Cover image */}
             {coverUrl && (
-              <Image
+              <SanityImage
                 src={coverUrl}
                 alt={data.coverImage?.alt || data.title}
                 width={1400}
@@ -267,11 +267,11 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
             </div>
 
             {/* Body */}
-            <div className="flex flex-col gap-10">
+            <div className="flex flex-col gap-7">
 
               {contextSections.map(({ label, content }) => (
                 <section key={label} className="flex flex-col gap-3.5">
-                  <h2 id={toId(label)} className="heading-2 text-brand scroll-mt-10">{label}</h2>
+                  <h2 id={toId(label)} tabIndex={-1} className="heading-2 text-brand scroll-mt-4">{label}</h2>
                   <div className="flex flex-col gap-2.5">
                     <PortableText value={content} components={ptSection} />
                   </div>
@@ -286,7 +286,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
 
               {figmaEmbedUrl && (
                 <div className="flex flex-col gap-3">
-                  <h2 id={prototypeId} className="text-overline text-brand scroll-mt-10">
+                  <h2 id={prototypeId} tabIndex={-1} className="text-overline text-brand scroll-mt-4">
                     Prototype
                   </h2>
                   <div className="relative w-full aspect-video rounded-glass overflow-hidden border border-glass-border shadow-elevated">

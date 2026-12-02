@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import SanityImage from '@/sanity/lib/SanityImage'
 import type { ReactNode } from 'react'
 import type {
   PortableTextComponents,
@@ -97,13 +97,13 @@ export function makePtBody(headingIdMap: Record<string, string>): PortableTextCo
     block: {
       ...ptBase.block,
       h1: ({ children, value }: PortableTextComponentProps<PortableTextBlock>) => (
-        <h2 id={getId(value)} className="heading-display text-brand scroll-mt-10">{children}</h2>
+        <h2 id={getId(value)} tabIndex={-1} className="heading-display text-brand scroll-mt-4">{children}</h2>
       ),
       h2: ({ children, value }: PortableTextComponentProps<PortableTextBlock>) => (
-        <h2 id={getId(value)} className="heading-2 text-brand scroll-mt-10">{children}</h2>
+        <h2 id={getId(value)} tabIndex={-1} className="heading-2 text-brand scroll-mt-4">{children}</h2>
       ),
       h3: ({ children, value }: PortableTextComponentProps<PortableTextBlock>) => (
-        <h3 id={getId(value)} className="heading-article text-brand scroll-mt-10">{children}</h3>
+        <h3 id={getId(value)} tabIndex={-1} className="heading-article text-brand scroll-mt-4">{children}</h3>
       ),
       blockquote: ({ children }: { children?: ReactNode }) => (
         <blockquote className="border-l-2 border-brand pl-5 text-text-primary text-blockquote">
@@ -115,13 +115,13 @@ export function makePtBody(headingIdMap: Record<string, string>): PortableTextCo
     marks: ptBase.marks,
     types: {
       image: ({ value }: PortableTextTypeComponentProps<CaseStudyImageValue>) => {
-        const url = urlFor(value).width(1200).auto('format').url()
+        const url = urlFor(value).url()
         // Reserve space at the image's real delivered ratio (crop-aware) so
         // non-16:9 uploads don't shift the article when they load.
         const height = displayHeightFor(value, value.dimensions, 1200, 675)
         return (
           <figure className="flex flex-col gap-2.5 w-full">
-            <Image
+            <SanityImage
               src={url}
               alt={value.alt || value.caption || ''}
               width={1200}

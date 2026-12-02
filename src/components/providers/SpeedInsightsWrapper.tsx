@@ -1,19 +1,10 @@
 'use client'
 
 import { SpeedInsights } from '@vercel/speed-insights/next'
-import type { ComponentProps } from 'react'
+import { dropStudioEvents } from '@/lib/studio'
 
-type BeforeSend = NonNullable<ComponentProps<typeof SpeedInsights>['beforeSend']>
-
-const beforeSend: BeforeSend = (event) => {
-  try {
-    const { pathname } = new URL(event.url)
-    return pathname.startsWith('/studio') ? null : event
-  } catch {
-    return event
-  }
-}
-
+// Client wrapper so beforeSend (a function) can be passed: Studio routes are
+// dropped from reporting, as in AnalyticsWrapper.
 export default function SpeedInsightsWrapper() {
-  return <SpeedInsights beforeSend={beforeSend} />
+  return <SpeedInsights beforeSend={dropStudioEvents} />
 }

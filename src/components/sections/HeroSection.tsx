@@ -1,11 +1,11 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { m } from 'motion/react'
 import BookingButton from '@/components/booking/BookingButton'
 import TestimonialsButton from '@/components/buttons/TestimonialsButton'
 import TextReveal from '@/components/effects/TextReveal'
-import { useHeroIntroPlayed } from '@/hooks/useHeroIntroPlayed'
+import { markHeroIntroPlayed, useHeroIntroPlayed } from '@/hooks/useHeroIntroPlayed'
 import { AMETHYST } from '@/constants/tokens'
 import HeroBg from '@/components/backgrounds/HeroBg'
 import { HERO_SUBTITLE_DELAY, EASE_OUT } from '@/constants/animations'
@@ -40,9 +40,8 @@ function HeroBackground() {
       {/* Gradient placeholder sits ON TOP of the canvas as a normal-alpha
           overlay (not a lighten backdrop) so it crossfades away to reveal the
           canvas without the additive brightness spike that caused a load flash.
-          pointer-events-none so it never intercepts the mouse — otherwise this
-          decorative layer (still in the DOM at opacity 0) blocks the canvas from
-          receiving pointermove, freezing the spotlight's mouse attraction. */}
+          pointer-events-none so this decorative layer (still in the DOM at
+          opacity 0) never takes the pointer. */}
       <m.div
         className="absolute inset-0 pointer-events-none"
         initial={{ opacity: 1 }}
@@ -59,6 +58,9 @@ function HeroBackground() {
 
 export default function HeroSection({ children }: { children?: ReactNode }) {
   const introPlayed = useHeroIntroPlayed()
+  // Only reaching the hero counts as seeing its intro: a visitor who lands on
+  // a case study first still gets it the first time they come home.
+  useEffect(() => { markHeroIntroPlayed() }, [])
 
   return (
     <section id="hero" tabIndex={-1} className="relative h-screen">

@@ -328,8 +328,10 @@ reach for these before authoring a new transition.
   Longer Motion tweens are fine for section entrances/exits (hero crossfade,
   password-gate leave ~0.4–0.5s).
 - **Hero entrance choreography** (seconds, timed to `TextReveal` at 0.06s/word):
-  subtitle `1.2`, CTA buttons `2.0`, navbar `2.4`. Plays once per session
-  (`useHeroIntroPlayed`).
+  subtitle `1.2`, CTA buttons `2.0`, navbar `2.4`. Plays once per session, the
+  first time the visitor reaches the hero (`useHeroIntroPlayed`; only
+  `HeroSection` marks it, so arriving on a case study first doesn't use it up).
+  On other pages the navbar slides up on the first page of a visit only.
 
 ---
 
@@ -387,6 +389,7 @@ only on `(any-hover: hover) and (any-pointer: fine)` devices) and follows the
 pointer via `useSpring` + `SPRING_CURSOR`. Position updates drive the springs
 directly on `pointermove` (no RAF batching) so tracking stays tight. Hover
 morph, click press (`scale: 0.96`), and label enter/exit all reuse `SPRING_SNAP`.
+It's off in the embedded Sanity Studio (`/studio`), which keeps its own cursors.
 
 Any element can opt into the expanded pill + label by setting
 `data-cursor-label="…"` (e.g. `ProjectCard` → `"View project"`). Scroll
@@ -429,7 +432,9 @@ Fixed overlays stack in this order, lowest first. Keep new layers on these steps
   (text links, ToC) get a 4px ring from a `@layer base` rule. Keep that rule in the
   base layer: unlayered, it overrides every `rounded-*` utility while focused.
   Sections that receive programmatic focus from the floating nav use an inset
-  ring (`outline-offset: -4px`) so it doesn't extend off-screen. Inside a live
+  ring (`outline-offset: -4px`) so it doesn't extend off-screen. A ToC link moves
+  focus to its heading (`tabIndex={-1}`), so keyboard users see the ring land
+  there; mouse clicks show none (`:focus-visible`). Inside a live
   demo (`.demo-scope`) the ring takes that demo's `--demo-accent` colour.
 - **Inputs deliberately suppress the native focus ring** (`outline: none` on
   `:focus-visible`) — focus is instead indicated by the animated SVG

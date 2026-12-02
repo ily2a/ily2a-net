@@ -1,6 +1,6 @@
 'use client'
 
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { m, useAnimate, useInView } from 'motion/react'
 import { DEMO_CATALOG, isDemoId, type DemoDevice, type DemoMeta } from '@/demos/catalog'
 import { DEMO_COMPONENTS } from '@/demos/registry'
@@ -8,6 +8,7 @@ import { DeviceFrame } from '@/demos/DeviceFrames'
 import SilentErrorBoundary from '@/components/errors/SilentErrorBoundary'
 import { EASE_OUT, SPRING_SNAP } from '@/constants/animations'
 import { BREAKPOINTS, FINE_POINTER_QUERY } from '@/constants/tokens'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 
 interface LiveDemoProps {
   demo?: string
@@ -17,27 +18,12 @@ interface LiveDemoProps {
 // Below the tab breakpoint a 1440px web page would be too small to use, so
 // a demo built for both frames shows its phone layout there, with no switch.
 const NARROW = `(max-width: ${BREAKPOINTS.TAB - 1}px)`
-const subscribeNarrow = (onChange: () => void) => {
-  const mql = window.matchMedia(NARROW)
-  mql.addEventListener('change', onChange)
-  return () => mql.removeEventListener('change', onChange)
-}
-const getNarrow = () => window.matchMedia(NARROW).matches
 
 // Full screen is for phones only: narrow, and touch rather than a mouse.
 // With a mouse the custom cursor is on, and a full-screen demo would cover
 // it. It also needs the Popover API (iOS 17+), which lifts the frame above
 // the page.
-const subscribePhone = (onChange: () => void) => {
-  const lists = [window.matchMedia(NARROW), window.matchMedia(FINE_POINTER_QUERY)]
-  lists.forEach(mql => mql.addEventListener('change', onChange))
-  return () => lists.forEach(mql => mql.removeEventListener('change', onChange))
-}
-const getPhone = () =>
-  getNarrow() && !window.matchMedia(FINE_POINTER_QUERY).matches && 'showPopover' in HTMLElement.prototype
-
-// The server renders the wide layout without full screen; phones switch on hydration.
-const getOnServer = () => false
+const SUPPORTS_POPOVER = typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype
 
 /** Four corner arrows pointing out. */
 const EXPAND_ICON = (
@@ -90,8 +76,10 @@ function DeviceSwitch({ value, onChange }: { value: DemoDevice; onChange: (devic
 export default function LiveDemo({ demo, caption }: LiveDemoProps) {
   const ref = useRef<HTMLElement>(null)
   const inView = useInView(ref, { once: true, margin: '600px 0px' })
-  const narrow = useSyncExternalStore(subscribeNarrow, getNarrow, getOnServer)
-  const onPhone = useSyncExternalStore(subscribePhone, getPhone, getOnServer)
+  // The server renders the wide layout without full screen; phones switch on hydration.
+  const narrow      = useMediaQuery(NARROW)
+  const finePointer = useMediaQuery(FINE_POINTER_QUERY, true)
+  const onPhone     = narrow && !finePointer && SUPPORTS_POPOVER
   const [picked, setPicked] = useState<DemoDevice>('browser')
   const [fullscreen, setFullscreen] = useState(false)
   const [frameRef, animate] = useAnimate<HTMLDivElement>()

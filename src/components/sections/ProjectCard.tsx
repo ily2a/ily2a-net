@@ -2,7 +2,7 @@
 
 import { memo, type SyntheticEvent } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import SanityImage from '@/sanity/lib/SanityImage'
 import { m, type Variants } from 'motion/react'
 import type { SanityImageObject } from '@sanity/image-url'
 import { urlFor } from '@/sanity/lib/image'
@@ -61,7 +61,7 @@ const hoverImgVariants: Variants = {
   hover: { opacity: 1, transition: { duration: 0.3, ease: EASE_OUT } },
 }
 
-const imgUrl = (source: CardImage) => urlFor(source).width(800).auto('format').url()
+const imgUrl = (source: CardImage) => urlFor(source).url()
 const onImgError = (e: SyntheticEvent<HTMLImageElement>) => { e.currentTarget.style.display = 'none' }
 
 // Single CSS-responsive card — no JS layout branching, no hydration CLS.
@@ -96,7 +96,7 @@ const ProjectCard = memo(function ProjectCard({ project, priority }: { project: 
         <div className="absolute inset-0 rounded-glass overflow-hidden">
           {/* Default image */}
           {project.cardImageDefault && (
-            <Image
+            <SanityImage
               src={imgUrl(project.cardImageDefault)}
               alt={project.title}
               fill
@@ -115,7 +115,7 @@ const ProjectCard = memo(function ProjectCard({ project, priority }: { project: 
           {/* Hover image — mouse or trackpad only */}
           {project.cardImageHover && (
             <m.div variants={hoverImgVariants} className="absolute inset-0 hidden tab:mouse:block">
-              <Image
+              <SanityImage
                 src={imgUrl(project.cardImageHover)}
                 alt=""
                 aria-hidden="true"

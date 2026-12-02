@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { m } from 'motion/react'
 import BookingDialog from '@/components/booking/BookingDialog'
@@ -9,6 +9,7 @@ import { isCalCloseAction, readCalEmbedMessage } from '@/lib/cal-embed-message'
 import { pushModalOpen, popModalOpen } from '@/lib/modal-store'
 import { SPRING_SNAP, SPRING_ENTRANCE, HERO_BUTTON_DELAY, HOVER_LIFT, INSTANT } from '@/constants/animations'
 import { BREAKPOINTS } from '@/constants/tokens'
+import { CAL_BOOKING_URL } from '@/constants/site'
 
 function releaseScrollLock() {
   // No-op when no lock is active — guards against an errant window.scrollTo(0, 0)
@@ -219,9 +220,21 @@ export default function BookingButton({ static: isStatic = false, className = ''
     })
   }
 
+  // Modified clicks (new tab or window) stay the browser's, as with next/link.
+  const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+    e.preventDefault()
+    handleOpen()
+  }
+
   return (
     <>
-      <m.button
+      {/* A real link to the booking page: it's in the HTML for crawlers,
+          agents and no-JS visitors, and Cmd/Ctrl/Shift/middle-click open
+          Cal.com in a new tab. A plain click opens the dialog instead. */}
+      <m.a
+        href={CAL_BOOKING_URL}
+        aria-haspopup="dialog"
         initial={isStatic ? false : { opacity: 0, scale: 0.5 }}
         animate={{
           opacity: 1,
@@ -239,12 +252,12 @@ export default function BookingButton({ static: isStatic = false, className = ''
           transition: SPRING_SNAP,
         }}
         transition={{ ...SPRING_ENTRANCE, delay: isStatic ? 0 : HERO_BUTTON_DELAY }}
-        onClick={handleOpen}
+        onClick={handleClick}
         aria-label="Book a call"
         className={`inline-flex items-center justify-center h-11 px-4 rounded-pill bg-linear-to-b from-amethyst-100 to-amethyst-400 text-amethyst-950 ${className}`}
       >
         <span className="btn-label">Book a call</span>
-      </m.button>
+      </m.a>
 
       {mounted && createPortal(
         <BookingDialog

@@ -54,7 +54,9 @@ export async function fetchSanityList<T>(label: string, query: string): Promise<
 // plain published client directly instead. Same degrade-to-empty + log contract.
 export async function fetchSanityListStatic<T>(label: string, query: string): Promise<T[]> {
   try {
-    const data = await client.fetch<T[]>(query, {}, { perspective: 'published' })
+    // Tagged like sanityFetch's requests, so the publish webhook's
+    // revalidateTag('sanity') also refreshes what this builds (the sitemap).
+    const data = await client.fetch<T[]>(query, {}, { perspective: 'published', next: { tags: ['sanity'] } })
     return data ?? []
   } catch (e) {
     console.error(`[${label}] Sanity fetch failed:`, e)

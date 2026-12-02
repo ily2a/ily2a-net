@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { scrollToElement } from '@/lib/scroll'
+import { REDUCED_MOTION_QUERY } from '@/constants/tokens'
 
 const VALID_SECTIONS = new Set(['hero', 'work', 'capabilities', 'testimonials', 'contact'])
 
@@ -19,10 +20,10 @@ export default function ScrollToSection() {
     // Measuring synchronously on a fresh deep-link can land the scroll short.
     const raf = requestAnimationFrame(() => {
       // Read the motion preference synchronously rather than via
-      // usePrefersReducedMotion: that hook initialises to false on first
-      // render, so depending on it would give a reduced-motion user the
-      // animated scroll on this first (and only) run.
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      // usePrefersReducedMotion: that hook returns the server value (false)
+      // while hydrating, and this effect runs on the hydration pass, so a
+      // reduced-motion user would get the animated scroll on this only run.
+      const prefersReduced = window.matchMedia(REDUCED_MOTION_QUERY).matches
       scrollToElement(document.getElementById(section), prefersReduced)
 
       // Clean the query param from the URL without adding to history — this is

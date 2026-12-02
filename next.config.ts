@@ -51,12 +51,8 @@ const StudioCSP = [
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'cdn.sanity.io',
-      },
-    ],
+    // No remotePatterns: Sanity images load straight from Sanity's CDN through
+    // SanityImage's loader, so the optimizer only handles local files.
     // Note: do NOT set unoptimized: true globally — it disables WebP/AVIF conversion
     // for all images. next/image already serves .svg files unoptimized by itself.
   },

@@ -10,7 +10,7 @@ import { SanityLive } from "@/sanity/lib/live"
 import MotionProvider from "@/components/providers/MotionProvider"
 import SilentErrorBoundary from "@/components/errors/SilentErrorBoundary"
 import SpeedInsightsWrapper from "@/components/providers/SpeedInsightsWrapper"
-import { Analytics } from "@vercel/analytics/next"
+import AnalyticsWrapper from "@/components/providers/AnalyticsWrapper"
 
 const satoshi = localFont({
   src: [
@@ -144,7 +144,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <SilentErrorBoundary><Suspense fallback={null}><SanityLive /></Suspense></SilentErrorBoundary>
           )}
           <SilentErrorBoundary><SpeedInsightsWrapper /></SilentErrorBoundary>
-          <SilentErrorBoundary><Analytics /></SilentErrorBoundary>
+          <SilentErrorBoundary><AnalyticsWrapper /></SilentErrorBoundary>
         </MotionProvider>
       </body>
     </html>

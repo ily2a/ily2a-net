@@ -2,8 +2,8 @@
 
 import { useEffect, type RefObject } from 'react'
 import { subscribeToModalOpen, getModalOpen } from '@/lib/modal-store'
+import { REDUCED_MOTION_QUERY } from '@/constants/tokens'
 
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 // The IntersectionObserver's rootMargin below. The synchronous mount-time
 // visibility guess uses it too, so both agree on what counts as on-screen.
 const ROOT_MARGIN_PX = 200
