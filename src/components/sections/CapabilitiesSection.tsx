@@ -88,7 +88,7 @@ function SpotlightCard({ children }: { children?: ReactNode }) {
 
 const TOOLS = [
   { name: 'Figma',  logo: '/logos/figma.svg'  },
-  { name: 'Cursor', logo: '/logos/cursor.svg' },
+  { name: 'Build',  logo: '/logos/cursor.svg' },
   { name: 'Spline', logo: '/logos/spline.svg' },
   { name: 'Rive',   logo: '/logos/rive.svg'   },
 ]
