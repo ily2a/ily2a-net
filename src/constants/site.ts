@@ -14,6 +14,11 @@ export const CAL_BOOKING_URL = 'https://cal.com/ily2a/intro'
 /** Default share image (public/og-image.jpg) at its native size. */
 export const OG_IMAGE = { url: '/og-image.jpg', width: 1644, height: 916 } as const
 
+/** Square centre crop of the OG image (public/search-thumbnail.jpg). The homepage
+ *  names it as primaryImageOfPage so Google's square search-result thumbnail
+ *  shows this instead of whatever page image it picks. A hint, not a guarantee. */
+export const SEARCH_THUMBNAIL = { url: '/search-thumbnail.jpg', width: 916, height: 916 } as const
+
 export const SITE_DESCRIPTION =
   "I'm a Design Engineer crafting end-to-end product experiences. Systems thinking, complex flows, and production-ready UI, shipped across 10+ industries."
 

@@ -30,7 +30,9 @@ const jsonLd = {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
       "name": SITE_BRAND,
-      "alternateName": [SITE_NAME, "ily2a.net"],
+      // No domain here: Google falls back to it anyway, and listing it invites
+      // Google to show "ily2a.net" instead of the brand.
+      "alternateName": SITE_NAME,
       "url": SITE_URL,
       "description": SITE_DESCRIPTION,
       "inLanguage": "en-GB",
