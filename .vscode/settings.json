@@ -4,7 +4,7 @@
   "explorer.fileNesting.expand": false,
   "explorer.fileNesting.patterns": {
     "package.json": "package-lock.json, .npmrc, skills-lock.json",
-    "next.config.ts": "next-env.d.ts, postcss.config.mjs, eslint.config.ts, vitest.config.ts",
+    "next.config.ts": "next-env.d.ts, postcss.config.mjs, eslint.config.ts, vitest.config.mts",
     "tsconfig.json": "tsconfig.tsbuildinfo",
     "sanity.config.ts": "sanity.cli.ts",
     "README.md": "AGENTS.md, design.md",

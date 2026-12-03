@@ -1,4 +1,4 @@
-// Shared GROQ query fragments — import these instead of duplicating inline.
+// Shared GROQ queries — import these instead of writing them inline.
 
 const CASE_STUDY_FIELDS = `
   _id, title, slug, description, tags,

@@ -243,14 +243,17 @@ export default function BookingButton({ static: isStatic = false, className = ''
         }}
         whileHover={{
           ...HOVER_LIFT,
-          // Instant hover — don't inherit the entrance spring (hover restraint, design.md).
-          transition: INSTANT,
+          // Instant in and out (hover restraint, design.md). `out: true` makes
+          // mouse-out use it too, not the delayed entrance spring below.
+          transition: { ...INSTANT, out: true },
         }}
         whileTap={{
           y: 0,
           boxShadow: 'var(--shadow-cta-pressed)',
-          transition: SPRING_SNAP,
+          // Press and release both snap.
+          transition: { ...SPRING_SNAP, out: true },
         }}
+        // Entrance only: gestures return through their own `out` transitions.
         transition={{ ...SPRING_ENTRANCE, delay: isStatic ? 0 : HERO_BUTTON_DELAY }}
         onClick={handleClick}
         aria-label="Book a call"

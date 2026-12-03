@@ -7,7 +7,7 @@ import { m, type Variants } from 'motion/react'
 import type { SanityImageObject } from '@sanity/image-url'
 import { urlFor } from '@/sanity/lib/image'
 import { useIsTouch } from '@/hooks/useIsTouch'
-import { EASE_OUT } from '@/constants/animations'
+import { EASE_OUT, SPRING_SNAP } from '@/constants/animations'
 import { BREAKPOINTS, MASK_BLACK } from '@/constants/tokens'
 
 const MotionLink = m.create(Link)
@@ -85,7 +85,7 @@ const ProjectCard = memo(function ProjectCard({ project, priority }: { project: 
       // users get the title/description that mouse users see on hover.
       whileFocus="hover"
       whileTap={isTouch ? { scale: 0.97 } : undefined}
-      transition={{ duration: 0.15, ease: EASE_OUT }}
+      transition={SPRING_SNAP}
       className="block no-underline touch-manipulation"
       data-cursor-label="View project"
     >

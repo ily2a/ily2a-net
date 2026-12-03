@@ -1,7 +1,7 @@
 'use client'
 
 import { m } from 'motion/react'
-import { SPRING_ENTRANCE, HERO_BUTTON_DELAY, HOVER_LIFT, INSTANT } from '@/constants/animations'
+import { SPRING_SNAP, SPRING_ENTRANCE, HERO_BUTTON_DELAY, HOVER_LIFT, INSTANT } from '@/constants/animations'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useIsTouch } from '@/hooks/useIsTouch'
 import { scrollToElement } from '@/lib/scroll'
@@ -18,10 +18,16 @@ export default function TestimonialsButton({ instant }: { instant: boolean }) {
       whileHover={{
         ...HOVER_LIFT,
         borderColor: 'var(--color-border-hover)',
-        // Instant hover — don't inherit the entrance spring (hover restraint, design.md).
-        transition: INSTANT,
+        // Instant in and out (hover restraint, design.md). `out: true` makes
+        // mouse-out use it too, not the delayed entrance spring below.
+        transition: { ...INSTANT, out: true },
       }}
-      whileTap={isTouch ? { scale: 0.97 } : { y: 0 }}
+      whileTap={{
+        ...(isTouch ? { scale: 0.97 } : { y: 0 }),
+        // Press and release both snap.
+        transition: { ...SPRING_SNAP, out: true },
+      }}
+      // Entrance only: gestures return through their own `out` transitions.
       transition={{ ...SPRING_ENTRANCE, delay: instant ? 0 : HERO_BUTTON_DELAY }}
       onClick={() =>
         scrollToElement(document.getElementById('testimonials'), prefersReduced)

@@ -226,7 +226,7 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 ## Constants
 
 - **animations.ts** — shared Motion animation configs (`SPRING_SNAP`, `SPRING_CURSOR`, `SPRING_ENTRANCE`, `SPRING_NAV`, …)
-- **tokens.ts** — JS mirrors of the `globals.css` tokens, for contexts where CSS variables can't be used: palette hex (`BACKGROUND`, `AMETHYST`, `MASK_BLACK`) for WebGL shaders, Next.js metadata strings and CSS mask stops; every fixed `--radius-*` token (`RADII`) for SVG / inline geometry; every `--breakpoint-*` token (`BREAKPOINTS`) for layout decisions made in JS; `FINE_POINTER_QUERY` (mouse or trackpad present: the custom cursor, the `mouse:` variant, live-demo full screen)
+- **tokens.ts** — JS mirrors of the `globals.css` tokens, for contexts where CSS variables can't be used: palette hex (`BACKGROUND`, `AMETHYST`, `MASK_BLACK`) for WebGL shaders, Next.js metadata strings and CSS mask stops; every fixed `--radius-*` token (`RADII`) for SVG / inline geometry; every `--breakpoint-*` token (`BREAKPOINTS`) for layout decisions made in JS; and the JS-only `*_QUERY` media queries: `FINE_POINTER_QUERY` (mouse or trackpad present: the custom cursor, the `mouse:` variant, live-demo full screen) and `REDUCED_MOTION_QUERY` (`usePrefersReducedMotion`)
 - **layout.ts** — `ARTICLE_IMAGE_SIZES`, the `sizes` string for case-study cover and body images, mirroring the article column's width at each breakpoint
 - **site.ts** — `SITE_URL`, `SITE_NAME`, `SITE_BRAND` (Google site name `ily2a` / `applicationName`), `EMAIL`, `LINKEDIN_HANDLE` / `LINKEDIN_URL`, `X_HANDLE` / `X_URL`, `CAL_BOOKING_URL`, `OG_IMAGE` (default share image and its size), `SEARCH_THUMBNAIL` (square crop of it for Google's result thumbnail), `SITE_DESCRIPTION`, `CRAFT_DESCRIPTION`. Components read these instead of typing the name, email, handles or URLs
 
@@ -255,12 +255,13 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 - **portable-text.ts** — pure helpers (`toId`, `dedupeIds`, `blockText`) for Portable Text content, server-safe
 - **scroll.ts** — Motion-based smooth-scroll helper (`animate` from `motion/react`). Holds a module-level controller and stops any in-flight animation before starting a new one, so concurrent calls (rapid nav clicks, ToC + BackToTop overlap) don't fight for `window.scrollY`. Respects `prefers-reduced-motion`, and `scrollToElement` stops short by the target's `scroll-margin-top` (as a native `#hash` jump does)
 - **cal-embed-message.ts** — parses Cal.com embed `postMessage` payloads (`CAL::__closeIframe`, `CAL::__dimensionChanged`, plus legacy `type` names) for BookingButton
+- **studio.ts** — the embedded Studio's route: `STUDIO_PATH` (also `sanity.config.ts`'s `basePath`), `isStudioPath` (keeps the custom cursor out of it) and `dropStudioEvents` (the Analytics / Speed Insights `beforeSend` that drops Studio visits)
 
 ## Deployment
 
 The site is designed to deploy on [Vercel](https://vercel.com). Set every variable from the [environment variables](#2-set-up-environment-variables) section in the Vercel project settings before deploying.
 
-Image optimization is configured for `cdn.sanity.io`. The following permanent (308) redirects are in place:
+Sanity images don't go through the Next.js image optimizer: `SanityImage` loads them from Sanity's image CDN, so `next.config.ts` has no `remotePatterns`. The following permanent (308) redirects are in place:
 
 - `/work` → `/craft`
 - `/work/:slug` → `/craft/:slug`
@@ -305,6 +306,7 @@ Vitest is configured with the `node` environment by default ([vitest.config.mts]
 - `src/sanity/lib/__tests__/image.test.ts`
 - `src/constants/__tests__/tokens.test.ts`
 - `src/data/__tests__/testimonials.test.ts`
+- `src/hooks/__tests__/useMediaQuery.test.ts`
 - `src/components/buttons/__tests__/BackToTop.test.tsx`
 - `src/components/booking/__tests__/BookingButton.test.tsx`
 - `src/demos/bare-planner/__tests__/data.test.ts`

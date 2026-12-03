@@ -34,7 +34,7 @@ export default function ContactSection() {
   // the one case where a tab is open across the year boundary.
   const [year, setYear] = useState(() => new Date().getFullYear())
   // Post-mount sync of a value that legitimately differs between the build-time
-  // server render and the client (same pattern as usePrefersReducedMotion).
+  // server render and the client.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setYear(new Date().getFullYear()) }, []) // react-doctor-disable-line react-doctor/no-initialize-state
 

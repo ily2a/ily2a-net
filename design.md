@@ -159,7 +159,8 @@ which has to match the 14px its JS notch geometry uses.
 Section content is capped by two container tokens (`--container-*` in
 `globals.css`, read by `max-w-*`): `max-w-column` (600px) below `tab`, lifted
 with `tab:max-w-none`, and `max-w-page` (1440px) at `xl`. Every home section,
-the craft index, the case-study article and the loading skeleton use the pair.
+the craft index, the case-study article and the loading skeleton use the pair
+(the hero and its skeleton cap their content at `max-w-170`, 680px, instead).
 
 Page gutter: every section and page pads `px-4` (16px) below `tab`, then
 `tab:px-10 → desk:px-14 → xl:px-20` (the hero steps at `md:px-10 → lg:px-16`).
@@ -212,8 +213,9 @@ Mirrored in `tokens.ts`: `BACKGROUND`, `AMETHYST`, every fixed `--radius-*`
 and every `--breakpoint-*` (`BREAKPOINTS`; all six are read in JS: navbar,
 booking modal, image `sizes`, live demos). Compare them with `<`, like a CSS
 min-width variant: `width < BREAKPOINTS.TAB` means "below `tab:`". `MASK_BLACK`
-and `FINE_POINTER_QUERY` (mouse or trackpad present, see Interaction Patterns)
-are JS-only; other `--color-*` tokens stay CSS-only.
+and the `*_QUERY` media queries (`FINE_POINTER_QUERY`, mouse or trackpad present,
+see Interaction Patterns; `REDUCED_MOTION_QUERY`) are JS-only; other `--color-*`
+tokens stay CSS-only.
 `src/constants/__tests__/tokens.test.ts` fails on any drift.
 
 Case-study images (cover and body) share one `sizes` string,

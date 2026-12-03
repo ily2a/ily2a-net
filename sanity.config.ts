@@ -12,9 +12,10 @@ import {structureTool} from 'sanity/structure'
 import {apiVersion, dataset, projectId} from './src/sanity/env'
 import {schemaTypes} from './src/sanity/schemaTypes'
 import {structure} from './src/sanity/structure'
+import {STUDIO_PATH} from './src/lib/studio'
 
 export default defineConfig({
-  basePath: '/studio',
+  basePath: STUDIO_PATH,
   projectId,
   dataset,
   // Add and edit the content schema in the './src/sanity/schemaTypes' folder
