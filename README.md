@@ -41,9 +41,9 @@ Create `.env.local` at the project root:
 NEXT_PUBLIC_SANITY_PROJECT_ID=your_project_id
 NEXT_PUBLIC_SANITY_DATASET=production
 
-# Sanity → /api/revalidate webhook secret (must match the secret configured
-# in the Sanity Studio webhook settings — used to authenticate publish events)
-SANITY_REVALIDATION_SECRET=your_webhook_secret
+# Sanity → /api/revalidate webhook signing secret (must equal the webhook's
+# Secret field in Sanity; Sanity signs each publish event with it)
+SANITY_WEBHOOK_SECRET=your_webhook_secret
 
 # Password gate for protected case studies (compared at /api/unlock)
 CASE_STUDY_PASSWORD=your_shared_password
@@ -279,10 +279,15 @@ Image optimization is configured for `cdn.sanity.io`. The following permanent (3
 
 1. In Sanity manage console, add a webhook on the production dataset that fires on `create`/`update`/`delete` for `caseStudy` documents.
 2. Set the webhook URL to `https://<your-domain>/api/revalidate`.
-3. Set the **secret** to the same value as `SANITY_REVALIDATION_SECRET` in your Vercel environment variables.
-4. Set the HTTP header to `x-sanity-webhook-secret: <secret>`.
+3. Set the webhook's **Secret** to the same value as `SANITY_WEBHOOK_SECRET` in your Vercel environment variables. Add no custom headers: Sanity signs each delivery (`sanity-webhook-signature`, HMAC-SHA256 over the timestamp and body), so the secret itself never crosses the network.
 
-The route uses constant-time secret comparison, a pre-auth IP limit (120/hr), and a post-auth fixed-key sliding-window limit (60/hr) so a leaked secret can't drain the cache or exhaust Sanity API quota.
+The route checks the signature in constant time, rejects signatures older than 5 minutes (replays), caps the body at 1 MB, and keeps a pre-auth IP limit (120/hr) plus a post-auth fixed-key sliding-window limit (60/hr) so a leaked secret can't drain the cache or exhaust Sanity API quota.
+
+To revalidate a local dev server (`.env.local` needs its own `SANITY_WEBHOOK_SECRET`), send a signed request:
+
+```sh
+node --env-file=.env.local -e "const b='{}',t=Date.now(),v=require('crypto').createHmac('sha256',process.env.SANITY_WEBHOOK_SECRET).update(t+'.'+b).digest('base64url');fetch('http://localhost:3000/api/revalidate',{method:'POST',headers:{'sanity-webhook-signature':'t='+t+',v1='+v},body:b}).then(r=>r.json()).then(console.log)"
+```
 
 ## Tests
 

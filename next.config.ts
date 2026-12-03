@@ -20,7 +20,9 @@ const ContentSecurityPolicy = [
   // Cal.com appears only as the booking dialog's iframe. What the iframe loads
   // is governed by Cal.com's own CSP, so it needs no other directive here.
   `frame-src https://cal.com https://app.cal.com https://www.figma.com https://embed.figma.com https://vercel.live`,
-  `connect-src 'self' ${sanityConnectSrc} https://vitals.vercel-insights.com https://va.vercel-scripts.com https://vitals.vercel-analytics.com`,
+  // Vercel Analytics and Speed Insights report to this origin (/_vercel/...);
+  // va.vercel-scripts.com only serves their dev-mode debug scripts.
+  `connect-src 'self' ${sanityConnectSrc} https://va.vercel-scripts.com`,
   "worker-src 'none'",
   "object-src 'none'",
   "base-uri 'self'",
