@@ -45,6 +45,9 @@
     },
     "@typescript-eslint/typescript-estree": {
       "@typescript/native": "$@typescript/native"
+    },
+    "@module-federation/dts-plugin": {
+      "ws": "^8.23.0"
     }
   },
   "devDependencies": {
