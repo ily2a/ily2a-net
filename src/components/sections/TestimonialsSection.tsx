@@ -18,7 +18,7 @@ export default function TestimonialsSection() {
           <h2 className="heading-section text-text-primary">Echoes about me</h2>
           <p className="text-md text-text-secondary">
             While some of my client reviews are NDA-protected (because, you know, top-secret
-            agency white label stuff), I managed to sneak in a few favorites from my previous partners.
+            agency white label stuff), I managed to sneak in a few favourites from my previous partners.
           </p>
         </div>
 
