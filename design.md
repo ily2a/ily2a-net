@@ -66,8 +66,12 @@ Dark theme only. Amethyst is the single brand hue.
 `--color-brand` = `amethyst-400`. Filled CTAs use `amethyst-400` (default) or
 `amethyst-700` (dark) backgrounds with `amethyst-950`/`amethyst-100` text. The
 floating `BackToTop` button is the one darker fill: `amethyst-900` with
-`amethyst-100` text. "Book a call" (`BookingButton`) is the one gradient fill:
-`amethyst-100` → `amethyst-400` top to bottom, `amethyst-950` text.
+`amethyst-100` text. Two buttons take a gradient fill. "Book a call"
+(`BookingButton`) runs `amethyst-100` → `amethyst-400` top to bottom, with
+`amethyst-950` text. The password gate's "Unlock case study" uses
+`.gradient-button`: a wide horizontal amethyst gradient whose
+`background-position` sweeps on hover, turning the `amethyst-950` text
+`text-primary`.
 
 ### Core tokens
 
@@ -175,7 +179,7 @@ mirrored in `constants/tokens.ts` as `RADII`):
 | `pill` | 8px | Buttons / pills (`rounded-pill`) |
 | `input` | 10px | Form fields (`rounded-input`) |
 | `button-inset` | 7px | 1px-inset fill inside an 8px pill |
-| `glass` | 12px | Glass cards / panels (`rounded-glass`); also `GlassSurface` default |
+| `glass` | 12px | Glass cards / panels (`rounded-glass`); also `GlassSurface`, where it's fixed |
 | `thumb` | 6px | 2px-inset thumb inside an 8px pill (live-demo Web / Mobile switch) |
 | `device` | screen radius + 11px | Live-demo phone bezel, concentric with the screen (`rounded-device`) |
 | `device-screen` | 62/440 of the screen's width | Phone screen: an iPhone 18 Pro Max's 62pt corners on its 440pt display, scaled to the rendered phone (`rounded-device-screen`) |
@@ -283,7 +287,7 @@ Spring-first, Apple-flavored. Shared configs live in `constants/animations.ts` �
 reach for these before authoring a new transition.
 
 **Springs**
-- `SPRING_SNAP` — `{ duration: 0.18, bounce: 0 }` — instant button feedback
+- `SPRING_SNAP` — `{ duration: 0.18, bounce: 0 }` — press feedback and text-link fades (control hover is `INSTANT`)
 - `SPRING_CURSOR` — `{ stiffness: 1000, damping: 45, mass: 0.35, restDelta: 0.001 }` — custom cursor follow; tight tracking with a hint of ease
 - `SPRING_ENTRANCE` — `{ stiffness: 120, damping: 30, mass: 1 }` — hero elements
 - `SPRING_NAV` — `{ stiffness: 120, damping: 20, mass: 1.5 }` — navbar slide-up
@@ -312,7 +316,11 @@ reach for these before authoring a new transition.
 - **Hover restraint.** Hover on controls the pointer sweeps across often (icon
   buttons, the ToC, CTA hover lift) is instant (`INSTANT`); only press keeps
   `SPRING_SNAP`. Text links in content (portable-text links, the Craft "View all
-  projects" link) keep a `SPRING_SNAP` fade.
+  projects" link) keep a `SPRING_SNAP` fade. The hero CTAs (`BookingButton`,
+  `TestimonialsButton`) keep the delayed entrance spring as their `transition`,
+  so `whileHover` and `whileTap` each set their own transition with
+  `out: true`. Mouse-out is then instant and release snaps, instead of falling
+  back to the entrance spring and its 2s first-visit delay.
 - `textRevealSpring(scaled, delay)` — TextReveal word spring (stiffness 400).
   Split words are separated by real space characters, never by margin alone:
   Google, copy-paste and screen readers read margin-spaced spans as one

@@ -21,7 +21,7 @@ Personal portfolio and case study site for Ily Ameur — design engineer. Built 
 
 - `/` — Hero, featured projects, testimonials, capabilities, contact CTA
 - `/craft` — Full project gallery
-- `/craft/[slug]` — Individual case study with rich text, media, and Figma prototype embeds
+- `/craft/[slug]` — Individual case study with rich text, media, live demos, and Figma prototype embeds
 - `/studio` — Sanity Studio (content management)
 - `/api/revalidate` — On-demand ISR revalidation webhook (triggered by Sanity)
 - `/api/unlock` — Password gate unlock endpoint for protected case studies
@@ -51,8 +51,9 @@ CASE_STUDY_PASSWORD=your_shared_password
 # Optional — site URL override (defaults to https://ily2a.net for canonical/OG)
 NEXT_PUBLIC_SITE_URL=https://ily2a.net
 
-# Optional — Sanity read token for the Live Content API (server-side only).
-# Not required for the public published-content fetch.
+# Optional — Sanity read token (server-side only). The dev server needs it to
+# show drafts, so unpublished case studies can be previewed before publishing.
+# The public published-content fetch doesn't use it.
 SANITY_API_READ_TOKEN=your_sanity_read_token
 
 # Optional — Sanity API version (defaults to a pinned date in src/sanity/env.ts)
@@ -148,7 +149,7 @@ npx sanity@latest schema deploy
 
 GROQ queries live in [src/sanity/lib/queries.ts](src/sanity/lib/queries.ts). Content is read through two helpers in [src/sanity/lib/live.ts](src/sanity/lib/live.ts), and picking the right one matters:
 
-- **`sanityFetch` / `fetchSanityList`** — request-time. Backed by next-sanity's `defineLive`, which calls `draftMode()` internally for live preview. Use these from page components, `generateMetadata`, and route handlers — anywhere that runs inside a render/request context. `<SanityLive />` is mounted in the root layout in **development only** (it forces dynamic rendering); production content updates go through the ISR webhook.
+- **`sanityFetch` / `fetchSanityList`** — request-time. Backed by next-sanity's `defineLive`, which calls `draftMode()` internally for live preview. Use these from page components, `generateMetadata`, and route handlers — anywhere that runs inside a render/request context. `<SanityLive />` is mounted in the root layout in **development only** (it forces dynamic rendering); production content updates go through the ISR webhook. On `npm run dev`, `sanityFetch` also reads the `drafts` perspective (with `SANITY_API_READ_TOKEN`), so unpublished case studies can be previewed before publishing; production builds always serve published content.
 - **`fetchSanityListStatic`** — build-time. Queries the plain published client directly. Use this from `generateStaticParams` and `sitemap`, which run at build with **no request**: calling the live fetch there throws `next-dynamic-api-wrong-context` because `draftMode()` isn't available. Don't reach for the live fetch in those functions. Its requests carry the same `sanity` cache tag, so the publish webhook refreshes the sitemap along with the pages.
 - **`SanityImage`** ([src/sanity/lib/SanityImage.tsx](src/sanity/lib/SanityImage.tsx)) — `next/image` with Sanity's image CDN as the loader. Pass `urlFor(image).url()` (no width: the loader sets `w`, `q`, `fit=max`, `auto=format` per srcset width), so images come straight from the original upload at every DPR. Use it for every Sanity image; `next.config.ts` has no `remotePatterns`, so the default optimizer would reject `cdn.sanity.io`.
 
@@ -195,7 +196,7 @@ GROQ queries live in [src/sanity/lib/queries.ts](src/sanity/lib/queries.ts). Con
 - **NotFoundPasswordBg** — WebGL (OGL) background shared by the 404 and password-gate pages
 - **TestimonialsBg** — wrapper that loads `TestimonialsVeil` client-side only (`next/dynamic`, `ssr: false`), with a static gradient until it's ready
 - **TestimonialsVeil** — WebGL (OGL) dark veil overlay for the testimonials section
-- **TextReveal** — word-by-word blur-in for the hero lines (skipped after the first visit and under reduced motion)
+- **TextReveal** — word-by-word blur-in for the hero lines (skipped once the hero intro has played this session, and under reduced motion)
 
 **Utility**
 - **MotionProvider** — wraps the app with Motion `LazyMotion` + `domAnimation` (import `m` from `motion/react`, not the full `motion` export)
@@ -203,7 +204,7 @@ GROQ queries live in [src/sanity/lib/queries.ts](src/sanity/lib/queries.ts). Con
 - **PasswordGate** — client overlay for protected case studies (`sessionStorage` re-locks on tab close). Soft security only: the page HTML still renders server-side; this is intentional, not access control
 - **PortableTextComponents** — Portable Text renderer components for Sanity rich-text fields
 - **PortableTextLink** — animated external link used inside Portable Text; renders an external-link icon and an SR-only ", opens in new tab" announcement
-- **TableOfContents** — in-page navigation for long case studies; a click smooth-scrolls, writes the `#hash` (`replaceState`) and moves focus to the heading (`tabIndex={-1}`). The current item is the last heading within 96px of the top (lowest one in the top half at the page bottom); a clicked item stays current until the visitor scrolls
+- **TableOfContents** — in-page navigation for long case studies; a click smooth-scrolls, writes the `#hash` (`replaceState`) and moves focus to the heading (`tabIndex={-1}`). The current item is the last heading within 96px of the top (lowest one in the top half at the page bottom); a clicked item stays current until the visitor scrolls, taps or presses a key
 - **ScrollToSection** — handles `?scrollTo=<section>` deep links on the home page with a smooth scroll (respects `prefers-reduced-motion`)
 - **CloseButton** — reusable modal/overlay close button
 - **SilentErrorBoundary** — renders nothing when a decorative subtree throws (cursor, nav, analytics, live preview, contact). Page errors go to `src/app/error.tsx`, whose "Try again" calls Next's `retry()` to re-fetch the failed segment
@@ -218,7 +219,7 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 - **Background** — `#0D1012`
 - **Text** — `#F3F5F6`
 - **Shadows** — `shadow-glass-card` (glass cards), `shadow-glass-edge` (navbar glass, cursor), `shadow-elevated` (prototype embed, demo device frames), `shadow-thumb` (demo Web / Mobile switch), `--shadow-cta-glow` / `--shadow-cta-pressed` (Book a call CTA), `--shadow-icon-pressed` / `--shadow-close-pressed` (icon and close button press states; all four read by Motion)
-- **Radius** — `rounded-pill` 8px (buttons, tags, chips), `rounded-input` 10px, `rounded-button-inset` 7px, `rounded-glass` 12px (cards, panels, media), `rounded-thumb` 6px (demo switch thumb), `rounded-device` / `rounded-device-screen` (demo phone frame, iPhone 18 Pro Max corners scaled to the rendered phone), `rounded-full` for circles/capsules; no other steps
+- **Radius** — `rounded-pill` 8px (buttons, tags, chips), `rounded-input` 10px, `rounded-button-inset` 7px, `rounded-glass` 12px (cards, panels, media), `rounded-thumb` 6px (demo switch thumb), `rounded-device` / `rounded-device-screen` (demo phone frame, iPhone 18 Pro Max corners scaled to the rendered phone), `rounded-full` for circles/capsules, `rounded-none` only for a live demo in full screen; no other steps
 - **Containers** — `max-w-column` 600px (section content below `tab`), `max-w-page` 1440px (at `xl`)
 - **Breakpoints** — `mobile: 600px`, `tab: 730px`, `md: 810px`, `desk: 1088px`, `lg: 1200px`, `xl: 1440px`, the complete set: Tailwind's default `sm` and `2xl` are switched off (all mirrored in JS via `BREAKPOINTS` in [tokens.ts](src/constants/tokens.ts))
 - **Page gutter** — 16px (`px-4`) on every page and section below `tab`
@@ -238,7 +239,7 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 
 - **useWindowWidth** — reactive window width for responsive logic in JS
 - **useButtonState** — default / hover / pressed state for the icon and nav buttons; a tap on touch never leaves them stuck in hover
-- **useMediaQuery** — live `matchMedia(query).matches` via `useSyncExternalStore`; returns `serverValue` (default false) on the server and while hydrating. The hooks below and `LiveDemo` are built on it
+- **useMediaQuery** — live `matchMedia(query).matches` via `useSyncExternalStore`; returns `serverValue` (default false) on the server and while hydrating. `useIsTouch`, `usePrefersReducedMotion`, `SmoothCursor` and `LiveDemo` are built on it
 - **useIsTouch** — true when there's no mouse or trackpad (the `mouse:` variant's test in JS); picks touch press feedback by input, not width
 - **usePrefersReducedMotion** — `useMediaQuery(REDUCED_MOTION_QUERY)`
 - **useHeroIntroPlayed** — session flag to skip the hero entrance after the visitor has seen it; only `HeroSection` sets it (`markHeroIntroPlayed`), so landing on a case study first still gets the intro
@@ -261,7 +262,7 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 
 The site is designed to deploy on [Vercel](https://vercel.com). Set every variable from the [environment variables](#2-set-up-environment-variables) section in the Vercel project settings before deploying.
 
-Sanity images don't go through the Next.js image optimizer: `SanityImage` loads them from Sanity's image CDN, so `next.config.ts` has no `remotePatterns`. The following permanent (308) redirects are in place:
+Sanity images don't go through the Next.js image optimizer: `SanityImage` loads them from Sanity's image CDN, so `next.config.ts` has no `remotePatterns`. `/favicons/*` and `/assets/*` (logo SVGs) are served with a one-month `Cache-Control`; their filenames carry no hash, so rename a file to bust the cache. The following permanent (308) redirects are in place:
 
 - `/work` → `/craft`
 - `/work/:slug` → `/craft/:slug`
