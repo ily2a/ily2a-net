@@ -407,9 +407,14 @@ section:focus-visible {
               color               160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.gradient-button:hover {
-  background-position: 100% 0%;
-  color: var(--color-text-primary);
+/* Mouse or trackpad only, the `mouse:` variant's test: touch browsers keep
+   :hover on the last tapped element, so after a wrong password the button
+   would stay swept until the next tap elsewhere. */
+@media (any-hover: hover) and (any-pointer: fine) {
+  .gradient-button:hover {
+    background-position: 100% 0%;
+    color: var(--color-text-primary);
+  }
 }
 
 .gradient-button:active {

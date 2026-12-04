@@ -70,8 +70,8 @@ floating `BackToTop` button is the one darker fill: `amethyst-900` with
 (`BookingButton`) runs `amethyst-100` → `amethyst-400` top to bottom, with
 `amethyst-950` text. The password gate's "Unlock case study" uses
 `.gradient-button`: a wide horizontal amethyst gradient whose
-`background-position` sweeps on hover, turning the `amethyst-950` text
-`text-primary`.
+`background-position` sweeps on hover (mouse or trackpad only), turning the
+`amethyst-950` text `text-primary`.
 
 ### Core tokens
 

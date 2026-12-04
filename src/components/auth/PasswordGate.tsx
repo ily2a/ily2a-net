@@ -2,7 +2,7 @@
 
 import { useRef, useState, type FormEvent } from 'react'
 import { m, AnimatePresence } from 'motion/react'
-import { SPRING_SNAP, EASE_OUT } from '@/constants/animations'
+import { SPRING_SNAP, EASE_OUT, INSTANT } from '@/constants/animations'
 import NotFoundPasswordBg from '@/components/backgrounds/NotFoundPasswordBg'
 import FloatingNav from '@/components/nav/FloatingNav'
 import SilentErrorBoundary from '@/components/errors/SilentErrorBoundary'
@@ -75,7 +75,7 @@ export default function PasswordGate() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: 'spring', stiffness: 260, damping: 24, delay: 0.05 }}
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center w-[calc(100vw-32px)] max-w-[440px] text-center"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center w-[calc(100vw-32px)] max-w-110 text-center"
           >
             {/* Lock icon */}
             <m.div
@@ -158,7 +158,8 @@ export default function PasswordGate() {
                       aria-pressed={showPass}
                       className="text-text-secondary"
                       whileHover={{ color: 'var(--color-text-primary)' }}
-                      transition={SPRING_SNAP}
+                      // Hover is instant, like the other icon buttons (hover restraint, design.md).
+                      transition={INSTANT}
                     >
                       {showPass ? (
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
