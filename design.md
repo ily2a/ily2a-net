@@ -1,3 +1,8 @@
+---
+name: ily2a-design-system
+description: "Design system for ily2a.net, Ily Ameur's portfolio: tokens, type, spacing, glass, motion, interaction, layering, accessibility, voice and copy. Read it before changing any UI, styling, animation or visitor-facing copy. Live demos (src/demos/<id>/) keep their own brands' designs."
+---
+
 # Design System — ily2a.net
 
 The design language for Ily Ameur's portfolio. A dark, glass-and-amethyst
@@ -5,6 +10,27 @@ aesthetic with weighted spring motion. Every rule here is enforced in code via
 Tailwind v4 `@theme` tokens (`src/app/globals.css`), shared Motion configs
 (`src/constants/animations.ts`), and JS mirrors of the palette, radii and
 breakpoints for non-CSS contexts (`src/constants/tokens.ts`).
+
+## Where to look
+
+| Task | Go to |
+|---|---|
+| Picking or adding a colour | [Core tokens](#core-tokens); the brand ramp is under [Color](#color) |
+| Setting text size, weight or line height | [Typography](#typography) |
+| Spacing, widths, corners, breakpoints | [Spacing, Radius & Breakpoints](#spacing-radius--breakpoints) |
+| Making a card, panel, blur or shadow | [Glass Surfaces](#glass-surfaces) |
+| Animating anything | [Non-Negotiable Standards](#non-negotiable-standards) rule 1, then [Motion](#motion) |
+| Adding a button | [Interaction Patterns](#interaction-patterns) › Buttons |
+| Anything that only happens on hover | [Hover vs touch layouts](#hover-vs-touch-layouts) |
+| Putting something fixed or on top | [Layering](#layering-z-index) |
+| Focus, reduced motion, screen readers | [Accessibility](#accessibility) |
+| A shader background | [WebGL Backgrounds](#webgl-backgrounds) |
+| Writing UI or case-study copy | [Voice & Copy](#voice--copy) |
+| Checking what not to do | [Don'ts](#donts) |
+| Shipping | [Before you ship](#before-you-ship) |
+
+No section covers it? The existing component for that pattern is the spec:
+match it rather than inventing a parallel one.
 
 ## Non-Negotiable Standards
 
@@ -150,6 +176,24 @@ whether a semantic class already exists. Component classes in `globals.css`
 only; their type comes from a semantic class applied alongside in the JSX
 (`text-caption`, `text-md`). Add one to `globals.css` rather than
 inlining a one-off scale.
+
+**Line height.** Headings sit tight; reading text opens up.
+- Headings 1 to 1.3: `.heading-hero` 1, `.heading-page` 1.15,
+  `.heading-display` / `.heading-article` / `.heading-2` 1.3
+  (`.heading-error` 1.4)
+- Reading text 1.4 to 1.7: `.text-intro` 1.4, `.text-md` and `.text-caption`
+  1.5, `.text-body-card` and `.text-blockquote` 1.6, `.text-body-strong` 1.7
+- Labels and buttons 1.2 to 1.4 (`.btn-label`, `.link-label`, `.text-tag`,
+  `.text-toc`, `.text-meta`, testimonial name and role)
+
+**Tracking.** Headings tighten (-0.01 to -0.02em; the hero is +0.01em and
+`.heading-error` +0.06em). Reading text opens up (+0.02 to +0.07em). Small
+labels track widest (`.text-eyebrow` 0.07em, `.text-skill-label` 0.08em,
+`.text-overline` 0.10em).
+
+**Line length.** The case-study description caps at `max-w-[60ch]`. The body
+has no cap on purpose: case studies vary in length and content, so the column
+takes the width the layout gives it.
 
 ---
 
@@ -434,6 +478,27 @@ Fixed overlays stack in this order, lowest first. Keep new layers on these steps
 
 ## Accessibility
 
+- **One `h1` per page**, naming the page. A section reused across pages takes
+  its level as a prop (`CraftSection headingAs="h1"` on `/craft`). An overlay
+  covering the page (the password gate) carries its own.
+- **Headings go in order**, never skipping a level: page `h1` → section `h2` →
+  card or sub-point `h3`. Pick the level from the structure and the look from a
+  `.heading-*` / `.text-*` class, never the reverse (the case-study prototype
+  `h2` is styled `.text-overline`).
+- **Landmarks.** Every page has one `<main>`. Navigation sits in a `<nav>` with
+  an `aria-label` ("Main navigation", "On this page").
+- **Reading order is visual order.** No `order-*` or `*-reverse` to move content
+  around. When a layout differs by breakpoint, render both and hide one (the
+  case-study header's tags: `tab:hidden` / `hidden tab:flex`).
+- **Native controls only.** `<button>` for actions, `<a>` / `Link` for
+  navigation, never a clickable `div` or `span`. Icon-only buttons carry an
+  `aria-label` (Close, Back to top, Copy email address).
+- **Colour never works alone.** A red field comes with a message
+  (`.text-form-error`); links in prose are underlined (`PortableTextLink`), not
+  just brand-coloured.
+- **Images.** Content images get real alt text (Sanity `alt`, falling back to
+  the caption or title); decorative ones get `alt=""` (the logo, capability
+  icons, the `ProjectCard` hover image).
 - **Reduced motion is first-class.** `MotionConfig reducedMotion="user"` plus
   `usePrefersReducedMotion` for imperative cases. Spinners, skeleton pulse, and
   WebGL RAF loops all branch on `prefers-reduced-motion` (static frame when set).
@@ -479,12 +544,97 @@ no late pop-in, and a graceful fallback if WebGL never paints.
 
 ---
 
-## Conventions Recap
+## Voice & Copy
 
-- Tokens over literals; semantic type classes over raw sizes.
-- `m` from `motion/react` over full `motion`; shared springs over ad-hoc transitions.
-- ~300ms ceiling on interaction feedback (longer entrances/exits OK).
-- Value channels (`{ y }`, `{ scale }`) over `transform` strings.
-- Only the tokens listed under Breakpoints are mirrored in `constants/tokens.ts`; never copy other `--color-*` hex into JS.
-- When in doubt, the existing component for a pattern is the spec — match its
-  altitude rather than inventing a parallel one.
+Short, plain and confident. Say what was done and why, not how good it was.
+
+- **No em dashes in paragraphs**: case studies, section copy, any running
+  prose. Use a full stop, comma, colon or brackets instead. An em dash as a
+  separator is fine: page titles (`Craft — …`), alt text, meta descriptions,
+  short UI messages.
+- **British spelling** (colour, organise, centre), matching `lang="en-GB"`.
+- Buttons and labels are sentence case and read verb + object: Book a call,
+  View project, Copy email address, Unlock case study.
+- Title Case only for capability and skill names (Coded Prototypes, Motion &
+  Interaction). `&` inside names, "and" in sentences.
+- Nav labels are one word (Home, Craft, Capabilities, Contact).
+- Short sentences. A fragment is fine when it lands a point ("Then build
+  them.").
+- The spaced colon is house style: "Design Engineer : …", "The Problem :".
+  Don't "fix" it.
+- Oxford comma.
+- Loading text ends in a real ellipsis character: Checking…
+- Errors say what happened in plain words: "The calendar couldn't load."
+- Avoid hype words (seamless, effortless, robust, powerful, leverage,
+  elevate, cutting-edge, game-changing, world-class), exclamation marks and
+  "It's not X, it's Y" lines.
+
+**Case studies** (Sanity `caseStudy`: `brief`, `problem`, `goals`,
+`uxStrategy`, `body`)
+
+- Aim for 650 to 750 words, keeping all cases close in length.
+- Keep the labels "The Problem : / The Shift : / The Decision :" and
+  "Old / New".
+- To shorten, cut a point repeated across fields. Never cut facts, numbers,
+  hex values or tokens.
+- A " " spacer block goes before every h2 after the first.
+
+---
+
+## Don'ts
+
+The code don'ts from the sections above, in one place. Each one is explained
+in its section; copy rules stay under [Voice & Copy](#voice--copy).
+
+**Code style**
+- Hex in components (only `tokens.ts`, and only where CSS can't reach)
+- Raw `text-[NNpx]`; arbitrary px spacing (except inside `calc()` and
+  `FloatingLabelInput`'s `left-[14px]`)
+- `font-semibold` (renders as Bold); `rounded-sm/md/lg/xl/2xl`; `sm:` and
+  `2xl:` (they don't exist)
+- A class written right against `${` in a template
+- A hand-written `backdrop-filter` pair; an inline shadow recipe
+- `cursor-pointer` on individual components
+- Copying `--color-*` hex into JS beyond the set mirrored in `tokens.ts`
+
+**Motion**
+- Importing `motion`, `motion(Component)`, `layout` / `layoutId` / `drag`
+- CSS transitions for interactive states (except the three listed under
+  Non-Negotiable Standards)
+- Animating to `'transparent'` or the `background` shorthand
+- `transform` strings (use value channels: `{ y }`, `{ scale }`)
+- A new spring when a shared one fits; interaction feedback over ~300ms
+- An inline copy of `VIEWPORT_ONCE`; TextReveal words spaced by margin only
+
+**Layout and behaviour**
+- Deciding a hover layout by width alone (use `mouse:` / `useIsTouch`);
+  `hover:` inside live demos (use `demo-hover:`)
+- A z-index off the [Layering](#layering-z-index) steps
+- WebGL resolution uniforms in CSS pixels (use drawing-buffer pixels)
+
+**Deliberate patterns: leave them alone**
+- The `ProjectCard` 7-layer blur ladder
+- `role="list"` on unstyled lists
+- The notched border on inputs instead of the native focus ring
+- The `HomeButton` / `ViewAllProjectsButton` wrappers
+
+---
+
+## Before you ship
+
+- **Widths:** 390, 730 (`tab`), 1088 (`desk`), 1200 (`lg`: case-study
+  sidebar, hero type step), 1440 (`xl`). Add 600 (`mobile`) and 810 (`md`)
+  if you touched the navbar or the booking dialog. No sideways scroll,
+  nothing cut off.
+- **Touch tablet:** project cards use the phone layout, and nothing stays in
+  its hover style after a tap.
+- **Mouse or trackpad:** hover is instant, press snaps.
+- **Keyboard only:** the skip link works, focus is visible everywhere (inputs
+  show the notched border), and a ToC link moves focus to its heading.
+- **Reduced motion on:** nothing moves (fades are fine), shaders and the
+  spinner hold still, the native cursor is back.
+- **Console:** no Motion warnings (an animation to `'transparent'` logs one on
+  every page).
+- **Diff:** no hex, raw px or new radius in components;
+  `src/constants/__tests__/tokens.test.ts` passes if a token changed;
+  `npm run a11y` for anything visible.

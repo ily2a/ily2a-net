@@ -211,7 +211,7 @@ GROQ queries live in [src/sanity/lib/queries.ts](src/sanity/lib/queries.ts). Con
 
 ## Design
 
-[**design.md**](design.md) is the full design-system reference — color, typography utilities, breakpoints, glass surfaces, motion configs, interaction patterns, and accessibility conventions.
+[**design.md**](design.md) is the full design-system reference — color, typography utilities, breakpoints, glass surfaces, motion configs, interaction patterns, accessibility conventions, voice and copy rules, a single don'ts list, and a pre-ship checklist.
 
 Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typography uses semantic classes from `globals.css` (`.heading-*`, `.text-*`, `.btn-label`, …) — see [design.md](design.md). Key tokens at a glance:
 
