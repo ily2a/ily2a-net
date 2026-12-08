@@ -155,6 +155,8 @@ GROQ queries live in [src/sanity/lib/queries.ts](src/sanity/lib/queries.ts). Con
 
 ## Components
 
+Each interactive component's states, size and anatomy are in [design.md › Components](design.md#components).
+
 **Layout & Navigation**
 - **FloatingNav** — fixed bottom navbar with spring animation
 - **Navbar** / **NavbarButton** — the glass bar inside FloatingNav (pinned to the bottom of the screen); highlights the section in view
@@ -211,7 +213,7 @@ GROQ queries live in [src/sanity/lib/queries.ts](src/sanity/lib/queries.ts). Con
 
 ## Design
 
-[**design.md**](design.md) is the full design-system reference — color, typography utilities, breakpoints, glass surfaces, motion configs, interaction patterns, accessibility conventions, voice and copy rules, a single don'ts list, and a pre-ship checklist.
+[**design.md**](design.md) is the full design-system reference — color, typography utilities, breakpoints, glass surfaces, motion configs, interaction patterns, component states, sizes and anatomy, accessibility conventions, voice and copy rules, a single don'ts list, and a pre-ship checklist.
 
 Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typography uses semantic classes from `globals.css` (`.heading-*`, `.text-*`, `.btn-label`, …) — see [design.md](design.md). Key tokens at a glance:
 

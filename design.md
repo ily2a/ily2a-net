@@ -1,6 +1,6 @@
 ---
 name: ily2a-design-system
-description: "Design system for ily2a.net, Ily Ameur's portfolio: tokens, type, spacing, glass, motion, interaction, layering, accessibility, voice and copy. Read it before changing any UI, styling, animation or visitor-facing copy. Live demos (src/demos/<id>/) keep their own brands' designs."
+description: "Design system for ily2a.net, Ily Ameur's portfolio: tokens, type, spacing, glass, motion, interaction, component states and sizes, layering, accessibility, voice and copy. Read it before changing any UI, styling, animation or visitor-facing copy. Live demos (src/demos/<id>/) keep their own brands' designs."
 ---
 
 # Design System — ily2a.net
@@ -21,6 +21,7 @@ breakpoints for non-CSS contexts (`src/constants/tokens.ts`).
 | Making a card, panel, blur or shadow | [Glass Surfaces](#glass-surfaces) |
 | Animating anything | [Non-Negotiable Standards](#non-negotiable-standards) rule 1, then [Motion](#motion) |
 | Adding a button | [Interaction Patterns](#interaction-patterns) › Buttons |
+| A component's states, size or anatomy | [Components](#components) |
 | Anything that only happens on hover | [Hover vs touch layouts](#hover-vs-touch-layouts) |
 | Putting something fixed or on top | [Layering](#layering-z-index) |
 | Focus, reduced motion, screen readers | [Accessibility](#accessibility) |
@@ -95,9 +96,12 @@ floating `BackToTop` button is the one darker fill: `amethyst-900` with
 `amethyst-100` text. Two buttons take a gradient fill. "Book a call"
 (`BookingButton`) runs `amethyst-100` → `amethyst-400` top to bottom, with
 `amethyst-950` text. The password gate's "Unlock case study" uses
-`.gradient-button`: a wide horizontal amethyst gradient whose
-`background-position` sweeps on hover (mouse or trackpad only), turning the
-`amethyst-950` text `text-primary`.
+`.gradient-button`: a left-to-right ramp, `amethyst-100` 0% → `300` 20% →
+`500` 40% → `700` 70% → `950` 100%, mirrored back out to `100` at 200% and
+painted at `background-size: 200%`. On hover (mouse or trackpad only)
+`background-position` slides 0% → 100% over 220ms, bringing the mirrored half
+(dark on the left) into view, and the `amethyst-950` text turns `text-primary`
+over 160ms, both on the `EASE_OUT` curve.
 
 ### Core tokens
 
@@ -133,7 +137,10 @@ as `--font-satoshi` → `--font-sans`. Inputs are pinned to `16px` to stop iOS
 zoom-on-focus. The rule skips `.demo-scope`: live-demo fields keep their own
 designs' sizes, which are all 16px or more. Only those four weights exist:
 don't use `font-semibold` (600 renders as Bold) and no italic face is loaded,
-so italics are browser-synthesized.
+so italics are browser-synthesized. Design tools that can't load a local font
+(Pencil, for one) use **Manrope** in its place. It sets a little wider than
+Satoshi, so tight slots like the 52px skill label look fuller there than on
+the site.
 
 Type is **not** ad-hoc per component. Use the semantic utility classes from
 `globals.css` — they bundle size, weight, tracking, leading, and responsive steps.
@@ -179,8 +186,8 @@ inlining a one-off scale.
 
 **Line height.** Headings sit tight; reading text opens up.
 - Headings 1 to 1.3: `.heading-hero` 1, `.heading-page` 1.15,
-  `.heading-display` / `.heading-article` / `.heading-2` 1.3
-  (`.heading-error` 1.4)
+  `.heading-display` / `.heading-section` / `.heading-sub` /
+  `.heading-article` / `.heading-2` 1.3 (`.heading-error` 1.4)
 - Reading text 1.4 to 1.7: `.text-intro` 1.4, `.text-md` and `.text-caption`
   1.5, `.text-body-card` and `.text-blockquote` 1.6, `.text-body-strong` 1.7
 - Labels and buttons 1.2 to 1.4 (`.btn-label`, `.link-label`, `.text-tag`,
@@ -435,7 +442,11 @@ was silently missing that way).
 ### Cursor spotlight
 `useSpotlight` writes RAF-throttled `--mx`/`--my` CSS vars on the target.
 `SpotlightLayer` paints the white radial for filled CTAs (`SpotlightButton`,
-`BackToTop`); capability cards reuse the hook with their own amethyst gradient.
+`BackToTop`): an 80px circle of `--color-spotlight` fading to transparent,
+centred on the button until the pointer moves (`--mx`/`--my` default to 50%).
+Capability cards reuse the hook with their own amethyst gradient:
+`--color-cap-spotlight`, sized to the card's farthest corner and transparent
+by 80% of it.
 
 ### Custom cursor
 `SmoothCursor` hides the native cursor (gated on `body.smooth-cursor-active`, and
@@ -460,6 +471,108 @@ Text fields restore the native text cursor; keyboard focus restores
 sits in `:where()` at zero specificity. Checkboxes, radios and other non-text
 inputs stay hidden like everything else. Disabled entirely when
 `prefers-reduced-motion` is set.
+
+---
+
+## Components
+
+The states, sizes and anatomy of every interactive component, so a design
+file or a new component can match them without reading the code. Sizes are
+Tailwind steps with px in brackets. Hover means a mouse or trackpad only
+([Hover vs touch layouts](#hover-vs-touch-layouts)). Files are under
+`src/components/` unless the path starts with `demos/` or `app/`.
+
+### Inventory
+
+| Component | States | Size | File |
+|---|---|---|---|
+| `SpotlightButton`, `HomeButton`, `ViewAllProjectsButton` | `default` / `dark` variant; cursor glow; press `scale 0.97` | `h-11` (44), `px-4` | `buttons/SpotlightButton.tsx` |
+| `BookingButton` (Book a call) | rest glow; hover lift; press drops the lift into the inset shadow | `h-11`, `px-4` | `booking/BookingButton.tsx` |
+| `TestimonialsButton` (Echoes about me) | rest; hover lift + `border-hover` edge; press drops the lift (touch: `scale 0.97`) | `h-11`, `px-4` | `buttons/TestimonialsButton.tsx` |
+| `.gradient-button` (Unlock case study) | rest; hover sweep; disabled at 50% while checking, after success or when rate-limited | full width, `px-9 py-3` | `auth/PasswordGate.tsx` |
+| `ContactButton` | rest; hover arc ([below](#contact-button-arc)); press `scale 0.97` | `w-26` (104), `h-11` | `buttons/ContactButton.tsx` |
+| `MobileContactButton` | rest; press ripple | full width, `h-11` | `buttons/MobileContactButton.tsx` |
+| `NavbarButton` | icon-button table; label or icon-only layout | `w-26` with label (`gap-2`), `size-11` icon-only; 24px glyph | `buttons/NavbarButton.tsx` |
+| `SocialLinkButton`, `CopyEmailButton` | icon-button table; copy swaps to a check for 2s | `size-11`; glyph 22 (LinkedIn), 20 (X, copy) | `buttons/` |
+| `CloseButton` | close table | `size-11`, `border-2`, 20px glyph | `buttons/CloseButton.tsx` |
+| `BackToTop` | hidden until 400px of scroll; cursor glow; press `scale 0.97` | `size-10` (40) icon-only; `lg:` `h-11` with label | `buttons/BackToTop.tsx` |
+| `Logo` | default / hover / pressed SVGs, 80ms crossfade | `w-16 h-8` (64×32) | `nav/Logo.tsx` |
+| `Navbar` (`GlassSurface`) | the section in view is current | `w-118` (472) × `h-16` (64); compact `w-[calc(100vw-32px)]` up to `max-w-110` (440); `px-6 py-2`, `gap-4` | `nav/Navbar.tsx` |
+| ToC item | default `text-secondary`, `glass-border` rule; hover `text-primary`, `border-hover` rule; current `text-primary`, `brand` rule | `py-1.25`, `pl-3` (h2) / `pl-6` (h3), `border-l` | `nav/TableOfContents.tsx` |
+| `FloatingLabelInput` | empty; focused; filled; error ([below](#floating-label-input)) | `px-3.5 py-3`, `pr-11` for the right slot, `rounded-input` | `auth/FloatingLabelInput.tsx` |
+| Live-demo Web / Mobile switch | Web; Mobile | `p-0.5` track, `min-w-16 px-3 py-1` options, `rounded-thumb` thumb with `shadow-thumb` | `demos/LiveDemo.tsx` |
+| `BookingDialog` | loading (spinner); error (open in a new tab); loaded | up to `max-w-215` × `max-h-200` | `booking/BookingDialog.tsx` |
+| `.booking-spinner` | spinning; still at 50% opacity under reduced motion | `size-8`, `border-2` | `app/globals.css` |
+| `SmoothCursor` | dot; label pill; press `scale 0.96` | dot 16; pill 120×36 | `effects/SmoothCursor.tsx` |
+| Tag pill | one state | `px-3 py-1.25`, 1px `text-subtle` edge, `rounded-pill`, `text-tag`; tool tags add a 16px logo at `gap-1.5` | `sections/CapabilitiesSection.tsx` |
+
+### State tables
+
+Icon buttons (`ICON_LINK_BUTTON_STATES` in `SocialLinkButton.tsx`, shared by
+`NavbarButton`, `SocialLinkButton` and `CopyEmailButton`):
+
+| State | Border (1px) | Fill | Icon and navbar label | Shadow |
+|---|---|---|---|---|
+| default | `clear` | `clear` | `amethyst-400` | none |
+| hover | `amethyst-300` | `clear` | `amethyst-200` | none |
+| pressed | `amethyst-50` | `surface` | `amethyst-50` | `--shadow-icon-pressed` |
+
+`CloseButton`:
+
+| State | Border (2px) | Fill | Glyph | Shadow |
+|---|---|---|---|---|
+| default | `amethyst-700` | `amethyst-50` | `amethyst-700` | none |
+| hover | `amethyst-900` | `amethyst-200` | `amethyst-900` | none |
+| pressed | `amethyst-50` | `amethyst-700` | `amethyst-50` | `--shadow-close-pressed` |
+
+Both swap to hover with `INSTANT` and press with `SPRING_SNAP`.
+
+### Contact button arc
+
+`ContactButton`'s hover is a lit edge, not a fill. The pill has a `surface`
+base, then four copies of `conic-gradient(from var(--ca), transparent 249deg,
+amethyst-400 249.6deg)`: sharp, blurred, and both again rotated 180°, so the
+light shows on two opposite corners with a glow. A 1px inset
+(`rounded-button-inset`, `surface` → `background` top to bottom) covers the
+middle, leaving only the edge lit. On mouse enter the layers fade in and
+`--ca` turns from 62° to 224°, both over 0.3s `EASE_OUT`; mouse leave runs it
+back. Reduced motion skips both. The angle is written straight to the CSS
+variable, never through React state.
+
+`MobileContactButton` has no arc. A tap drops an `amethyst-100` circle at the
+touch point that grows from 0.4× to 4× while fading from 35% to 0 over 0.3s
+`EASE_OUT`.
+
+### Card anatomy
+
+- **Testimonial card** (`.testimonial-card`): a 44px avatar (`size-11`,
+  `rounded-full`, `img-outline`) beside the name (`text-testimonial-name`)
+  and role (`text-testimonial-role`, `text-secondary`) at `gap-3`, then the
+  quote in `text-body-card`. Cards marked `wide` in `data/testimonials.ts`
+  span the full row (`col-span-full`).
+- **Capability card** (`.cap-card`): a 40px icon (`size-10`) beside a
+  `heading-sub` title at `gap-3`, then a 6px divider bar (`h-1.5`,
+  `rounded-full`) fading left to right into transparent. Each card has its
+  own divider: Product Design and Skills `amethyst-400` → `700`, Design
+  Engineering `600` → `900`, Tools `500` → `900`. The description is
+  `text-body-card text-brand`.
+- **Skill row**: a 52px label slot (`w-13`, `px-3 py-1.25`,
+  `text-skill-label text-brand`), then the tags at `gap-4`. The padding leaves
+  28px for the label, so "Design" already runs past it into the gap. Keep
+  labels to one short word, or widen the slot for anything longer.
+- **Contact detail row**: a `text-caption` label over the value
+  (`text-body-strong`), with its icon button on the right at `gap-3`. A
+  `glass-border` rule divides the rows, none under the last.
+
+### Floating label input
+
+The label sits 14px from the left (`left-[14px]`), centred vertically. When
+the field is focused or filled it moves to the top edge and scales to 0.8
+(0.2s `EASE_OUT`). The SVG border leaves a notch for it from 10px (14 − 4)
+to 14 + label width × 0.8 + 4, so the gap clears the scaled label by 4px on
+each side. The label is `text-secondary` at rest, `brand` when focused and
+`error` when invalid. The border is `amethyst-400` at 50% opacity, 100% when
+focused, and `error` when invalid.
 
 ---
 
