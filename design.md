@@ -137,10 +137,11 @@ as `--font-satoshi` → `--font-sans`. Inputs are pinned to `16px` to stop iOS
 zoom-on-focus. The rule skips `.demo-scope`: live-demo fields keep their own
 designs' sizes, which are all 16px or more. Only those four weights exist:
 don't use `font-semibold` (600 renders as Bold) and no italic face is loaded,
-so italics are browser-synthesized. Design tools that can't load a local font
-(Pencil, for one) use **Manrope** in its place. It sets a little wider than
-Satoshi, so tight slots like the 52px skill label look fuller there than on
-the site.
+so italics are browser-synthesized. In Pencil, Satoshi is added as a custom
+font and every text style reads the `font-sans` variable. Design tools that
+can't load a custom font use **Manrope** in its place. It sets a little wider
+than Satoshi, so tight slots like the 52px skill label look fuller there than
+on the site.
 
 Type is **not** ad-hoc per component. Use the semantic utility classes from
 `globals.css` — they bundle size, weight, tracking, leading, and responsive steps.
