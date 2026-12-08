@@ -16,9 +16,23 @@
    layouts that only work with hover; touch phones and tablets never match. */
 @custom-variant mouse (@media (any-hover: hover) and (any-pointer: fine));
 
-@theme inline {
+/* ══════════════════════════════════════════════════════════════
+   DESIGN TOKENS: two layers (design.md › Tokens)
+   ══════════════════════════════════════════════════════════════
+   1. Primitives (this :root block): raw values, named by what they are
+      (amethyst-400, ink-900, white-10, radius-8). They are not Tailwind
+      theme values, so no utility class exists for them: only semantic
+      tokens point at them.
+   2. Semantic tokens (@theme below): named by the job they do (surface,
+      on-brand, close-button-hover, radius-chip). Each points at exactly one
+      primitive. Components and the Pencil file use these and nothing else.
+   Keywords sit outside both layers: `clear` (see-through, in a form Motion
+   can animate) and the radius keywords `none` and `full`.
+   src/constants/__tests__/design-tokens.test.ts enforces every rule here. */
 
-  /* ─── Brand Palette (amethyst) ────────────────────────────── */
+:root {
+  /* ─── Colour primitives ───────────────────────────────────── */
+  /* Amethyst: the brand ramp */
   --color-amethyst-50:  #f6f6f9;
   --color-amethyst-100: #eeecf3;
   --color-amethyst-200: #dedee8;
@@ -31,45 +45,178 @@
   --color-amethyst-900: #484257;
   --color-amethyst-950: #2e2937;
 
-  /* ─── Core Colours ────────────────────────────────────────── */
-  --color-background:     #0D1012;
-  --color-surface:        #151A1E;
-  --color-surface-blur:   rgba(21, 26, 30, 0.50);
-  --color-text-primary:   #F3F5F6;
-  --color-text-secondary: #95ABBA;
-  --color-text-subtle:    #5A6874;
-  --color-brand:          var(--color-amethyst-400);
-  --color-error:          #FF2244;
-  --color-success:        #4ade80;
-  --color-spotlight:      rgba(255, 255, 255, 0.3);
-  --color-shadow:         rgba(0, 0, 0, 0.25);
-  --color-shadow-deep:    rgba(0, 0, 0, 0.30);
-  --color-shadow-strong:  rgba(0, 0, 0, 0.40);
-  --color-glass-highlight: rgba(255, 255, 255, 0.12);
-  --color-glass-shade:    rgba(0, 0, 0, 0.20);
-  --color-glass-bg:       rgba(255, 255, 255, 0.04);
-  --color-glass-border:   rgba(255, 255, 255, 0.08);
-  --color-border-hover:   rgba(255, 255, 255, 0.25);
-  --color-image-outline:  rgba(255, 255, 255, 0.10);
-  --color-scrollbar:      rgba(255, 255, 255, 0.10);
-  --color-scrollbar-hover: rgba(255, 255, 255, 0.15);
-  --color-scrim:          rgba(0, 0, 0, 0.7);
-  --color-clear:          rgba(0, 0, 0, 0); /* "transparent" in a form Motion can animate */
-  /* Form-field fill: surface pulled 40% toward the page background. */
-  --color-input-bg:       color-mix(in srgb, var(--color-surface) 60%, var(--color-background));
-  /* Capability-card cursor glow: a faint amethyst wash. */
-  --color-cap-spotlight:  color-mix(in srgb, var(--color-amethyst-400) 13%, transparent);
+  /* Ink: the blue-grey neutrals, lightest to darkest */
+  --color-ink-50:  #f3f5f6;
+  --color-ink-400: #95abba;
+  --color-ink-600: #5a6874;
+  --color-ink-900: #151a1e;
+  --color-ink-925: #121619;
+  --color-ink-950: #0d1012;
 
-  /* ─── Radius ──────────────────────────────────────────────── */
-  --radius-pill:         8px;  /* buttons / pills */
-  --radius-input:        10px; /* form fields */
-  --radius-button-inset: 7px;  /* 1px-inset fill inside an 8px pill */
-  --radius-glass:        12px; /* glass cards / panels */
-  --radius-thumb:        6px;  /* 2px-inset thumb inside an 8px pill (Web / Mobile switch) */
+  /* Status hues, and opaque black for mask stops */
+  --color-red:   #ff2244;
+  --color-green: #4ade80;
+  --color-black: #000000;
+
+  /* Translucent steps, named <colour>-<alpha %> */
+  --color-white-4:  rgba(255, 255, 255, 0.04);
+  --color-white-8:  rgba(255, 255, 255, 0.08);
+  --color-white-10: rgba(255, 255, 255, 0.10);
+  --color-white-12: rgba(255, 255, 255, 0.12);
+  --color-white-15: rgba(255, 255, 255, 0.15);
+  --color-white-25: rgba(255, 255, 255, 0.25);
+  --color-white-30: rgba(255, 255, 255, 0.30);
+  --color-black-20: rgba(0, 0, 0, 0.20);
+  --color-black-25: rgba(0, 0, 0, 0.25);
+  --color-black-30: rgba(0, 0, 0, 0.30);
+  --color-black-40: rgba(0, 0, 0, 0.40);
+  --color-black-70: rgba(0, 0, 0, 0.70);
+  --color-ink-900-35: rgba(21, 26, 30, 0.35);
+  --color-ink-900-50: rgba(21, 26, 30, 0.50);
+  --color-amethyst-400-13: rgba(178, 173, 199, 0.13);
+  --color-amethyst-400-20: rgba(178, 173, 199, 0.20);
+  --color-amethyst-400-40: rgba(178, 173, 199, 0.40);
+  --color-amethyst-400-50: rgba(178, 173, 199, 0.50);
+  --color-amethyst-400-55: rgba(178, 173, 199, 0.55);
+
+  /* ─── Radius primitives, named by px ──────────────────────── */
+  --radius-4:  4px;
+  --radius-6:  6px;
+  --radius-7:  7px;
+  --radius-8:  8px;
+  --radius-10: 10px;
+  --radius-12: 12px;
+}
+
+@theme inline {
+
+  /* ─── Keyword ─────────────────────────────────────────────── */
+  --color-clear: rgba(0, 0, 0, 0); /* see-through; Motion can't animate the `transparent` keyword */
+
+  /* ─── Colour: system roles ────────────────────────────────── */
+  --color-background:        var(--color-ink-950);
+  --color-surface:           var(--color-ink-900);
+  --color-surface-blur:      var(--color-ink-900-50);  /* frosted overlays and buttons */
+  --color-surface-glass:     var(--color-ink-900-35);  /* the navbar's glass */
+  --color-field:             var(--color-ink-925);     /* text-field fill */
+  --color-text-primary:      var(--color-ink-50);
+  --color-text-secondary:    var(--color-ink-400);
+  --color-text-subtle:       var(--color-ink-600);
+  --color-brand:             var(--color-amethyst-400);
+  --color-on-brand:          var(--color-amethyst-950);  /* text and icons on a brand fill */
+  --color-brand-glow:        var(--color-amethyst-400-13); /* capability-card cursor glow */
+  --color-brand-glow-strong: var(--color-amethyst-400-55); /* "Book a call" resting glow */
+  --color-focus-ring:        var(--color-amethyst-400);
+  --color-error:             var(--color-red);
+  --color-success:           var(--color-green);
+  --color-glass-bg:          var(--color-white-4);
+  --color-glass-border:      var(--color-white-8);
+  --color-glass-highlight:   var(--color-white-12);
+  --color-glass-shade:       var(--color-black-20);
+  --color-border-hover:      var(--color-white-25);
+  --color-image-outline:     var(--color-white-10);
+  --color-scrollbar:         var(--color-white-10);
+  --color-scrollbar-hover:   var(--color-white-15);
+  --color-spotlight:         var(--color-white-30);  /* cursor-follow highlight on buttons */
+  --color-scrim:             var(--color-black-70);
+  --color-shadow:            var(--color-black-25);
+  --color-shadow-deep:       var(--color-black-30);
+  --color-shadow-strong:     var(--color-black-40);
+  --color-mask:              var(--color-black);     /* solid stops in CSS mask-image gradients */
+
+  /* ─── Colour: component roles ─────────────────────────────── */
+  /* Grammar: <part> is a fill, on-<part> the text or icon on it,
+     <part>-border its outline; states add -hover / -pressed. Gradient
+     stops are numbered in the order they're drawn. */
+
+  /* SpotlightButton, dark variant (View all projects). The default
+     variant is brand + on-brand. */
+  --color-spotlight-button-dark:    var(--color-amethyst-700);
+  --color-on-spotlight-button-dark: var(--color-amethyst-100);
+  /* BackToTop */
+  --color-back-to-top:    var(--color-amethyst-900);
+  --color-on-back-to-top: var(--color-amethyst-100);
+  /* "Book a call" (BookingButton): fill top to bottom; its text is on-brand */
+  --color-cta-1: var(--color-amethyst-100);
+  --color-cta-2: var(--color-amethyst-400);
+  /* CloseButton: rest, hover, pressed */
+  --color-close-button:                var(--color-amethyst-50);
+  --color-close-button-border:         var(--color-amethyst-700);
+  --color-on-close-button:             var(--color-amethyst-700);
+  --color-close-button-hover:          var(--color-amethyst-200);
+  --color-close-button-border-hover:   var(--color-amethyst-900);
+  --color-on-close-button-hover:       var(--color-amethyst-900);
+  --color-close-button-pressed:        var(--color-amethyst-700);
+  --color-close-button-border-pressed: var(--color-amethyst-50);
+  --color-on-close-button-pressed:     var(--color-amethyst-50);
+  /* Icon buttons (social links, copy email, navbar): no fill or border at
+     rest, surface fill when pressed */
+  --color-on-icon-button:             var(--color-amethyst-400);
+  --color-icon-button-border-hover:   var(--color-amethyst-300);
+  --color-on-icon-button-hover:       var(--color-amethyst-200);
+  --color-icon-button-border-pressed: var(--color-amethyst-50);
+  --color-on-icon-button-pressed:     var(--color-amethyst-50);
+  --color-icon-button-shade:          var(--color-amethyst-950); /* pressed inset shadow */
+  /* The password gate's .sweep-button: the ramp's five stops, light to dark;
+     its text is on-brand, text-primary while swept */
+  --color-sweep-button-1: var(--color-amethyst-100);
+  --color-sweep-button-2: var(--color-amethyst-300);
+  --color-sweep-button-3: var(--color-amethyst-500);
+  --color-sweep-button-4: var(--color-amethyst-700);
+  --color-sweep-button-5: var(--color-amethyst-950);
+  /* MobileContactButton's tap ripple */
+  --color-ripple: var(--color-amethyst-100);
+  /* SmoothCursor */
+  --color-cursor:        var(--color-amethyst-400-20);
+  --color-cursor-border: var(--color-amethyst-400-40);
+  /* FloatingLabelInput's outline (error state uses error) */
+  --color-field-border:       var(--color-amethyst-400-50);
+  --color-field-border-focus: var(--color-amethyst-400);
+  /* Small parts */
+  --color-tag-border:    var(--color-ink-600);  /* outlined tags (capabilities) */
+  --color-spinner-track: var(--color-ink-600);  /* booking spinner; its head is brand */
+  --color-browser-dot:   var(--color-ink-600);  /* browser frame's three dots */
+  --color-switch-thumb:  var(--color-white-8);  /* Web / Mobile switch */
+  /* Capability-card dividers: three bars, each fading to clear */
+  --color-divider-light-1: var(--color-amethyst-400);
+  --color-divider-light-2: var(--color-amethyst-700);
+  --color-divider-mid-1:   var(--color-amethyst-500);
+  --color-divider-mid-2:   var(--color-amethyst-900);
+  --color-divider-deep-1:  var(--color-amethyst-600);
+  --color-divider-deep-2:  var(--color-amethyst-900);
+  /* WebGL backgrounds' colour stops (design.md › WebGL Backgrounds). The
+     shaders read the hex mirrors in constants/tokens.ts; the veil's are used
+     as classes. */
+  --color-hero-bg-1:     var(--color-amethyst-950);
+  --color-hero-bg-2:     var(--color-amethyst-700);
+  --color-hero-bg-3:     var(--color-amethyst-400);
+  --color-hero-bg-4:     var(--color-amethyst-300);
+  --color-contact-bg-1:  var(--color-amethyst-950);
+  --color-contact-bg-2:  var(--color-amethyst-600);
+  --color-contact-bg-3:  var(--color-amethyst-400);
+  --color-notfound-bg-1: var(--color-amethyst-400);
+  --color-notfound-bg-2: var(--color-amethyst-600);
+  --color-notfound-bg-3: var(--color-amethyst-800);
+  --color-veil-1:        var(--color-amethyst-950);
+  --color-veil-2:        var(--color-amethyst-700);
+  --color-veil-3:        var(--color-amethyst-900);
+
+  /* ─── Radius: roles ───────────────────────────────────────── */
+  --radius-control:       var(--radius-8);  /* buttons, the Web / Mobile switch, the skip link */
+  --radius-control-inset: var(--radius-7);  /* a fill 1px inside a control (Contact) */
+  --radius-thumb:         var(--radius-6);  /* the switch thumb, 2px inside its track */
+  --radius-chip:          var(--radius-8);  /* tags, inline code, the browser URL bar, the cursor label */
+  --radius-skeleton:      var(--radius-8);  /* skeleton lines */
+  --radius-dialog:        var(--radius-8);  /* the booking dialog's frame */
+  --radius-field:         var(--radius-10); /* text fields */
+  --radius-card:          var(--radius-12); /* cards, panels, windows, the navbar */
+  --radius-image:         var(--radius-12); /* standalone images (covers, figures) */
+  --radius-focus:         var(--radius-4);  /* focus ring on elements with no radius */
   /* Live-demo phone: an iPhone 18 Pro Max's 62pt corners on its 440pt-wide
      screen, scaled to the demo screen's rendered width, which DeviceFrame
      sets as --device-screen-width. The bezel stays concentric: its 10px
-     padding and 1px border sit outside the screen. */
+     padding and 1px border sit outside the screen. Computed, so these two
+     are the only roles without a primitive. */
   --radius-device:        calc(var(--device-screen-width) * 62 / 440 + 11px);
   --radius-device-screen: calc(var(--device-screen-width) * 62 / 440);
 
@@ -97,18 +244,18 @@
   --shadow-thumb: 0 1px 2px var(--color-shadow);
   /* Pressed state of the icon buttons (navbar, social, copy email). Read by Motion. */
   --shadow-icon-pressed:
-    inset -4px 0 4px var(--color-amethyst-950),
-    inset 4px 0 4px var(--color-amethyst-950),
-    inset 0 -4px 4px var(--color-amethyst-950),
-    inset 0 4px 4px var(--color-amethyst-950);
+    inset -4px 0 4px var(--color-icon-button-shade),
+    inset 4px 0 4px var(--color-icon-button-shade),
+    inset 0 -4px 4px var(--color-icon-button-shade),
+    inset 0 4px 4px var(--color-icon-button-shade);
   /* Pressed state of CloseButton. Read by Motion. */
   --shadow-close-pressed:
     inset 0 -3px 3px var(--color-shadow),
     inset 0 2px 3px var(--color-shadow);
-  /* "Book a call" CTA — resting amethyst glow, and the inset press state.
+  /* "Book a call" CTA — resting brand glow, and the inset press state.
      Read by Motion in BookingButton (animate / whileTap). */
   --shadow-cta-glow:
-    0 10px 30px -10px color-mix(in oklch, var(--color-amethyst-400) 55%, transparent),
+    0 10px 30px -10px var(--color-brand-glow-strong),
     inset 0 0 0 1px var(--color-spotlight);
   --shadow-cta-pressed:
     inset 0 0 0 1px var(--color-brand),
@@ -208,7 +355,7 @@ input:focus-visible, textarea:focus-visible {
 /* ─── Focus Visible ───────────────────────────────────────────── */
 /* Keyboard users get a clear focus ring; mouse/touch users see nothing */
 :focus-visible {
-  outline: 2px solid var(--color-amethyst-400);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 3px;
   /* Restore the native cursor so keyboard users know where focus is,
      even though the custom cursor hides it globally on hover devices. */
@@ -216,9 +363,9 @@ input:focus-visible, textarea:focus-visible {
 }
 /* Soft corners for the ring on elements with no radius of their own (text
    links, ToC). In the base layer so any rounded-* utility wins: unlayered, it
-   would reshape pill buttons, cards and inputs to 4px while focused. */
+   would reshape buttons, cards and fields to 4px while focused. */
 @layer base {
-  :focus-visible { border-radius: 4px; }
+  :focus-visible { border-radius: var(--radius-focus); }
 }
 
 /* Section landmarks receive programmatic focus from the floating nav. The
@@ -228,13 +375,13 @@ input:focus-visible, textarea:focus-visible {
    page composition. Only applies when the underlying keyboard intent is
    present (focus-visible heuristic). */
 section:focus-visible {
-  outline: 2px solid var(--color-amethyst-400);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: -4px;
   border-radius: 0;
 }
 
 /* Inside a live demo, the focus ring uses that project's accent colour
-   (each demo's tokens.css sets --demo-accent), not amethyst. */
+   (each demo's tokens.css sets --demo-accent), not focus-ring. */
 .demo-scope :focus-visible {
   outline-color: var(--demo-accent);
 }
@@ -275,7 +422,7 @@ section:focus-visible {
 .text-field-input { @apply text-base; }
 .text-notice     { @apply text-sm; }
 /* Inline <code> in portable text — relative em keeps it nested to surrounding type */
-.text-inline-code { @apply rounded-pill border border-glass-border bg-glass-bg px-1.5 py-0.5 font-mono text-[0.85em] text-text-primary wrap-anywhere; }
+.text-inline-code { @apply rounded-chip border border-glass-border bg-glass-bg px-1.5 py-0.5 font-mono text-[0.85em] text-text-primary wrap-anywhere; }
 
 /* Form microcopy — inline field validation */
 .text-form-error { @apply text-[12px]; }
@@ -286,7 +433,7 @@ section:focus-visible {
 
 /* ─── Booking Modal Spinner ───────────────────────────────────── */
 .booking-spinner {
-  @apply size-8 rounded-full border-2 border-text-subtle border-t-brand;
+  @apply size-8 rounded-full border-2 border-spinner-track border-t-brand;
 }
 @media (prefers-reduced-motion: no-preference) {
   .booking-spinner { @apply animate-spin; }
@@ -326,7 +473,7 @@ section:focus-visible {
 
   .project-card__scrim {
     @apply absolute inset-0;
-    background: linear-gradient(to bottom, transparent 20%, var(--color-scrim) 100%);
+    background: linear-gradient(to bottom, var(--color-clear) 20%, var(--color-scrim) 100%);
   }
 
   .project-card__content {
@@ -339,7 +486,7 @@ section:focus-visible {
 
   .project-card__tag {
     /* Type comes from .text-caption in the JSX. */
-    @apply inline-flex items-center min-h-7 px-2.5 text-background bg-brand rounded-pill;
+    @apply inline-flex items-center min-h-7 px-2.5 text-on-brand bg-brand rounded-chip;
   }
 
   .project-card__text {
@@ -351,8 +498,9 @@ section:focus-visible {
   }
 
   .project-card__subtitle {
-    /* Type comes from .text-md in the JSX. */
-    @apply text-text-primary/75;
+    /* Type comes from .text-md in the JSX. Faded as a layer, like the
+       design file's 75% node opacity, so the colour stays a plain role. */
+    @apply text-text-primary opacity-75;
   }
 }
 
@@ -365,7 +513,7 @@ section:focus-visible {
   /* Blur through the backdrop-* utilities, like the contact card. A raw
      backdrop-filter + -webkit-backdrop-filter pair gets collapsed by the CSS
      pipeline to the -webkit- one, which only Safari reads. */
-  @apply relative overflow-hidden rounded-glass bg-glass-bg border border-glass-border p-5 tab:p-6 flex flex-col gap-4
+  @apply relative overflow-hidden rounded-card bg-glass-bg border border-glass-border p-5 tab:p-6 flex flex-col gap-4
     backdrop-blur-[16px] backdrop-saturate-[180%] tab:backdrop-blur-[32px] shadow-glass-card;
 }
 
@@ -382,25 +530,27 @@ section:focus-visible {
 
 
 /* ══════════════════════════════════════════════════════════════
-   GRADIENT BUTTON
+   SWEEP BUTTON (password gate)
    ══════════════════════════════════════════════════════════════ */
 
-.gradient-button {
+/* The five stops run light to dark and back, so sliding the 200%-wide
+   gradient sweeps the dark end under the label. */
+.sweep-button {
   background: linear-gradient(
     to right,
-    var(--color-amethyst-100) 0%,
-    var(--color-amethyst-300) 20%,
-    var(--color-amethyst-500) 40%,
-    var(--color-amethyst-700) 70%,
-    var(--color-amethyst-950) 100%,
-    var(--color-amethyst-700) 130%,
-    var(--color-amethyst-500) 160%,
-    var(--color-amethyst-300) 180%,
-    var(--color-amethyst-100) 200%
+    var(--color-sweep-button-1) 0%,
+    var(--color-sweep-button-2) 20%,
+    var(--color-sweep-button-3) 40%,
+    var(--color-sweep-button-4) 70%,
+    var(--color-sweep-button-5) 100%,
+    var(--color-sweep-button-4) 130%,
+    var(--color-sweep-button-3) 160%,
+    var(--color-sweep-button-2) 180%,
+    var(--color-sweep-button-1) 200%
   );
   background-size: 200% 100%;
   background-position: 0% 0%;
-  color: var(--color-amethyst-950);
+  color: var(--color-on-brand);
   /* Sanctioned CSS exception (design.md): background-position sweep + paired
      color on hover/active. Durations stay under the 300ms UI ceiling. */
   transition: background-position 220ms cubic-bezier(0.23, 1, 0.32, 1),
@@ -411,13 +561,13 @@ section:focus-visible {
    :hover on the last tapped element, so after a wrong password the button
    would stay swept until the next tap elsewhere. */
 @media (any-hover: hover) and (any-pointer: fine) {
-  .gradient-button:hover {
+  .sweep-button:hover {
     background-position: 100% 0%;
     color: var(--color-text-primary);
   }
 }
 
-.gradient-button:active {
-  color: var(--color-amethyst-950);
+.sweep-button:active {
+  color: var(--color-on-brand);
 }
 

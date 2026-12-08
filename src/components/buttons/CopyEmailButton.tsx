@@ -53,7 +53,7 @@ export default function CopyEmailButton({ email }: { email: string }) {
         }}
         // Hover is instant (hover restraint, design.md); only press keeps the snap spring.
         transition={state === 'pressed' ? SPRING_SNAP : INSTANT}
-        className="inline-flex items-center justify-center shrink-0 size-11 rounded-pill border border-transparent"
+        className="inline-flex items-center justify-center shrink-0 size-11 rounded-control border border-clear"
       >
         <svg
           width={20}

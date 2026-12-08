@@ -15,7 +15,7 @@ breakpoints for non-CSS contexts (`src/constants/tokens.ts`).
 
 | Task | Go to |
 |---|---|
-| Picking or adding a colour | [Core tokens](#core-tokens); the brand ramp is under [Color](#color) |
+| Picking or adding a colour or radius | [Tokens](#tokens), then the roles under [Color](#color) and [Spacing, Radius & Breakpoints](#spacing-radius--breakpoints) |
 | Setting text size, weight or line height | [Typography](#typography) |
 | Spacing, widths, corners, breakpoints | [Spacing, Radius & Breakpoints](#spacing-radius--breakpoints) |
 | Making a card, panel, blur or shadow | [Glass Surfaces](#glass-surfaces) |
@@ -41,18 +41,20 @@ These three are hard rules. Audit every UI change against them before shipping:
 1. **Motion for all animation.** Use `m.*` elements, variants, and the
    `animate()` utility from `motion/react`. No raw CSS transitions for interactive
    states. Sanctioned CSS exceptions (only these):
-   - `.gradient-button` — `background-position` sweep across a multi-stop
+   - `.sweep-button` — `background-position` sweep across a multi-stop
      gradient, plus the paired `color` change on the same hover/active. Pure CSS
      expresses the gradient interpolation cleaner than a JS driver.
    - `Logo` state SVGs — `opacity` crossfade (`80ms`). Nesting `m.div` inside
      the logo `m.button` breaks Motion gesture detection on mobile, so CSS stays.
    - Non-interactive loading chrome — `.skeleton` (`animate-pulse`) and
      `.booking-spinner` (`animate-spin`), both gated on `prefers-reduced-motion`.
-2. **Design tokens for all color.** Reference `var(--color-*)` or the Tailwind
-   token classes (`text-brand`, `bg-surface`, `text-error`, …). No hardcoded hex
-   in component code. The only hex lives in `tokens.ts`, and only for contexts CSS
-   variables can't reach (WebGL shader uniforms, build-time metadata strings,
-   CSS `mask-image` stops via `MASK_BLACK`).
+2. **Semantic tokens for all colour and radius.** Components use role names
+   (`bg-surface`, `text-on-brand`, `rounded-card`, `var(--color-close-button)`),
+   never a primitive (`amethyst-400`, `radius-8`), a hex, `transparent`, an
+   opacity modifier (`/35`) or Tailwind's own palette and radii. The only hex
+   outside `globals.css` lives in `tokens.ts`, for what CSS can't reach (WebGL
+   shader uniforms, build-time metadata). [Tokens](#tokens) has the system;
+   `design-tokens.test.ts` enforces it.
 3. **Tailwind for all styling.** Inline `style` only when Tailwind can't express
    it — dynamic CSS vars (`--mx`/`--my`), conic/linear gradients, computed values.
 
@@ -76,13 +78,54 @@ The app wraps everything in `<LazyMotion features={domAnimation}>`
 
 ---
 
+## Tokens
+
+Colour and radius come in two layers, both in `globals.css`:
+
+1. **Primitives** (the plain `:root` block): raw values, named by what they
+   are: `amethyst-400`, `ink-900`, `white-10`, `radius-8`. They aren't Tailwind
+   theme values, so no utility class exists for them.
+2. **Semantic tokens** (`@theme inline`): named by the job they do:
+   `surface`, `on-brand`, `close-button-hover`, `radius-chip`. Each points at
+   exactly one primitive. Components, and the design file, use only these.
+
+Keywords sit outside both layers: `clear` (see-through, in a form Motion can
+animate) and the radius keywords `none` and `full`.
+
+Rules:
+
+- **Name the job, not the value.** Two roles may share a primitive
+  (`radius-control` and `radius-chip` are both 8px); change one without the other.
+- **One hop.** A semantic token is `var(--<primitive>)` and nothing else. The
+  phone frame's `radius-device*` are the only exception: they're computed from
+  its rendered width.
+- **No opacity modifiers.** A translucent colour is its own primitive
+  (`amethyst-400-20` is amethyst-400 at 20%) with its own role (`cursor`). A
+  whole layer that fades, like the testimonials tint, uses element `opacity`.
+- **Component roles.** A brand colour used inside one component gets a role
+  named for it: `<part>` is a fill, `on-<part>` the text or icon on it,
+  `<part>-border` its outline, states add `-hover` / `-pressed`, and gradient
+  stops are numbered in drawing order (`cta-1`, `cta-2`).
+- **Shadows** reference colour roles only.
+- **JS mirrors.** `constants/tokens.ts` copies only what CSS can't reach
+  (WebGL colours, metadata, Motion geometry). Components import its semantic
+  names, never `AMETHYST` or `INK`.
+
+`src/constants/__tests__/design-tokens.test.ts` enforces all of it. It flags:
+a primitive or raw colour in a component, a class that names no token, an
+unused token or primitive, a primitive whose name doesn't match its value, and
+a variable the built stylesheet leaves out. `tokens.test.ts` keeps the JS
+mirrors equal to the CSS.
+
+---
+
 ## Color
 
 Dark theme only. Amethyst is the single brand hue.
 
-### Brand palette — `amethyst-*`
+### Primitives
 
-| Token | Hex | Token | Hex |
+| Amethyst | Hex | Amethyst | Hex |
 |---|---|---|---|
 | `amethyst-50`  | `#f6f6f9` | `amethyst-500` | `#9c95b6` |
 | `amethyst-100` | `#eeecf3` | `amethyst-600` | `#8479a0` |
@@ -91,43 +134,73 @@ Dark theme only. Amethyst is the single brand hue.
 | `amethyst-400` | `#b2adc7` | `amethyst-900` | `#484257` |
 |                |           | `amethyst-950` | `#2e2937` |
 
-`--color-brand` = `amethyst-400`. Filled CTAs use `amethyst-400` (default) or
-`amethyst-700` (dark) backgrounds with `amethyst-950`/`amethyst-100` text. The
-floating `BackToTop` button is the one darker fill: `amethyst-900` with
-`amethyst-100` text. Two buttons take a gradient fill. "Book a call"
-(`BookingButton`) runs `amethyst-100` → `amethyst-400` top to bottom, with
-`amethyst-950` text. The password gate's "Unlock case study" uses
-`.gradient-button`: a left-to-right ramp, `amethyst-100` 0% → `300` 20% →
-`500` 40% → `700` 70% → `950` 100%, mirrored back out to `100` at 200% and
-painted at `background-size: 200%`. On hover (mouse or trackpad only)
-`background-position` slides 0% → 100% over 220ms, bringing the mirrored half
-(dark on the left) into view, and the `amethyst-950` text turns `text-primary`
-over 160ms, both on the `EASE_OUT` curve.
+| Ink (blue-grey neutrals) | Hex | Other | Value |
+|---|---|---|---|
+| `ink-50`  | `#f3f5f6` | `red` | `#ff2244` |
+| `ink-400` | `#95abba` | `green` | `#4ade80` |
+| `ink-600` | `#5a6874` | `black` | `#000000` |
+| `ink-900` | `#151a1e` | | |
+| `ink-925` | `#121619` | | |
+| `ink-950` | `#0d1012` | | |
 
-### Core tokens
+Translucent steps are named `<colour>-<alpha %>`: `white-4`, `white-8`,
+`white-10`, `white-12`, `white-15`, `white-25`, `white-30`; `black-20`,
+`black-25`, `black-30`, `black-40`, `black-70`; `ink-900-35`, `ink-900-50`;
+`amethyst-400-13`, `-20`, `-40`, `-50`, `-55`. White has no opaque primitive
+(nothing uses it), so its steps are white at that alpha.
 
-| Token | Value | Use |
+### System roles
+
+| Role | Primitive | Use |
 |---|---|---|
-| `background` | `#0D1012` | Page background; also `themeColor` and the web app manifest colours (`src/app/manifest.ts`) |
-| `surface` | `#151A1E` | Cards, raised panels, skeletons |
-| `surface-blur` | `rgba(21,26,30,.50)` | Translucent surface over media |
-| `text-primary` | `#F3F5F6` | Body and headings |
-| `text-secondary` | `#95ABBA` | Supporting copy |
-| `text-subtle` | `#5A6874` | De-emphasized / disabled |
-| `error` | `#FF2244` | Validation, error states |
-| `success` | `#4ade80` | Success states |
-| `spotlight` | `rgba(255,255,255,.3)` | Cursor radial glow |
-| `glass-bg` | `rgba(255,255,255,.04)` | Glass card fill |
-| `glass-border` | `rgba(255,255,255,.08)` | Glass card edge |
-| `border-hover` | `rgba(255,255,255,.25)` | Hover edge |
-| `image-outline` | `rgba(255,255,255,.10)` | 1px inset edge ring on images (`.img-outline`) |
-| `scrollbar` / `scrollbar-hover` | `rgba(255,255,255,.10)` / `.15` | Scrollbar thumb |
-| `glass-highlight` / `glass-shade` | `rgba(255,255,255,.12)` / `rgba(0,0,0,.20)` | Inset edges of `--shadow-glass-card` |
-| `scrim` | `rgba(0,0,0,.7)` | Project-card bottom fade |
-| `clear` | `rgba(0,0,0,0)` | See-through value for Motion color animations (Motion can't animate `transparent`) |
-| `input-bg` | `color-mix(surface 60%, background)` | Form-field fill (`FloatingLabelInput`) |
-| `cap-spotlight` | `color-mix(amethyst-400 13%, transparent)` | Capability-card cursor glow |
-| `shadow` / `shadow-deep` / `shadow-strong` | `rgba(0,0,0,.25)` / `.30` / `.40` | Elevation (`shadow-deep` is the glass-card drop) |
+| `background` | `ink-950` | Page background; also `themeColor` and the web app manifest colours (`src/app/manifest.ts`) |
+| `surface` | `ink-900` | Cards, raised panels, skeletons |
+| `surface-blur` | `ink-900-50` | Frosted fill over media (Testimonials button, booking backdrop) |
+| `surface-glass` | `ink-900-35` | The navbar's glass |
+| `field` | `ink-925` | Text-field fill (`FloatingLabelInput`) |
+| `text-primary` | `ink-50` | Body and headings |
+| `text-secondary` | `ink-400` | Supporting copy |
+| `text-subtle` | `ink-600` | The third text tier; unused by the site today, kept for the design file's image placeholder |
+| `brand` | `amethyst-400` | Brand fills and accent text |
+| `on-brand` | `amethyst-950` | Text and icons on a brand fill (filled CTA, project-card tags, sweep button) |
+| `brand-glow` | `amethyst-400-13` | Capability-card cursor glow |
+| `brand-glow-strong` | `amethyst-400-55` | "Book a call" resting glow (`--shadow-cta-glow`) |
+| `focus-ring` | `amethyst-400` | `:focus-visible` outline |
+| `error` / `success` | `red` / `green` | Validation, error and success states |
+| `glass-bg` / `glass-border` | `white-4` / `white-8` | Glass card fill and edge |
+| `glass-highlight` / `glass-shade` | `white-12` / `black-20` | Inset edges of `--shadow-glass-card` |
+| `border-hover` | `white-25` | Hover edge |
+| `image-outline` | `white-10` | 1px inset edge ring on images (`.img-outline`) |
+| `scrollbar` / `scrollbar-hover` | `white-10` / `white-15` | Scrollbar thumb |
+| `spotlight` | `white-30` | Cursor radial glow on buttons |
+| `scrim` | `black-70` | Project-card bottom fade |
+| `shadow` / `shadow-deep` / `shadow-strong` | `black-25` / `black-30` / `black-40` | Elevation (`shadow-deep` is the glass-card drop) |
+| `mask` | `black` | Solid stops in CSS `mask-image` gradients (the project card's blur bands) |
+| `clear` | keyword `rgba(0,0,0,0)` | See-through, for Motion colour animations and gradient fades (Motion can't animate `transparent`) |
+
+### Component roles
+
+| Component | Roles → primitive |
+|---|---|
+| `SpotlightButton` | default: `brand` + `on-brand`; dark: `spotlight-button-dark` → `700`, `on-spotlight-button-dark` → `100` |
+| `BackToTop` | `back-to-top` → `900`, `on-back-to-top` → `100` |
+| "Book a call" | `cta-1` → `100` to `cta-2` → `400`, top to bottom; text `on-brand` |
+| `CloseButton` | rest `close-button` → `50`, `close-button-border` / `on-close-button` → `700`; hover `-hover` → `200` / `900`; pressed `-pressed` → `700` / `50` |
+| Icon buttons (social, copy email, navbar) | `on-icon-button` → `400`; hover `icon-button-border-hover` → `300`, `on-icon-button-hover` → `200`; pressed `icon-button-border-pressed` / `on-icon-button-pressed` → `50`; `icon-button-shade` → `950` (pressed inset shadow) |
+| `.sweep-button` (password gate) | `sweep-button-1…5` → `100`, `300`, `500`, `700`, `950`; text `on-brand` |
+| `MobileContactButton` | `ripple` → `100` |
+| `SmoothCursor` | `cursor` → `amethyst-400-20`, `cursor-border` → `amethyst-400-40` |
+| `FloatingLabelInput` | `field-border` → `amethyst-400-50`, `field-border-focus` → `400` (invalid: `error`) |
+| Small parts | `tag-border`, `spinner-track`, `browser-dot` → `ink-600`; `switch-thumb` → `white-8` |
+| Capability dividers | `divider-light-1/2` → `400` / `700` (Product Design, Skills); `divider-mid-1/2` → `500` / `900` (Tools); `divider-deep-1/2` → `600` / `900` (Design Engineering) |
+| WebGL backgrounds | `hero-bg-1…4` → `950`, `700`, `400`, `300`; `contact-bg-1…3` → `950`, `600`, `400`; `notfound-bg-1…3` → `400`, `600`, `800`; `veil-1…3` → `950`, `700`, `900` |
+
+The sweep button paints its five stops left to right at 0 / 20 / 40 / 70 /
+100%, mirrored back out to `sweep-button-1` at 200%, at
+`background-size: 200%`. On hover (mouse or trackpad only)
+`background-position` slides 0% → 100% over 220ms, bringing the mirrored half
+(dark on the left) into view, and the `on-brand` text turns `text-primary`
+over 160ms, both on the `EASE_OUT` curve.
 
 ---
 
@@ -227,32 +300,32 @@ Page gutter: every section and page pads `px-4` (16px) below `tab`, then
 Cards (`.testimonial-card`, `.cap-card`) pad `p-5` on mobile, `tab:p-6` up; the
 contact card steps `p-6 → tab:p-10 → desk:p-14`.
 
-Radius tokens (`globals.css` `@theme` → `rounded-*`; the fixed ones are
-mirrored in `constants/tokens.ts` as `RADII`):
+Radius follows the same two layers as colour ([Tokens](#tokens)). The
+primitives are named by size: `radius-4`, `-6`, `-7`, `-8`, `-10`, `-12`. The
+roles below are what components use (`rounded-<role>`):
 
-| Token | Value | Use |
+| Role | Primitive | Use |
 |---|---|---|
-| `pill` | 8px | Buttons / pills (`rounded-pill`) |
-| `input` | 10px | Form fields (`rounded-input`) |
-| `button-inset` | 7px | 1px-inset fill inside an 8px pill |
-| `glass` | 12px | Glass cards / panels (`rounded-glass`); also `GlassSurface`, where it's fixed |
-| `thumb` | 6px | 2px-inset thumb inside an 8px pill (live-demo Web / Mobile switch) |
+| `control` | `radius-8` | Buttons, the Web / Mobile switch track, the skip link |
+| `control-inset` | `radius-7` | A fill 1px inside a control (Contact button) |
+| `thumb` | `radius-6` | The switch thumb, 2px inside its track |
+| `chip` | `radius-8` | Tags, the inline-code chip, the browser frame's URL bar, the cursor label |
+| `skeleton` | `radius-8` | Skeleton text and button lines |
+| `dialog` | `radius-8` | The booking dialog frame (keep it at 8px) |
+| `field` | `radius-10` | Text fields |
+| `card` | `radius-12` | Cards and panels (`.testimonial-card`, `.cap-card`, `ProjectCard`, skeleton cards, the contact card, the craft sidebar, the prototype embed, the browser frame, the navbar's `GlassSurface`) |
+| `image` | `radius-12` | Standalone images (the craft cover, portable-text figures) |
+| `focus` | `radius-4` | The focus ring's corners on elements with no radius of their own |
 | `device` | screen radius + 11px | Live-demo phone bezel, concentric with the screen (`rounded-device`) |
 | `device-screen` | 62/440 of the screen's width | Phone screen: an iPhone 18 Pro Max's 62pt corners on its 440pt display, scaled to the rendered phone (`rounded-device-screen`) |
 
-Cards, panels and framed media (`.testimonial-card`, `.cap-card`, `ProjectCard`,
-skeleton cards, portable-text images, the craft cover and prototype embed) take
-`rounded-glass`. Tags, the inline-code chip, skeleton text lines, the skip
-link and the demo browser frame's URL bar take `rounded-pill`. The booking
-dialog frame also takes `rounded-pill` on purpose (keep it at 8px). The live-demo
-phone frame copies a real device's corners with `rounded-device` /
-`rounded-device-screen`. They scale with the phone: `DeviceFrame` sets
+The phone frame's two scale with the phone: `DeviceFrame` sets
 `--device-screen-width`, so a smaller phone gets proportionally smaller
 corners. Circles and capsules (avatars, spinner, ripple, the 6px capability
-divider bars, the scrollbar thumb) take `rounded-full`. The one
-`rounded-none` is a live demo in full screen, which drops the phone bezel and
-fills the screen. No other radius is in use: never Tailwind steps like
-`rounded-sm`/`md`/`lg`/`xl`/`2xl`.
+divider bars, the scrollbar thumb, the cursor dot) take the `full` keyword. The
+one `rounded-none` is a live demo in full screen, which drops the phone bezel
+and fills the screen. No other radius is in use: never Tailwind steps like
+`rounded-sm`/`md`/`lg`/`xl`/`2xl`, bare `rounded`, or a primitive.
 
 Breakpoints are custom tokens — mirror them in `tokens.ts` (`BREAKPOINTS`) when a
 layout decision is made in JS rather than CSS. These six are the complete set:
@@ -268,14 +341,17 @@ Tailwind's default `sm` and `2xl` are switched off (`initial` in `@theme`), so
 | `lg` | 1200px | Tablet↔desktop boundary |
 | `xl` | 1440px | Widest step |
 
-Mirrored in `tokens.ts`: `BACKGROUND`, `AMETHYST`, every fixed `--radius-*`
-(`RADII`; the phone frame's two scale with the phone, so they have no px value)
-and every `--breakpoint-*` (`BREAKPOINTS`; all six are read in JS: navbar,
-booking modal, image `sizes`, live demos). Compare them with `<`, like a CSS
-min-width variant: `width < BREAKPOINTS.TAB` means "below `tab:`". `MASK_BLACK`
-and the `*_QUERY` media queries (`FINE_POINTER_QUERY`, mouse or trackpad present,
-see Interaction Patterns; `REDUCED_MOTION_QUERY`) are JS-only; other `--color-*`
-tokens stay CSS-only.
+Mirrored in `tokens.ts`, for what CSS can't reach: the primitive ramps
+`AMETHYST` and `INK` (in full, but components never import them), and the
+semantic `BACKGROUND` (metadata and manifest), `HERO_BG` / `CONTACT_BG` /
+`NOTFOUND_BG` (the WebGL backgrounds' stops), `RADII` (`CHIP` and `FIELD`
+for Motion and SVG geometry, plus `FULL`, a number standing in for the `full`
+keyword so Motion can animate it) and every `--breakpoint-*` (`BREAKPOINTS`;
+all six are read in JS: navbar, booking modal, image `sizes`, live demos).
+Compare breakpoints with `<`, like a CSS min-width variant:
+`width < BREAKPOINTS.TAB` means "below `tab:`". The `*_QUERY` media queries
+(`FINE_POINTER_QUERY`, mouse or trackpad present, see Interaction Patterns;
+`REDUCED_MOTION_QUERY`) are JS-only; every other token stays CSS-only.
 `src/constants/__tests__/tokens.test.ts` fails on any drift.
 
 Case-study images (cover and body) share one `sizes` string,
@@ -297,19 +373,19 @@ card and craft sidebar via the same tokens):
   Always blur through these utilities. A hand-written `backdrop-filter` +
   `-webkit-backdrop-filter` pair gets collapsed by the CSS pipeline to the
   `-webkit-` one, which only Safari reads.
-- Cap cards also paint a `--color-cap-spotlight` radial at `--mx`/`--my` via
+- Cap cards also paint a `--color-brand-glow` radial at `--mx`/`--my` via
   `useSpotlight` (not `SpotlightLayer` / `--color-spotlight`)
 - Contact info card + craft sidebar: fixed `backdrop-blur-[32px]` /
-  `backdrop-saturate-[180%]` with `rounded-glass`
+  `backdrop-saturate-[180%]` with `rounded-card`
 - `--shadow-glass-card`: two inset highlights (1px top light, 1px bottom dark)
   plus a deep `0 8px 32px var(--color-shadow-deep)` drop
 
 **Navbar `GlassSurface`** is a separate, denser recipe — not the card glass above:
 
-- Fill `bg-surface/35`, `backdrop-blur-[20px] backdrop-saturate-300`
+- Fill `bg-surface-glass` (surface at 35%), `backdrop-blur-[20px] backdrop-saturate-300`
 - Inset edge highlights via `shadow-glass-edge` (glass-border top / glass-bg
   bottom, no drop); the custom cursor pill reuses it
-- Fixed `h-16` + `rounded-glass` (`12px`); the caller sizes it via `className`
+- Fixed `h-16` + `rounded-card` (`12px`); the caller sizes it via `className`
 
 **Frosted pill** (`TestimonialsButton`, the hero's "Echoes about me"):
 `bg-surface-blur` + `backdrop-blur-md` (12px) behind a `border-glass-border` edge.
@@ -322,11 +398,12 @@ a plain lifted drop with no glass edges, for the craft prototype embed and the
 live-demo device frames.
 
 **CTA shadows** (`--shadow-cta-glow`, `--shadow-cta-pressed`): the "Book a call"
-resting amethyst glow and its inset press state. Motion reads them as
-`var(--shadow-cta-*)`; never inline a shadow recipe in a component.
+resting glow (`brand-glow-strong` under a `spotlight` hairline) and its inset
+press state. Motion reads them as `var(--shadow-cta-*)`; never inline a shadow
+recipe in a component. Every shadow takes its colours from colour roles.
 
-**Pressed-state shadows**: `--shadow-icon-pressed` (four-sided amethyst-950
-inset) for the icon buttons sharing `ICON_LINK_BUTTON_STATES` (`NavbarButton`,
+**Pressed-state shadows**: `--shadow-icon-pressed` (four-sided
+`icon-button-shade` inset) for the icon buttons sharing `ICON_LINK_BUTTON_STATES` (`NavbarButton`,
 `SocialLinkButton`, `CopyEmailButton`), and `--shadow-close-pressed` for
 `CloseButton`. `shadow-thumb` is the small lift under the live-demo switch thumb.
 
@@ -350,7 +427,7 @@ reach for these before authoring a new transition.
 
 **Easing**
 - `EASE_OUT` = `[0.23, 1, 0.32, 1]` — canonical UI-entrance curve (fast start,
-  smooth settle). The `.gradient-button` CSS transition reuses these exact
+  smooth settle). The `.sweep-button` CSS transition reuses these exact
   coefficients as `cubic-bezier`.
 - `EASE_SCROLL` = `[0.32, 0.72, 0, 1]` over `SCROLL_DURATION` (0.8s) —
   programmatic page scroll (`lib/scroll.ts`: navbar, ToC, Back to top,
@@ -447,11 +524,11 @@ was silently missing that way).
 ### Cursor spotlight
 `useSpotlight` writes RAF-throttled `--mx`/`--my` CSS vars on the target.
 `SpotlightLayer` paints the white radial for filled CTAs (`SpotlightButton`,
-`BackToTop`): an 80px circle of `--color-spotlight` fading to transparent,
+`BackToTop`): an 80px circle of `--color-spotlight` fading to `clear`,
 centred on the button until the pointer moves (`--mx`/`--my` default to 50%).
-Capability cards reuse the hook with their own amethyst gradient:
-`--color-cap-spotlight`, sized to the card's farthest corner and transparent
-by 80% of it.
+Capability cards reuse the hook with their own brand gradient:
+`--color-brand-glow`, sized to the card's farthest corner and `clear` by 80%
+of it.
 
 ### Custom cursor
 `SmoothCursor` hides the native cursor (gated on `body.smooth-cursor-active`, and
@@ -494,7 +571,7 @@ Tailwind steps with px in brackets. Hover means a mouse or trackpad only
 | `SpotlightButton`, `HomeButton`, `ViewAllProjectsButton` | `default` / `dark` variant; cursor glow; press `scale 0.97` | `h-11` (44), `px-4` | `buttons/SpotlightButton.tsx` |
 | `BookingButton` (Book a call) | rest glow; hover lift; press drops the lift into the inset shadow | `h-11`, `px-4` | `booking/BookingButton.tsx` |
 | `TestimonialsButton` (Echoes about me) | rest; hover lift + `border-hover` edge; press drops the lift (touch: `scale 0.97`) | `h-11`, `px-4` | `buttons/TestimonialsButton.tsx` |
-| `.gradient-button` (Unlock case study) | rest; hover sweep; disabled at 50% while checking, after success or when rate-limited | full width, `px-9 py-3` | `auth/PasswordGate.tsx` |
+| `.sweep-button` (Unlock case study) | rest; hover sweep; disabled at 50% while checking, after success or when rate-limited | full width, `px-9 py-3` | `auth/PasswordGate.tsx` |
 | `ContactButton` | rest; hover arc ([below](#contact-button-arc)); press `scale 0.97` | `w-26` (104), `h-11` | `buttons/ContactButton.tsx` |
 | `MobileContactButton` | rest; press ripple | full width, `h-11` | `buttons/MobileContactButton.tsx` |
 | `NavbarButton` | icon-button table; label or icon-only layout | `w-26` with label (`gap-2`), `size-11` icon-only; 24px glyph | `buttons/NavbarButton.tsx` |
@@ -504,16 +581,16 @@ Tailwind steps with px in brackets. Hover means a mouse or trackpad only
 | `Logo` | default / hover / pressed SVGs, 80ms crossfade | `w-16 h-8` (64×32) | `nav/Logo.tsx` |
 | `Navbar` (`GlassSurface`) | the section in view is current | `w-118` (472) × `h-16` (64); compact `w-[calc(100vw-32px)]` up to `max-w-110` (440); `px-6 py-2`, `gap-4` | `nav/Navbar.tsx` |
 | ToC item | default `text-secondary`, `glass-border` rule; hover `text-primary`, `border-hover` rule; current `text-primary`, `brand` rule | `py-1.25`, `pl-3` (h2) / `pl-6` (h3), `border-l` | `nav/TableOfContents.tsx` |
-| `FloatingLabelInput` | empty; focused; filled; error ([below](#floating-label-input)) | `px-3.5 py-3`, `pr-11` for the right slot, `rounded-input` | `auth/FloatingLabelInput.tsx` |
+| `FloatingLabelInput` | empty; focused; filled; error ([below](#floating-label-input)) | `px-3.5 py-3`, `pr-11` for the right slot, `rounded-field` | `auth/FloatingLabelInput.tsx` |
 | Live-demo Web / Mobile switch | Web; Mobile | `p-0.5` track with a 1px `glass-border` edge; two equal columns (`grid-cols-2`), so both options take the wider label's width (71px at `xl`); `min-w-16 px-3 py-1` options, `rounded-thumb` thumb with `shadow-thumb` | `demos/LiveDemo.tsx` |
 | Live-demo "View full screen" | touch phones only; press `scale 0.97` | `h-11`, `px-4`, `gap-2`, glass pill (`border-glass-border`, `bg-glass-bg`), 16px expand icon, `text-caption` | `demos/LiveDemo.tsx` |
-| `ProjectCard` | mouse or trackpad from `tab`: rest shows the image only; hover or keyboard focus swaps in the hover image and fades in the blur, scrim, tags, title and description. Touch: tags inside the image, title and description below, press `scale 0.97` | `aspect-16/10`, `rounded-glass`; overlay `p-6 gap-3`; touch text `pt-2.5 px-1` | `sections/ProjectCard.tsx` |
+| `ProjectCard` | mouse or trackpad from `tab`: rest shows the image only; hover or keyboard focus swaps in the hover image and fades in the blur, scrim, tags, title and description. Touch: tags inside the image, title and description below, press `scale 0.97` | `aspect-16/10`, `rounded-card`; overlay `p-6 gap-3`; touch text `pt-2.5 px-1` | `sections/ProjectCard.tsx` |
 | Text links | content: `text-brand`, underlined, external-link icon, hover 75% opacity. Action (404 and error page): `btn-label text-brand`, underlined, no hover. Nav ("View all projects" below `tab`): `link-label text-primary`, hover and press `brand` | inline; nav `h-9 px-1.5` | `portable-text/PortableTextLink.tsx`, `app/not-found.tsx`, `sections/CraftSection.tsx` |
-| Skip link | hidden until keyboard focus, then fixed at `top-4 left-4` | `px-4 py-2`, `rounded-pill`, `bg-background`, `btn-label text-brand` | `app/layout.tsx` |
+| Skip link | hidden until keyboard focus, then fixed at `top-4 left-4` | `px-4 py-2`, `rounded-control`, `bg-background`, `btn-label text-brand` | `app/layout.tsx` |
 | `BookingDialog` | loading (spinner); error (open in a new tab); loaded | up to `max-w-215` × `max-h-200` | `booking/BookingDialog.tsx` |
 | `.booking-spinner` | spinning; still at 50% opacity under reduced motion | `size-8`, `border-2` | `app/globals.css` |
 | `SmoothCursor` | dot; label pill; press `scale 0.96` | dot 16; pill 120×36 | `effects/SmoothCursor.tsx` |
-| Tag pill | one state | `px-3 py-1.25`, 1px `text-subtle` edge, `rounded-pill`, `text-tag`; tool tags add a 16px logo at `gap-1.5` | `sections/CapabilitiesSection.tsx` |
+| Tag pill | one state | `px-3 py-1.25`, 1px `tag-border` edge, `rounded-chip`, `text-tag`; tool tags add a 16px logo at `gap-1.5` | `sections/CapabilitiesSection.tsx` |
 
 ### State tables
 
@@ -522,33 +599,34 @@ Icon buttons (`ICON_LINK_BUTTON_STATES` in `SocialLinkButton.tsx`, shared by
 
 | State | Border (1px) | Fill | Icon and navbar label | Shadow |
 |---|---|---|---|---|
-| default | `clear` | `clear` | `amethyst-400` | none |
-| hover | `amethyst-300` | `clear` | `amethyst-200` | none |
-| pressed | `amethyst-50` | `surface` | `amethyst-50` | `--shadow-icon-pressed` |
+| default | `clear` | `clear` | `on-icon-button` | none |
+| hover | `icon-button-border-hover` | `clear` | `on-icon-button-hover` | none |
+| pressed | `icon-button-border-pressed` | `surface` | `on-icon-button-pressed` | `--shadow-icon-pressed` |
 
 `CloseButton`:
 
 | State | Border (2px) | Fill | Glyph | Shadow |
 |---|---|---|---|---|
-| default | `amethyst-700` | `amethyst-50` | `amethyst-700` | none |
-| hover | `amethyst-900` | `amethyst-200` | `amethyst-900` | none |
-| pressed | `amethyst-50` | `amethyst-700` | `amethyst-50` | `--shadow-close-pressed` |
+| default | `close-button-border` | `close-button` | `on-close-button` | none |
+| hover | `close-button-border-hover` | `close-button-hover` | `on-close-button-hover` | none |
+| pressed | `close-button-border-pressed` | `close-button-pressed` | `on-close-button-pressed` | `--shadow-close-pressed` |
 
-Both swap to hover with `INSTANT` and press with `SPRING_SNAP`.
+Both swap to hover with `INSTANT` and press with `SPRING_SNAP`. Each role's
+amethyst step is in [Component roles](#component-roles).
 
 ### Contact button arc
 
 `ContactButton`'s hover is a lit edge, not a fill. The pill has a `surface`
-base, then four copies of `conic-gradient(from var(--ca), transparent 249deg,
-amethyst-400 249.6deg)`: sharp, blurred, and both again rotated 180°, so the
+base, then four copies of `conic-gradient(from var(--ca), clear 249deg,
+brand 249.6deg)`: sharp, blurred, and both again rotated 180°, so the
 light shows on two opposite corners with a glow. A 1px inset
-(`rounded-button-inset`, `surface` → `background` top to bottom) covers the
+(`rounded-control-inset`, `surface` → `background` top to bottom) covers the
 middle, leaving only the edge lit. On mouse enter the layers fade in and
 `--ca` turns from 62° to 224°, both over 0.3s `EASE_OUT`; mouse leave runs it
 back. Reduced motion skips both. The angle is written straight to the CSS
 variable, never through React state.
 
-`MobileContactButton` has no arc. A tap drops an `amethyst-100` circle at the
+`MobileContactButton` has no arc. A tap drops a `ripple` circle at the
 touch point that grows from 0.4× to 4× while fading from 35% to 0 over 0.3s
 `EASE_OUT`.
 
@@ -561,9 +639,9 @@ touch point that grows from 0.4× to 4× while fading from 35% to 0 over 0.3s
   span the full row (`col-span-full`).
 - **Capability card** (`.cap-card`): a 40px icon (`size-10`) beside a
   `heading-sub` title at `gap-3`, then a 6px divider bar (`h-1.5`,
-  `rounded-full`) fading left to right into transparent. Each card has its
-  own divider: Product Design and Skills `amethyst-400` → `700`, Design
-  Engineering `600` → `900`, Tools `500` → `900`. The description is
+  `rounded-full`) fading left to right into `clear`. Each card has its own
+  divider: Product Design and Skills `divider-light-1` → `divider-light-2`,
+  Design Engineering `divider-deep-*`, Tools `divider-mid-*`. The description is
   `text-body-card text-brand`.
 - **Skill row**: a 52px label slot (`w-13`, `px-3 py-1.25`,
   `text-skill-label text-brand`), then the tags at `gap-4`. The padding leaves
@@ -580,8 +658,8 @@ the field is focused or filled it moves to the top edge and scales to 0.8
 (0.2s `EASE_OUT`). The SVG border leaves a notch for it from 10px (14 − 4)
 to 14 + label width × 0.8 + 4, so the gap clears the scaled label by 4px on
 each side. The label is `text-secondary` at rest, `brand` when focused and
-`error` when invalid. The border is `amethyst-400` at 50% opacity, 100% when
-focused, and `error` when invalid.
+`error` when invalid. The border is `field-border` at rest,
+`field-border-focus` when focused, and `error` when invalid.
 
 ---
 
@@ -590,24 +668,31 @@ focused, and `error` when invalid.
 The Pencil design file (kept outside the repo) mirrors this document. Its
 variables use the code's token names, so a value has the same name in both:
 
-- **Colour:** the `--color-*` names, no raw hex. Pencil can't add opacity to a
-  variable, so the few alpha mixes the site uses are variables of their own:
-  `amethyst-400-20/40/50` (`amethyst-400/20` …), `cta-glow` (the 55% mix in
-  `--shadow-cta-glow`) and `nav-glass` (`bg-surface/35`). See-through stops
-  use `clear`.
+- **Colour:** the same two [layers](#tokens) under the same `--color-*` names:
+  every primitive (alpha steps included) and every role, with each role
+  pointing at its primitive, and no raw hex. Components and pages bind roles
+  only; primitives are bound on the Colours page's swatches and nowhere else.
+  See-through stops use `clear`.
 - **Backgrounds:** the four WebGL backgrounds are the site's shaders, ported to
-  Pencil shader fills, so they animate in the file too. Their colours are hex
-  defaults in the shader files, the same exception as on the site
-  ([WebGL Backgrounds](#webgl-backgrounds)).
+  Pencil shader fills, so they animate in the file too. Their colour uniforms
+  are bound to the same roles the site feeds them (`hero-bg-*`, `contact-bg-*`,
+  `notfound-bg-*`, `veil-*`, `background`); the hex defaults in the shader
+  files are only fallbacks ([WebGL Backgrounds](#webgl-backgrounds)).
+- **File-only tokens:** a few things exist only in the file, and the Colours
+  and Radius pages mark them: `contact-button-glow` (the Contact arc's glow,
+  which CSS draws as a blurred copy of the arc), the documentation pages'
+  `doc-glow*` washes, `doc-outline` and `doc-bar`, and the radii below.
 - **Type:** each class is four variables, `<class>-size/-weight/-leading/-tracking`.
   Sizes and tracking switch on a `breakpoint` theme with the code's steps
   (`xl` … `base`), and each page frame sets its own breakpoint.
 - **Spacing:** every padding and gap is a `space-N` variable, N being the
   Tailwind step (`space-1.5` = `p-1.5` = 6px). `focus-ring-offset` (3px) is
   the one value off the scale.
-- **Radius:** `radius-*` for each `--radius-*`, plus `radius-full`,
-  `radius-focus` (the 4px ring corner) and `radius-focus-pill` (8px + the 3px
-  offset). The phone's two radii change with the breakpoint, like the phone.
+- **Radius:** the primitives and roles of each `--radius-*`, plus three the
+  file needs: `radius-full` (the `full` keyword, 9999), `radius-focus-control`
+  (`radius-11`: a control's 8px plus the 3px ring offset, which the browser
+  works out on the site) and `radius-doc-bar` (the spacing page's bars). The
+  phone's two radii change with the breakpoint, like the phone.
 - **Components:** pages are built from component instances, with a variant for
   each state in the tables above.
 - **Pages:** drawn at 1440, 730 and 390 wide, and 900, 1024 and 844 tall. The
@@ -659,9 +744,9 @@ Fixed overlays stack in this order, lowest first. Keep new layers on these steps
 - **Reduced motion is first-class.** `MotionConfig reducedMotion="user"` plus
   `usePrefersReducedMotion` for imperative cases. Spinners, skeleton pulse, and
   WebGL RAF loops all branch on `prefers-reduced-motion` (static frame when set).
-- **Focus visibility.** `:focus-visible` → 2px `amethyst-400` outline, 3px offset.
+- **Focus visibility.** `:focus-visible` → 2px `focus-ring` outline, 3px offset.
   The ring follows the element's own `rounded-*` corners; elements with no radius
-  (text links, ToC) get a 4px ring from a `@layer base` rule. Keep that rule in the
+  (text links, ToC) get `radius-focus` (4px) from a `@layer base` rule. Keep that rule in the
   base layer: unlayered, it overrides every `rounded-*` utility while focused.
   Sections that receive programmatic focus from the floating nav use an inset
   ring (`outline-offset: -4px`) so it doesn't extend off-screen. A ToC link moves
@@ -670,15 +755,15 @@ Fixed overlays stack in this order, lowest first. Keep new layers on these steps
   demo (`.demo-scope`) the ring takes that demo's `--demo-accent` colour.
 - **Inputs deliberately suppress the native focus ring** (`outline: none` on
   `:focus-visible`) — focus is instead indicated by the animated SVG
-  `NotchedBorder` *inside* `FloatingLabelInput.tsx` (amethyst-400 stroke, or
-  `error` on invalid; opacity brightens 0.5 → 1 on focus, animated with `EASE_OUT`
+  `NotchedBorder` *inside* `FloatingLabelInput.tsx` (`field-border` stroke,
+  `field-border-focus` on focus, `error` on invalid; animated with `EASE_OUT`
   over 0.2s). Do not restore the native ring on inputs.
 - **Explicit `role="list"`** on `<ul>` with `list-style: none` — Safari+VoiceOver
   strips the implicit role, so it's re-declared on purpose (eslint scoped to allow
   it). Don't "fix" these.
 - Skip-to-content link, `lang="en-GB"`, axe target WCAG 2.0/2.1/2.2 AA
   (`npm run a11y`, run locally; one-time Chrome setup in the README).
-- 6px custom scrollbar at 10% white, hover 15%.
+- 6px custom scrollbar in `scrollbar` (white at 10%), `scrollbar-hover` (15%) on hover.
 
 ---
 
@@ -691,8 +776,9 @@ OGL-driven shader backgrounds (`HeroBg`, `ContactBg` inside the contact card,
 RAF when off-screen, tab-hidden, or modal-occluded (via the framework-agnostic
 `modal-store`); honors reduced motion; rebuilds on GL context loss. Hero /
 Contact / NotFoundPassword cap DPR at 1.5; `TestimonialsVeil` hard-codes
-`dpr: 1` (expensive CPPN fragment). Colors come from `tokens.ts` hex →
-`hexToRgbNormalized` (`lib/color.ts`) since CSS vars can't reach shader uniforms.
+`dpr: 1` (expensive CPPN fragment). Colours come from the `tokens.ts` mirrors
+of their roles (`HERO_BG`, `CONTACT_BG`, `NOTFOUND_BG`, `BACKGROUND`) →
+`hexToRgbNormalized` (`lib/color.ts`), since CSS vars can't reach shader uniforms.
 Resolution uniforms are in drawing-buffer pixels, the unit `gl_FragCoord` counts
 in: dividing by CSS pixels stretched `ContactBg` 1.5× on retina screens, and
 cropped `TestimonialsVeil` (drawn at 0.6× size) to 60% of its pattern.
@@ -745,6 +831,9 @@ in its section; copy rules stay under [Voice & Copy](#voice--copy).
 
 **Code style**
 - Hex in components (only `tokens.ts`, and only where CSS can't reach)
+- A primitive in a component (`amethyst-400`, `radius-8`, `AMETHYST`, `INK`),
+  an opacity modifier (`bg-surface/35`), `transparent`, or Tailwind's own
+  palette and radii; a brand colour inside a component without its own role
 - Raw `text-[NNpx]`; arbitrary px spacing (except inside `calc()` and
   `FloatingLabelInput`'s `left-[14px]`)
 - `font-semibold` (renders as Bold); `rounded-sm/md/lg/xl/2xl`; `sm:` and
@@ -792,6 +881,7 @@ in its section; copy rules stay under [Voice & Copy](#voice--copy).
   spinner hold still, the native cursor is back.
 - **Console:** no Motion warnings (an animation to `'transparent'` logs one on
   every page).
-- **Diff:** no hex, raw px or new radius in components;
-  `src/constants/__tests__/tokens.test.ts` passes if a token changed;
-  `npm run a11y` for anything visible.
+- **Diff:** no hex, primitive, raw px or new radius in components;
+  `npm test` passes (`design-tokens.test.ts` and `tokens.test.ts` cover the
+  tokens); a new or renamed token is in the design file too; `npm run a11y`
+  for anything visible.

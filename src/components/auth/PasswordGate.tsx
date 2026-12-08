@@ -196,7 +196,7 @@ export default function PasswordGate() {
                 aria-busy={status === 'checking'}
                 whileTap={{ scale: 0.97 }}
                 transition={SPRING_SNAP}
-                className="gradient-button w-full rounded-pill px-9 py-3 btn-label disabled:opacity-50 disabled:pointer-events-none"
+                className="sweep-button w-full rounded-control px-9 py-3 btn-label disabled:opacity-50 disabled:pointer-events-none"
               >
                 {status === 'checking' ? 'Checking…' : 'Unlock case study'}
               </m.button>

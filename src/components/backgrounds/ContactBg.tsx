@@ -112,7 +112,7 @@ void main() {
 `
 
 interface ContactBgProps {
-  colorStops: string[]
+  colorStops: readonly [string, string, string]
   amplitude: number
   blend: number
   speed: number

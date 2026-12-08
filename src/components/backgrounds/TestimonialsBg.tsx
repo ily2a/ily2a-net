@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic'
 const TestimonialsVeil = dynamic(() => import('@/components/backgrounds/TestimonialsVeil'), {
   ssr: false,
   loading: () => (
-    <div className="absolute inset-0 bg-linear-to-br from-background via-amethyst-950 to-amethyst-900" />
+    <div className="absolute inset-0 bg-linear-to-br from-background via-veil-1 to-veil-3" />
   ),
 })
 
@@ -18,8 +18,8 @@ export default function TestimonialsBg() {
         noiseIntensity={0.025}
         resolutionScale={0.6}
       />
-      <div className="absolute inset-0 bg-linear-to-br from-amethyst-950 via-amethyst-700 to-amethyst-900 mix-blend-color" />
-      <div className="absolute inset-0 bg-background/30" />
+      <div className="absolute inset-0 bg-linear-to-br from-veil-1 via-veil-2 to-veil-3 mix-blend-color" />
+      <div className="absolute inset-0 bg-background opacity-30" />
     </div>
   )
 }

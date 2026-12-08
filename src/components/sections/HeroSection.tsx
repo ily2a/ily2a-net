@@ -6,11 +6,9 @@ import BookingButton from '@/components/booking/BookingButton'
 import TestimonialsButton from '@/components/buttons/TestimonialsButton'
 import TextReveal from '@/components/effects/TextReveal'
 import { markHeroIntroPlayed, useHeroIntroPlayed } from '@/hooks/useHeroIntroPlayed'
-import { AMETHYST } from '@/constants/tokens'
+import { HERO_BG } from '@/constants/tokens'
 import HeroBg from '@/components/backgrounds/HeroBg'
 import { HERO_SUBTITLE_DELAY, EASE_OUT } from '@/constants/animations'
-
-const HERO_COLORS = [AMETHYST[950], AMETHYST[700], AMETHYST[400], AMETHYST[300]] as const
 
 function HeroBackground() {
   const [bgReady, setBgReady] = useState(false)
@@ -24,7 +22,7 @@ function HeroBackground() {
       className="absolute inset-0"
     >
       <HeroBg
-        gradientColors={HERO_COLORS}
+        gradientColors={HERO_BG}
         angle={45}
         noise={0.14}
         blindCount={20}
@@ -49,7 +47,7 @@ function HeroBackground() {
         transition={{ duration: 0.24, ease: EASE_OUT }}
         style={{
           background:
-            'linear-gradient(135deg, var(--color-amethyst-950) 0%, var(--color-amethyst-700) 40%, var(--color-amethyst-400) 75%, var(--color-amethyst-300) 100%)',
+            'linear-gradient(135deg, var(--color-hero-bg-1) 0%, var(--color-hero-bg-2) 40%, var(--color-hero-bg-3) 75%, var(--color-hero-bg-4) 100%)',
         }}
       />
     </m.div>

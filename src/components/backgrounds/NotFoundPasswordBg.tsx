@@ -3,7 +3,7 @@
 import { Renderer, Program, Mesh, Triangle } from 'ogl'
 import { useRef } from 'react'
 import { useWebGLBackground, type WebGLBackgroundContext } from '@/hooks/useWebGLBackground'
-import { AMETHYST } from '@/constants/tokens'
+import { NOTFOUND_BG } from '@/constants/tokens'
 import { hexToRgbNormalized } from '@/lib/color'
 
 const vertexShader = `
@@ -132,9 +132,7 @@ const ROTATION_DEG = -45
 const EDGE_FADE_WIDTH = 0.0
 const COLOR_CYCLE_SPEED = 0.8
 const BRIGHTNESS = 0.18
-const COLOR1 = AMETHYST[400]
-const COLOR2 = AMETHYST[600]
-const COLOR3 = AMETHYST[800]
+const [COLOR1, COLOR2, COLOR3] = NOTFOUND_BG
 const MOUSE_INFLUENCE = 2.0
 
 export default function NotFoundPasswordBg() {

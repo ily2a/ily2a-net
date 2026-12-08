@@ -8,12 +8,10 @@ import SocialLinkButton from '@/components/buttons/SocialLinkButton'
 import CopyEmailButton from '@/components/buttons/CopyEmailButton'
 import TestimonialsBg from '@/components/backgrounds/TestimonialsBg'
 import { fadeUp } from '@/constants/animations'
-import { AMETHYST } from '@/constants/tokens'
+import { CONTACT_BG } from '@/constants/tokens'
 import { EMAIL, LINKEDIN_HANDLE, LINKEDIN_URL, X_HANDLE, X_URL } from '@/constants/site'
 
 const ContactBg = dynamic(() => import('@/components/backgrounds/ContactBg'), { ssr: false })
-
-const AURORA_STOPS = [AMETHYST[950], AMETHYST[600], AMETHYST[400]]
 
 function DetailRow({ label, children, action }: { label: string; children: ReactNode; action: ReactNode }) {
   return (
@@ -47,11 +45,11 @@ export default function ContactSection() {
 
         {/* ── Contact card ── */}
         <m.div
-          className="relative flex flex-col gap-10 rounded-glass p-6 tab:p-10 desk:flex-row desk:items-center desk:justify-between desk:p-14 overflow-hidden bg-glass-bg backdrop-blur-[32px] backdrop-saturate-[180%] border border-glass-border shadow-glass-card"
+          className="relative flex flex-col gap-10 rounded-card p-6 tab:p-10 desk:flex-row desk:items-center desk:justify-between desk:p-14 overflow-hidden bg-glass-bg backdrop-blur-[32px] backdrop-saturate-[180%] border border-glass-border shadow-glass-card"
           {...fadeUp(0.1)}
         >
           <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-            <ContactBg colorStops={AURORA_STOPS} amplitude={1.2} blend={0.6} speed={0.5} />
+            <ContactBg colorStops={CONTACT_BG}amplitude={1.2} blend={0.6} speed={0.5} />
           </div>
 
           {/* Copy + CTA */}

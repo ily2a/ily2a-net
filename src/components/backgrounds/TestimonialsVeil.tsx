@@ -92,7 +92,7 @@ function setupTestimonialsVeil(container: HTMLElement, settings: TestimonialsVei
   // dpr:1 (not capped devicePixelRatio) — this CPPN fragment shader is very
   // heavy (~500 FLOPs/px) and resolutionScale (0.6) was being multiplied back up
   // by a 1.5 dpr to ~0.9x. At dpr:1 the effective resolution is ~0.6x (≈2.3x less
-  // GPU work); the stacked mix-blend + bg-background/30 overlays mask the softness.
+  // GPU work); the stacked mix-blend and 30% background overlays mask the softness.
   // depth:false — one full-screen triangle never needs a depth buffer.
   const renderer = new Renderer({ dpr: 1, depth: false })
   const gl = renderer.gl

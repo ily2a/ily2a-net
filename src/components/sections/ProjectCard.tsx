@@ -8,7 +8,7 @@ import type { SanityImageObject } from '@sanity/image-url'
 import { urlFor } from '@/sanity/lib/image'
 import { useIsTouch } from '@/hooks/useIsTouch'
 import { EASE_OUT, SPRING_SNAP } from '@/constants/animations'
-import { BREAKPOINTS, MASK_BLACK } from '@/constants/tokens'
+import { BREAKPOINTS } from '@/constants/tokens'
 
 const MotionLink = m.create(Link)
 
@@ -27,15 +27,17 @@ export interface ProjectCardData {
   cardImageHover?: CardImage
 }
 
-const K = MASK_BLACK
+// Mask stops: K shows the layer, O hides it.
+const K = 'var(--color-mask)'
+const O = 'var(--color-clear)'
 const BLUR_LAYERS = [
-  { blur: 0.5, mask: `linear-gradient(transparent 0%,${K} 12.5%,${K} 25%,transparent 37.5%)` },
-  { blur: 1,   mask: `linear-gradient(transparent 12.5%,${K} 25%,${K} 37.5%,transparent 50%)` },
-  { blur: 2,   mask: `linear-gradient(transparent 25%,${K} 37.5%,${K} 50%,transparent 62.5%)` },
-  { blur: 4,   mask: `linear-gradient(transparent 37.5%,${K} 50%,${K} 62.5%,transparent 75%)` },
-  { blur: 8,   mask: `linear-gradient(transparent 50%,${K} 62.5%,${K} 75%,transparent 87.5%)` },
-  { blur: 16,  mask: `linear-gradient(transparent 62.5%,${K} 75%,${K} 87.5%,${K} 100%)` },
-  { blur: 32,  mask: `linear-gradient(transparent 75%,${K} 87.5%,${K} 100%)` },
+  { blur: 0.5, mask: `linear-gradient(${O} 0%,${K} 12.5%,${K} 25%,${O} 37.5%)` },
+  { blur: 1,   mask: `linear-gradient(${O} 12.5%,${K} 25%,${K} 37.5%,${O} 50%)` },
+  { blur: 2,   mask: `linear-gradient(${O} 25%,${K} 37.5%,${K} 50%,${O} 62.5%)` },
+  { blur: 4,   mask: `linear-gradient(${O} 37.5%,${K} 50%,${K} 62.5%,${O} 75%)` },
+  { blur: 8,   mask: `linear-gradient(${O} 50%,${K} 62.5%,${K} 75%,${O} 87.5%)` },
+  { blur: 16,  mask: `linear-gradient(${O} 62.5%,${K} 75%,${K} 87.5%,${K} 100%)` },
+  { blur: 32,  mask: `linear-gradient(${O} 75%,${K} 87.5%,${K} 100%)` },
 ].map(({ blur, mask }) => ({
   blur,
   style: {
@@ -93,7 +95,7 @@ const ProjectCard = memo(function ProjectCard({ project, priority }: { project: 
       <div className="relative aspect-16/10 w-full">
 
         {/* Image wrapper */}
-        <div className="absolute inset-0 rounded-glass overflow-hidden">
+        <div className="absolute inset-0 rounded-card overflow-hidden">
           {/* Default image */}
           {project.cardImageDefault && (
             <SanityImage
@@ -132,7 +134,7 @@ const ProjectCard = memo(function ProjectCard({ project, priority }: { project: 
         </div>
 
         {/* Mouse: blur/scrim overlay — sibling of image, never scaled */}
-        <div className="hidden tab:mouse:block absolute inset-0 rounded-glass overflow-hidden pointer-events-none">
+        <div className="hidden tab:mouse:block absolute inset-0 rounded-card overflow-hidden pointer-events-none">
           <m.div className="project-card__blur" aria-hidden="true" variants={overlayVariants}>
             {BLUR_LAYERS.map((layer) => (
               <div key={layer.blur} className="project-card__blur-layer" style={layer.style} />
@@ -165,8 +167,8 @@ const ProjectCard = memo(function ProjectCard({ project, priority }: { project: 
 
         {/* Edge ring — top sibling so the 1px outline paints above the image.
             (An outline on the image wrapper sits under the absolutely-positioned
-            <Image> fills and never shows.) Traces the same rounded-glass edge. */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-glass img-outline z-[4]" />
+            <Image> fills and never shows.) Traces the same rounded-card edge. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-card img-outline z-[4]" />
 
       </div>
 

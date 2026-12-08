@@ -94,7 +94,7 @@ const PHONE = 'rounded-device p-2.5 [--device-screen-width:calc(100cqw_-_22px)]'
 
 // Full screen drops the bezel: just the screen, on the page background.
 const FULLSCREEN_FRAME =
-  'group-open/fullscreen:rounded-none group-open/fullscreen:border-0 group-open/fullscreen:bg-transparent ' +
+  'group-open/fullscreen:rounded-none group-open/fullscreen:border-0 group-open/fullscreen:bg-clear ' +
   'group-open/fullscreen:p-0 group-open/fullscreen:shadow-none group-open/fullscreen:[--device-screen-width:100cqw]'
 
 interface DeviceFrameProps {
@@ -186,18 +186,18 @@ export function DeviceFrame({ device, screen, url, fullscreen, onFullscreenChang
             // Read by the demo-hover: variant, which keeps hover off inside a phone.
             data-device={device}
             className={`w-full border border-glass-border bg-surface shadow-elevated ${
-              phone ? PHONE : 'overflow-hidden rounded-glass'
+              phone ? PHONE : 'overflow-hidden rounded-card'
             } ${FULLSCREEN_FRAME}`}
           >
             {!phone && (
               <div aria-hidden="true" className="flex items-center gap-3 px-4 h-10 border-b border-glass-border">
                 <div className="flex gap-1.5">
-                  <span className="size-2.5 rounded-full bg-text-subtle" />
-                  <span className="size-2.5 rounded-full bg-text-subtle" />
-                  <span className="size-2.5 rounded-full bg-text-subtle" />
+                  <span className="size-2.5 rounded-full bg-browser-dot" />
+                  <span className="size-2.5 rounded-full bg-browser-dot" />
+                  <span className="size-2.5 rounded-full bg-browser-dot" />
                 </div>
                 {url && (
-                  <div className="flex-1 max-w-90 mx-auto truncate rounded-pill bg-glass-bg px-3 py-1 text-center text-caption text-text-secondary">
+                  <div className="flex-1 max-w-90 mx-auto truncate rounded-chip bg-glass-bg px-3 py-1 text-center text-caption text-text-secondary">
                     {url}
                   </div>
                 )}

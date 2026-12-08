@@ -11,14 +11,14 @@ const CARDS = [
     title: 'Product Design',
     icon: '/capabilities-icons/cube.png',
     description: 'Discovery to shipped product. Complex flows, scalable systems.',
-    divider: 'from-amethyst-400 via-amethyst-700',
+    divider: 'from-divider-light-1 via-divider-light-2',
     tags: ['Mobile & Web Apps', 'SaaS', 'Design Systems', 'Complex Flows', 'End-to-end'],
   },
   {
     title: 'Design Engineering',
     icon: '/capabilities-icons/drop.png',
     description: 'I close the gap between design and code. Zero handoff friction.',
-    divider: 'from-amethyst-600 via-amethyst-900',
+    divider: 'from-divider-deep-1 via-divider-deep-2',
     tags: ['Figma-to-code', 'Coded Prototypes', 'Motion & Interaction', 'Production UI'],
   },
 ]
@@ -79,7 +79,7 @@ function SpotlightCard({ children }: { children?: ReactNode }) {
         initial={{ opacity: 0 }}
         animate={{ opacity }}
         transition={{ duration: 0.3, ease: EASE_OUT }}
-        style={{ background: 'radial-gradient(circle at var(--mx, 50%) var(--my, 50%), var(--color-cap-spotlight), transparent 80%)' }}
+        style={{ background: 'radial-gradient(circle at var(--mx, 50%) var(--my, 50%), var(--color-brand-glow), var(--color-clear) 80%)' }}
       />
       {children}
     </div>
@@ -93,8 +93,8 @@ const TOOLS = [
   { name: 'Rive',   logo: '/logos/rive.svg'   },
 ]
 
-// Outlined pill shared by the card tags, skills and tools.
-const TAG_PILL = 'inline-flex items-center px-3 py-1.25 border border-text-subtle rounded-pill text-tag text-text-primary'
+// Outlined tag shared by the card tags, skills and tools.
+const TAG_PILL = 'inline-flex items-center px-3 py-1.25 border border-tag-border rounded-chip text-tag text-text-primary'
 
 function Tags({ items }: { items: string[] }) {
   return (
@@ -118,7 +118,7 @@ function CardHeader({ icon, title, divider }: { icon: string; title: string; div
         <Image src={icon} alt="" aria-hidden="true" width={40} height={40} sizes="40px" className="size-10 object-contain shrink-0" />
         <h3 className="heading-sub text-text-primary">{title}</h3>
       </div>
-      <hr className={`h-1.5 border-0 rounded-full bg-linear-to-r ${divider} to-transparent`} aria-hidden="true" />
+      <hr className={`h-1.5 border-0 rounded-full bg-linear-to-r ${divider} to-clear`} aria-hidden="true" />
     </div>
   )
 }
@@ -168,7 +168,7 @@ export default function CapabilitiesSection() {
           >
             <m.div variants={STAGGER_CHILD}>
               <SpotlightCard>
-                <CardHeader icon="/capabilities-icons/arrow.png" title="Skills" divider="from-amethyst-400 via-amethyst-700" />
+                <CardHeader icon="/capabilities-icons/arrow.png" title="Skills" divider="from-divider-light-1 via-divider-light-2" />
                 <div className="flex flex-col gap-3">
                   {SKILL_GROUPS.map((group) => (
                     <div key={group.label} className="flex flex-row items-start gap-4">
@@ -182,7 +182,7 @@ export default function CapabilitiesSection() {
 
             <m.div variants={STAGGER_CHILD}>
               <SpotlightCard>
-                <CardHeader icon="/capabilities-icons/brain.png" title="Tools" divider="from-amethyst-500 via-amethyst-900" />
+                <CardHeader icon="/capabilities-icons/brain.png" title="Tools" divider="from-divider-mid-1 via-divider-mid-2" />
                 <p className="text-body-card text-brand">The stack I work in daily</p>
                 {/* role="list" re-declared: Safari+VoiceOver drops the implicit list role when list-style is removed. */}
                 {/* react-doctor-disable-next-line react-doctor/no-redundant-roles */}

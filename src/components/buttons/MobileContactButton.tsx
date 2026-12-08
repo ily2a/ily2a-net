@@ -54,7 +54,7 @@ export default function MobileContactButton({ onClick, 'aria-current': ariaCurre
       aria-current={ariaCurrent}
       whileTap={{ scale: 0.97 }}
       transition={SPRING_SNAP}
-      className="relative inline-flex items-center justify-center w-full h-11 rounded-pill border border-glass-border bg-surface overflow-hidden select-none"
+      className="relative inline-flex items-center justify-center w-full h-11 rounded-control border border-glass-border bg-surface overflow-hidden select-none"
     >
       <span className="btn-label relative z-[1] text-text-primary pointer-events-none">
         Contact
@@ -67,7 +67,7 @@ export default function MobileContactButton({ onClick, 'aria-current': ariaCurre
             animate={{ scale: 4, opacity: 0 }}
             transition={{ duration: 0.3, ease: EASE_OUT }}
             onAnimationComplete={() => setRipples((prev) => prev.filter((r) => r.key !== ripple.key))}
-            className="absolute rounded-full bg-amethyst-100"
+            className="absolute rounded-full bg-ripple"
             style={{
               width: `${ripple.size}px`,
               height: `${ripple.size}px`,

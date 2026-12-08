@@ -160,7 +160,7 @@ Each interactive component's states, size and anatomy are in [design.md › Comp
 **Layout & Navigation**
 - **FloatingNav** — fixed bottom navbar with spring animation
 - **Navbar** / **NavbarButton** — the glass bar inside FloatingNav (pinned to the bottom of the screen); highlights the section in view
-- **GlassSurface** — navbar glass surface (`bg-surface/35`, blur 20px / saturate 300, fixed `h-16` + `rounded-glass`; caller sizes it via `className`) — denser than card/panel glass; see design.md
+- **GlassSurface** — navbar glass surface (`bg-surface-glass`, blur 20px / saturate 300, fixed `h-16` + `rounded-card`; caller sizes it via `className`) — denser than card/panel glass; see design.md
 - **Logo** — animated logo mark
 - **BackToTop** — scroll-to-top utility
 
@@ -215,13 +215,13 @@ Each interactive component's states, size and anatomy are in [design.md › Comp
 
 [**design.md**](design.md) is the full design-system reference — color, typography utilities, breakpoints, glass surfaces, motion configs, interaction patterns, component states, sizes and anatomy, how the Pencil design file maps onto the tokens, accessibility conventions, voice and copy rules, a single don'ts list, and a pre-ship checklist.
 
-Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typography uses semantic classes from `globals.css` (`.heading-*`, `.text-*`, `.btn-label`, …) — see [design.md](design.md). Key tokens at a glance:
+Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typography uses semantic classes from `globals.css` (`.heading-*`, `.text-*`, `.btn-label`, …) — see [design.md](design.md). Colour and radius come in two layers: primitives in a plain `:root` block (`amethyst-*`, `ink-*`, alpha steps like `white-10`, `radius-8`; no utility classes) and semantic tokens in `@theme inline` that point at them (`bg-surface`, `text-on-brand`, `rounded-card`). Components use only the semantic ones; [design-tokens.test.ts](src/constants/__tests__/design-tokens.test.ts) enforces it. Key tokens at a glance:
 
-- **Brand palette** — `amethyst-*` (50–950)
-- **Background** — `#0D1012`
-- **Text** — `#F3F5F6`
+- **Brand palette** — `amethyst-*` (50–950) primitives; `brand` / `on-brand` and per-component roles on top
+- **Background** — `background` → `ink-950` `#0D1012`
+- **Text** — `text-primary` → `ink-50` `#F3F5F6`, `text-secondary` → `ink-400`
 - **Shadows** — `shadow-glass-card` (glass cards), `shadow-glass-edge` (navbar glass, cursor), `shadow-elevated` (prototype embed, demo device frames), `shadow-thumb` (demo Web / Mobile switch), `--shadow-cta-glow` / `--shadow-cta-pressed` (Book a call CTA), `--shadow-icon-pressed` / `--shadow-close-pressed` (icon and close button press states; all four read by Motion)
-- **Radius** — `rounded-pill` 8px (buttons, tags, chips), `rounded-input` 10px, `rounded-button-inset` 7px, `rounded-glass` 12px (cards, panels, media), `rounded-thumb` 6px (demo switch thumb), `rounded-device` / `rounded-device-screen` (demo phone frame, iPhone 18 Pro Max corners scaled to the rendered phone), `rounded-full` for circles/capsules, `rounded-none` only for a live demo in full screen; no other steps
+- **Radius** — roles over the `radius-4/6/7/8/10/12` primitives: `rounded-control` 8px (buttons, switch track, skip link), `rounded-chip` 8px (tags, chips), `rounded-skeleton` 8px, `rounded-dialog` 8px, `rounded-field` 10px, `rounded-control-inset` 7px, `rounded-card` 12px (cards, panels), `rounded-image` 12px (covers, figures), `rounded-thumb` 6px (demo switch thumb), `rounded-focus` 4px (focus ring on unrounded elements), `rounded-device` / `rounded-device-screen` (demo phone frame, iPhone 18 Pro Max corners scaled to the rendered phone), `rounded-full` for circles/capsules, `rounded-none` only for a live demo in full screen; no other steps
 - **Containers** — `max-w-column` 600px (section content below `tab`), `max-w-page` 1440px (at `xl`)
 - **Breakpoints** — `mobile: 600px`, `tab: 730px`, `md: 810px`, `desk: 1088px`, `lg: 1200px`, `xl: 1440px`, the complete set: Tailwind's default `sm` and `2xl` are switched off (all mirrored in JS via `BREAKPOINTS` in [tokens.ts](src/constants/tokens.ts))
 - **Page gutter** — 16px (`px-4`) on every page and section below `tab`
@@ -229,7 +229,7 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 ## Constants
 
 - **animations.ts** — shared Motion animation configs (`SPRING_SNAP`, `SPRING_CURSOR`, `SPRING_ENTRANCE`, `SPRING_NAV`, …)
-- **tokens.ts** — JS mirrors of the `globals.css` tokens, for contexts where CSS variables can't be used: palette hex (`BACKGROUND`, `AMETHYST`, `MASK_BLACK`) for WebGL shaders, Next.js metadata strings and CSS mask stops; every fixed `--radius-*` token (`RADII`) for SVG / inline geometry; every `--breakpoint-*` token (`BREAKPOINTS`) for layout decisions made in JS; and the JS-only `*_QUERY` media queries: `FINE_POINTER_QUERY` (mouse or trackpad present: the custom cursor, the `mouse:` variant, live-demo full screen) and `REDUCED_MOTION_QUERY` (`usePrefersReducedMotion`)
+- **tokens.ts** — JS mirrors of the `globals.css` tokens, for contexts where CSS variables can't be used: the `AMETHYST` and `INK` primitive ramps (never imported by components), then the semantic `BACKGROUND` (Next.js metadata and manifest) and `HERO_BG` / `CONTACT_BG` / `NOTFOUND_BG` (WebGL shader stops); `RADII` (`CHIP`, `FIELD`, and `FULL` standing in for the `full` keyword) for SVG / Motion geometry; every `--breakpoint-*` token (`BREAKPOINTS`) for layout decisions made in JS; and the JS-only `*_QUERY` media queries: `FINE_POINTER_QUERY` (mouse or trackpad present: the custom cursor, the `mouse:` variant, live-demo full screen) and `REDUCED_MOTION_QUERY` (`usePrefersReducedMotion`)
 - **layout.ts** — `ARTICLE_IMAGE_SIZES`, the `sizes` string for case-study cover and body images, mirroring the article column's width at each breakpoint
 - **site.ts** — `SITE_URL`, `SITE_NAME`, `SITE_BRAND` (Google site name `ily2a` / `applicationName`), `EMAIL`, `LINKEDIN_HANDLE` / `LINKEDIN_URL`, `X_HANDLE` / `X_URL`, `CAL_BOOKING_URL`, `OG_IMAGE` (default share image and its size), `SEARCH_THUMBNAIL` (square crop of it for Google's result thumbnail), `SITE_DESCRIPTION`, `CRAFT_DESCRIPTION`. Components read these instead of typing the name, email, handles or URLs
 
@@ -308,6 +308,7 @@ Vitest is configured with the `node` environment by default ([vitest.config.mts]
 - `src/lib/__tests__/cal-embed-message.test.ts`
 - `src/sanity/lib/__tests__/image.test.ts`
 - `src/constants/__tests__/tokens.test.ts`
+- `src/constants/__tests__/design-tokens.test.ts` (the token system: components use semantic tokens only; both read `globals.css` through `globals-css.ts`)
 - `src/data/__tests__/testimonials.test.ts`
 - `src/hooks/__tests__/useMediaQuery.test.ts`
 - `src/components/buttons/__tests__/BackToTop.test.tsx`

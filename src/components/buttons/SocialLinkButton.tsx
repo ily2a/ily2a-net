@@ -17,19 +17,19 @@ export const ICON_LINK_BUTTON_STATES: Record<ButtonState, IconLinkButtonStyle> =
   default: {
     borderColor:     'var(--color-clear)',
     backgroundColor: 'var(--color-clear)',
-    iconColor:       'var(--color-amethyst-400)',
+    iconColor:       'var(--color-on-icon-button)',
     boxShadow:       'none',
   },
   hover: {
-    borderColor:     'var(--color-amethyst-300)',
+    borderColor:     'var(--color-icon-button-border-hover)',
     backgroundColor: 'var(--color-clear)',
-    iconColor:       'var(--color-amethyst-200)',
+    iconColor:       'var(--color-on-icon-button-hover)',
     boxShadow:       'none',
   },
   pressed: {
-    borderColor:     'var(--color-amethyst-50)',
+    borderColor:     'var(--color-icon-button-border-pressed)',
     backgroundColor: 'var(--color-surface)',
-    iconColor:       'var(--color-amethyst-50)',
+    iconColor:       'var(--color-on-icon-button-pressed)',
     boxShadow:       'var(--shadow-icon-pressed)',
   },
 }
@@ -70,7 +70,7 @@ export default function SocialLinkButton({ network }: { network: keyof typeof NE
       }}
       // Hover is instant (hover restraint, design.md); only press keeps the snap spring.
       transition={state === 'pressed' ? SPRING_SNAP : INSTANT}
-      className="inline-flex items-center justify-center shrink-0 size-11 rounded-pill border border-transparent"
+      className="inline-flex items-center justify-center shrink-0 size-11 rounded-control border border-clear"
     >
       <svg width={size} height={size} viewBox="0 0 24 24" fill={s.iconColor} aria-hidden="true">
         <path d={path} />

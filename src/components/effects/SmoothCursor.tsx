@@ -163,12 +163,12 @@ export default function SmoothCursor() {
           so the -50% offset can't share that transform. */}
       <div className="-translate-x-1/2 -translate-y-1/2">
         <m.div
-          className="flex items-center justify-center overflow-hidden bg-amethyst-400/20 border border-amethyst-400/40 shadow-glass-edge backdrop-blur-[20px] backdrop-saturate-300"
+          className="flex items-center justify-center overflow-hidden bg-cursor border border-cursor-border shadow-glass-edge backdrop-blur-[20px] backdrop-saturate-300"
           animate={{
             width:        isHovering ? 120 : 16,
             height:       isHovering ? 36  : 16,
             scale:        isClicking ? 0.96 : 1,
-            borderRadius: isHovering ? RADII.PILL : 9999,
+            borderRadius: isHovering ? RADII.CHIP : RADII.FULL,
           }}
           transition={SPRING_SNAP}
         >

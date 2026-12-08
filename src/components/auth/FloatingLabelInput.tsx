@@ -7,9 +7,9 @@ import { RADII } from '@/constants/tokens'
 
 const GAP_PAD  = 4
 const LBL_LEFT = 14 // px; FloatingLabel's left-[14px] must match, so it stays px, not a scale step
-const R        = RADII.INPUT
+const R        = RADII.FIELD
 
-const INPUT_CLS = "text-field-input block w-full rounded-input px-3.5 pr-11 py-3 outline-none border-0 text-text-primary bg-input-bg"
+const INPUT_CLS = "text-field-input block w-full rounded-field px-3.5 pr-11 py-3 outline-none border-0 text-text-primary bg-field"
 
 interface Dims {
   w: number
@@ -46,8 +46,7 @@ function NotchedBorder({ floated, hasError, focused, labelWidth, width, height }
 
   const gapStart = LBL_LEFT - GAP_PAD
   const gapEnd   = LBL_LEFT + (floated ? labelWidth * 0.8 : 0) + GAP_PAD
-  const stroke        = hasError ? 'var(--color-error)' : 'var(--color-amethyst-400)'
-  const strokeOpacity = hasError ? 1 : focused ? 1 : 0.5
+  const stroke   = hasError ? 'var(--color-error)' : focused ? 'var(--color-field-border-focus)' : 'var(--color-field-border)'
 
   const path = floated
     ? `M ${gapEnd} 0 L ${width-R} 0 Q ${width} 0 ${width} ${R} L ${width} ${height-R} Q ${width} ${height} ${width-R} ${height} L ${R} ${height} Q 0 ${height} 0 ${height-R} L 0 ${R} Q 0 0 ${R} 0 L ${gapStart} 0`
@@ -57,8 +56,8 @@ function NotchedBorder({ floated, hasError, focused, labelWidth, width, height }
     <svg className="absolute inset-0 w-full h-full pointer-events-none overflow-visible" aria-hidden="true">
       <m.path
         d={path} fill="none" strokeWidth="1" strokeLinecap="round"
-        initial={{ stroke, strokeOpacity }}
-        animate={{ stroke, strokeOpacity }}
+        initial={{ stroke }}
+        animate={{ stroke }}
         transition={{ duration: 0.2, ease: EASE_OUT }}
       />
     </svg>

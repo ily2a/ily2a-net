@@ -29,8 +29,8 @@ const SPOTLIGHT = <SpotlightLayer />
 type SpotlightVariant = 'default' | 'dark'
 
 const VARIANTS: Record<SpotlightVariant, string> = {
-  default: 'bg-amethyst-400 text-amethyst-950',
-  dark:    'bg-amethyst-700 text-amethyst-100',
+  default: 'bg-brand text-on-brand',
+  dark:    'bg-spotlight-button-dark text-on-spotlight-button-dark',
 }
 
 interface SpotlightButtonProps {
@@ -48,7 +48,7 @@ export default function SpotlightButton({ href, children, variant = 'default' }:
       onMouseMove={onMouseMove}
       whileTap={{ scale: 0.97 }}
       transition={SPRING_SNAP}
-      className={`relative inline-flex items-center justify-center rounded-pill px-4 h-11 btn-label ${VARIANTS[variant]} overflow-hidden select-none no-underline`}
+      className={`relative inline-flex items-center justify-center rounded-control px-4 h-11 btn-label ${VARIANTS[variant]} overflow-hidden select-none no-underline`}
     >
       {SPOTLIGHT}
       <span className="relative z-10">{children}</span>

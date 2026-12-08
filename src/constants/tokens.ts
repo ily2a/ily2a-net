@@ -1,20 +1,15 @@
-// JS mirrors of the design tokens in src/app/globals.css (@theme).
-// Use these only where a CSS variable or Tailwind class can't be used — WebGL /
-// canvas, Next.js metadata strings, CSS mask stops, SVG geometry, and layout
-// decisions made in JS.
+// JS mirrors of design tokens in src/app/globals.css, for the few places a
+// CSS variable or Tailwind class can't reach: WebGL colour uniforms, Next.js
+// metadata strings, and SVG or Motion geometry. Everywhere else, use the
+// semantic classes and var(--…) names.
 //
-// Mirrored: BACKGROUND, AMETHYST, every fixed --radius-* (RADII) and every
-// --breakpoint-* (BREAKPOINTS). MASK_BLACK and the *_QUERY media queries are JS-only.
-// Other --color-* tokens stay CSS-only. src/constants/__tests__/tokens.test.ts
-// fails on any drift.
+// Two layers, like the CSS. AMETHYST and INK are primitives: raw values,
+// mirrored in full. Everything else here is a semantic token built from them.
+// Components import only the semantic tokens.
+// src/constants/__tests__/tokens.test.ts fails on any drift from the CSS, and
+// design-tokens.test.ts fails if a component imports a primitive.
 
-// ─── Colours ─────────────────────────────────────────────────────
-export const BACKGROUND = '#0D1012'
-
-// Opaque black for CSS `mask-image` gradients — masks need solid coverage,
-// not a brand colour. Kept here so component files stay hex-free.
-export const MASK_BLACK = '#000'
-
+// ─── Colour primitives ───────────────────────────────────────────
 export const AMETHYST = {
   50:  '#f6f6f9',
   100: '#eeecf3',
@@ -29,15 +24,33 @@ export const AMETHYST = {
   950: '#2e2937',
 } as const
 
-// ─── Radii (px) ──────────────────────────────────────────────────
-// For the few places JS needs a number (e.g. SVG path geometry). The demo
-// phone's --radius-device* scale with the phone, so they have no fixed px.
+export const INK = {
+  50:  '#f3f5f6',
+  400: '#95abba',
+  600: '#5a6874',
+  900: '#151a1e',
+  925: '#121619',
+  950: '#0d1012',
+} as const
+
+// ─── Colour roles ────────────────────────────────────────────────
+// --color-background: the browser theme colour and the web manifest
+export const BACKGROUND = INK[950]
+
+// The WebGL backgrounds' colour stops, in drawing order: --color-hero-bg-1…4,
+// --color-contact-bg-1…3 and --color-notfound-bg-1…3. The shaders take hex.
+export const HERO_BG = [AMETHYST[950], AMETHYST[700], AMETHYST[400], AMETHYST[300]] as const
+export const CONTACT_BG = [AMETHYST[950], AMETHYST[600], AMETHYST[400]] as const
+export const NOTFOUND_BG = [AMETHYST[400], AMETHYST[600], AMETHYST[800]] as const
+
+// ─── Radius roles (px) ───────────────────────────────────────────
+// For geometry worked out in JS. The demo phone's --radius-device* scale with
+// the phone, so they have no fixed px.
 export const RADII = {
-  PILL:         8,  // --radius-pill
-  INPUT:        10, // --radius-input
-  BUTTON_INSET: 7,  // --radius-button-inset
-  GLASS:        12, // --radius-glass
-  THUMB:        6,  // --radius-thumb
+  CHIP:  8,    // --radius-chip: SmoothCursor's label
+  FIELD: 10,   // --radius-field: FloatingLabelInput's SVG outline
+  FULL:  9999, // the `full` keyword (rounded-full): SmoothCursor's dot. A
+               // number, not a CSS keyword, so Motion can animate to and from it
 } as const
 
 // ─── Pointer ─────────────────────────────────────────────────────
@@ -53,7 +66,7 @@ export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 // For layout decisions made in JS rather than purely in CSS variants: the
 // compact navbar, the booking modal frame, image `sizes` strings and the live
 // demos. Compare with `<`, like a CSS min-width variant: `width < TAB` is
-// "below tab:".
+// "below tab:". All six --breakpoint-* tokens are mirrored.
 export const BREAKPOINTS = {
   MOBILE: 600,  // --breakpoint-mobile: compact navbar / two-column card grids
   TAB:    730,  // --breakpoint-tab: compact tablet / landscape phone

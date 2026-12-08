@@ -252,7 +252,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
                 height={coverHeight}
                 preload
                 sizes={ARTICLE_IMAGE_SIZES}
-                className="w-full h-auto rounded-glass block img-outline"
+                className="w-full h-auto rounded-image block img-outline"
                 placeholder={data.coverImage?.lqip ? 'blur' : 'empty'}
                 blurDataURL={data.coverImage?.lqip}
               />
@@ -289,7 +289,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
                   <h2 id={prototypeId} tabIndex={-1} className="text-overline text-brand scroll-mt-4">
                     Prototype
                   </h2>
-                  <div className="relative w-full aspect-video rounded-glass overflow-hidden border border-glass-border shadow-elevated">
+                  <div className="relative w-full aspect-video rounded-card overflow-hidden border border-glass-border shadow-elevated">
                     {/* sandbox is set below; allow-same-origin+scripts is required for the Figma embed. */}
                     {/* react-doctor-disable-next-line react-doctor/iframe-missing-sandbox */}
                     <iframe
@@ -334,7 +334,7 @@ function SidebarContent({ metaFields, tags, headingAs: Heading = 'h3' }: { metaF
   const hasTags = !!tags && tags.length > 0
   return (
     <div
-      className="flex flex-col bg-glass-bg backdrop-blur-[32px] backdrop-saturate-[180%] border border-glass-border rounded-glass p-6 shadow-glass-card"
+      className="flex flex-col bg-glass-bg backdrop-blur-[32px] backdrop-saturate-[180%] border border-glass-border rounded-card p-6 shadow-glass-card"
     >
       <Heading className="heading-article text-brand">
         Project Details

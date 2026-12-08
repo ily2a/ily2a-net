@@ -12,7 +12,7 @@ const CAL_EMBED_URL = `${CAL_BOOKING_URL}?embed=true`
 const DIALOG_TITLE  = `Book a call with ${SITE_NAME}`
 
 const FRAME_CLASS =
-  'border border-brand rounded-pill overflow-hidden backdrop-blur-sm'
+  'border border-brand rounded-dialog overflow-hidden backdrop-blur-sm'
 
 interface BookingDialogProps {
   open: boolean

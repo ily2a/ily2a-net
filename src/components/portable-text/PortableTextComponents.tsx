@@ -127,7 +127,7 @@ export function makePtBody(headingIdMap: Record<string, string>): PortableTextCo
               width={1200}
               height={height}
               sizes={ARTICLE_IMAGE_SIZES}
-              className="w-full h-auto rounded-glass block img-outline"
+              className="w-full h-auto rounded-image block img-outline"
               placeholder={value.lqip ? 'blur' : 'empty'}
               blurDataURL={value.lqip}
             />
