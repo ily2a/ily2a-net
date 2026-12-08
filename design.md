@@ -22,6 +22,7 @@ breakpoints for non-CSS contexts (`src/constants/tokens.ts`).
 | Animating anything | [Non-Negotiable Standards](#non-negotiable-standards) rule 1, then [Motion](#motion) |
 | Adding a button | [Interaction Patterns](#interaction-patterns) › Buttons |
 | A component's states, size or anatomy | [Components](#components) |
+| Matching the Pencil design file | [Design file](#design-file) |
 | Anything that only happens on hover | [Hover vs touch layouts](#hover-vs-touch-layouts) |
 | Putting something fixed or on top | [Layering](#layering-z-index) |
 | Focus, reduced motion, screen readers | [Accessibility](#accessibility) |
@@ -138,7 +139,10 @@ zoom-on-focus. The rule skips `.demo-scope`: live-demo fields keep their own
 designs' sizes, which are all 16px or more. Only those four weights exist:
 don't use `font-semibold` (600 renders as Bold) and no italic face is loaded,
 so italics are browser-synthesized. In Pencil, Satoshi is added as a custom
-font and every text style reads the `font-sans` variable. Design tools that
+font and every text style reads the `font-sans` variable, except inline code,
+which reads `font-mono` (Consolas). On the site `.text-inline-code` uses
+Tailwind's mono stack, which shows Consolas on Windows and SF Mono on a Mac.
+Design tools that
 can't load a custom font use **Manrope** in its place. It sets a little wider
 than Satoshi, so tight slots like the 52px skill label look fuller there than
 on the site.
@@ -501,7 +505,11 @@ Tailwind steps with px in brackets. Hover means a mouse or trackpad only
 | `Navbar` (`GlassSurface`) | the section in view is current | `w-118` (472) × `h-16` (64); compact `w-[calc(100vw-32px)]` up to `max-w-110` (440); `px-6 py-2`, `gap-4` | `nav/Navbar.tsx` |
 | ToC item | default `text-secondary`, `glass-border` rule; hover `text-primary`, `border-hover` rule; current `text-primary`, `brand` rule | `py-1.25`, `pl-3` (h2) / `pl-6` (h3), `border-l` | `nav/TableOfContents.tsx` |
 | `FloatingLabelInput` | empty; focused; filled; error ([below](#floating-label-input)) | `px-3.5 py-3`, `pr-11` for the right slot, `rounded-input` | `auth/FloatingLabelInput.tsx` |
-| Live-demo Web / Mobile switch | Web; Mobile | `p-0.5` track, `min-w-16 px-3 py-1` options, `rounded-thumb` thumb with `shadow-thumb` | `demos/LiveDemo.tsx` |
+| Live-demo Web / Mobile switch | Web; Mobile | `p-0.5` track with a 1px `glass-border` edge; two equal columns (`grid-cols-2`), so both options take the wider label's width (71px at `xl`); `min-w-16 px-3 py-1` options, `rounded-thumb` thumb with `shadow-thumb` | `demos/LiveDemo.tsx` |
+| Live-demo "View full screen" | touch phones only; press `scale 0.97` | `h-11`, `px-4`, `gap-2`, glass pill (`border-glass-border`, `bg-glass-bg`), 16px expand icon, `text-caption` | `demos/LiveDemo.tsx` |
+| `ProjectCard` | mouse or trackpad from `tab`: rest shows the image only; hover or keyboard focus swaps in the hover image and fades in the blur, scrim, tags, title and description. Touch: tags inside the image, title and description below, press `scale 0.97` | `aspect-16/10`, `rounded-glass`; overlay `p-6 gap-3`; touch text `pt-2.5 px-1` | `sections/ProjectCard.tsx` |
+| Text links | content: `text-brand`, underlined, external-link icon, hover 75% opacity. Action (404 and error page): `btn-label text-brand`, underlined, no hover. Nav ("View all projects" below `tab`): `link-label text-primary`, hover and press `brand` | inline; nav `h-9 px-1.5` | `portable-text/PortableTextLink.tsx`, `app/not-found.tsx`, `sections/CraftSection.tsx` |
+| Skip link | hidden until keyboard focus, then fixed at `top-4 left-4` | `px-4 py-2`, `rounded-pill`, `bg-background`, `btn-label text-brand` | `app/layout.tsx` |
 | `BookingDialog` | loading (spinner); error (open in a new tab); loaded | up to `max-w-215` × `max-h-200` | `booking/BookingDialog.tsx` |
 | `.booking-spinner` | spinning; still at 50% opacity under reduced motion | `size-8`, `border-2` | `app/globals.css` |
 | `SmoothCursor` | dot; label pill; press `scale 0.96` | dot 16; pill 120×36 | `effects/SmoothCursor.tsx` |
@@ -574,6 +582,37 @@ to 14 + label width × 0.8 + 4, so the gap clears the scaled label by 4px on
 each side. The label is `text-secondary` at rest, `brand` when focused and
 `error` when invalid. The border is `amethyst-400` at 50% opacity, 100% when
 focused, and `error` when invalid.
+
+---
+
+## Design file
+
+The Pencil design file (kept outside the repo) mirrors this document. Its
+variables use the code's token names, so a value has the same name in both:
+
+- **Colour:** the `--color-*` names, no raw hex. Pencil can't add opacity to a
+  variable, so the few alpha mixes the site uses are variables of their own:
+  `amethyst-400-20/40/50` (`amethyst-400/20` …), `cta-glow` (the 55% mix in
+  `--shadow-cta-glow`) and `nav-glass` (`bg-surface/35`). See-through stops
+  use `clear`.
+- **Type:** each class is four variables, `<class>-size/-weight/-leading/-tracking`.
+  Sizes and tracking switch on a `breakpoint` theme with the code's steps
+  (`xl` … `base`), and each page frame sets its own breakpoint.
+- **Spacing:** every padding and gap is a `space-N` variable, N being the
+  Tailwind step (`space-1.5` = `p-1.5` = 6px). `focus-ring-offset` (3px) is
+  the one value off the scale.
+- **Radius:** `radius-*` for each `--radius-*`, plus `radius-full`,
+  `radius-focus` (the 4px ring corner) and `radius-focus-pill` (8px + the 3px
+  offset). The phone's two radii change with the breakpoint, like the phone.
+- **Components:** pages are built from component instances, with a variant for
+  each state in the tables above.
+- **Pages:** drawn at 1440, 730 and 390 wide, and 900, 1024 and 844 tall. The
+  live-demo phone follows the screen height, so it's drawn at the size those
+  heights give (343, 375 and 317px screens).
+
+Pencil can't draw a few things: borders take no layout space (bordered pieces
+read 1px tighter a side), and there's no baseline alignment, `text-balance`
+or negative shadow spread.
 
 ---
 
@@ -671,7 +710,7 @@ Short, plain and confident. Say what was done and why, not how good it was.
   View project, Copy email address, Unlock case study.
 - Title Case only for capability and skill names (Coded Prototypes, Motion &
   Interaction). `&` inside names, "and" in sentences.
-- Nav labels are one word (Home, Craft, Capabilities, Contact).
+- Nav labels are one word (Craft, Skills, Contact; the logo takes you home).
 - Short sentences. A fragment is fine when it lands a point ("Then build
   them.").
 - The spaced colon is house style: "Design Engineer : …", "The Problem :".

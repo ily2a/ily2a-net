@@ -213,7 +213,7 @@ Each interactive component's states, size and anatomy are in [design.md › Comp
 
 ## Design
 
-[**design.md**](design.md) is the full design-system reference — color, typography utilities, breakpoints, glass surfaces, motion configs, interaction patterns, component states, sizes and anatomy, accessibility conventions, voice and copy rules, a single don'ts list, and a pre-ship checklist.
+[**design.md**](design.md) is the full design-system reference — color, typography utilities, breakpoints, glass surfaces, motion configs, interaction patterns, component states, sizes and anatomy, how the Pencil design file maps onto the tokens, accessibility conventions, voice and copy rules, a single don'ts list, and a pre-ship checklist.
 
 Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typography uses semantic classes from `globals.css` (`.heading-*`, `.text-*`, `.btn-label`, …) — see [design.md](design.md). Key tokens at a glance:
 
