@@ -9,7 +9,7 @@ import CopyEmailButton from '@/components/buttons/CopyEmailButton'
 import TestimonialsBg from '@/components/backgrounds/TestimonialsBg'
 import { fadeUp } from '@/constants/animations'
 import { AMETHYST } from '@/constants/tokens'
-import { EMAIL, LINKEDIN_HANDLE, LINKEDIN_URL, SITE_NAME, X_HANDLE, X_URL } from '@/constants/site'
+import { EMAIL, LINKEDIN_HANDLE, LINKEDIN_URL, X_HANDLE, X_URL } from '@/constants/site'
 
 const ContactBg = dynamic(() => import('@/components/backgrounds/ContactBg'), { ssr: false })
 
@@ -81,12 +81,6 @@ export default function ContactSection() {
             </DetailRow>
           </div>
         </m.div>
-
-        {/* ── Copyright ── */}
-        <m.p className="text-center text-md pt-5 text-brand" {...fadeUp(0.2)}>
-          {/* One string, so the line shapes as a single text node. */}
-          {`© ${SITE_NAME}`}
-        </m.p>
 
       </div>
     </section>
