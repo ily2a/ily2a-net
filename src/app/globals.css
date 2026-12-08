@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* Tailwind builds CSS for every class name it finds in the project's files,
+   the docs' prose included. Skip the docs so their examples never ship. */
+@source not "../../design.md";
+@source not "../../README.md";
+@source not "../../AGENTS.md";
+
 /* Hover inside a live demo: only for pointers that can hover, and never in a
    phone frame (phones have no hover), even when it's viewed with a mouse.
    DeviceFrame sets data-device; :where() keeps hover's usual specificity. */
