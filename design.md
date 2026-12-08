@@ -595,6 +595,10 @@ variables use the code's token names, so a value has the same name in both:
   `amethyst-400-20/40/50` (`amethyst-400/20` …), `cta-glow` (the 55% mix in
   `--shadow-cta-glow`) and `nav-glass` (`bg-surface/35`). See-through stops
   use `clear`.
+- **Backgrounds:** the four WebGL backgrounds are the site's shaders, ported to
+  Pencil shader fills, so they animate in the file too. Their colours are hex
+  defaults in the shader files, the same exception as on the site
+  ([WebGL Backgrounds](#webgl-backgrounds)).
 - **Type:** each class is four variables, `<class>-size/-weight/-leading/-tracking`.
   Sizes and tracking switch on a `breakpoint` theme with the code's steps
   (`xl` … `base`), and each page frame sets its own breakpoint.
