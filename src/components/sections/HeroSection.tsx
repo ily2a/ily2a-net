@@ -137,7 +137,7 @@ export default function HeroSection({ children, github = null }: { children?: Re
           {children}
           <p className="text-hero-role text-text-secondary mt-4 md:mt-3.5 lg:mt-2.75">Design Engineer</p>
           <TextReveal
-            text="I started in design and learned to ship. Couldn’t use software without taking it apart, that’s how I ended up on the dark side."
+            text="Couldn’t use software without taking it apart. Went into design, learned to ship, still ended up on the dark side."
             className="text-hero-lead mt-5.5 md:mt-5.25 lg:mt-5"
             instant={introPlayed}
             slot={darkSide}
