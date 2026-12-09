@@ -236,7 +236,7 @@ Not every class steps at every breakpoint — check `globals.css` for the exact 
 
 **Body**
 - `.text-intro` — 24 → 28 → 26 → 32px, medium (lead paragraphs; lg dips before xl)
-- `.text-hero-lead` — 24 → 28 → 26px, **light**, balanced (the hero statement; no xl step)
+- `.text-hero-lead` — 24 → 26px (from `md`), **light**, balanced (the hero statement; never bigger than on desktop)
 - `.text-hero-role` — 18 → 20 → 24px, medium (the hero's "Design Engineer"; no xl step)
 - `.text-md` — 16 → 18 → 20px
 - `.text-body-strong` — 15 → 16px, medium, generous `170%` leading (contact detail links)

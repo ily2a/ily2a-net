@@ -10,12 +10,12 @@ export default function Loading() {
           <div className="w-full max-w-170 flex flex-col">
             <div className="skeleton h-9 w-40 md:h-11 md:w-48 lg:h-14 lg:w-56 rounded-skeleton" />
             <div className="skeleton h-6 w-36 md:w-40 lg:h-8 lg:w-48 rounded-skeleton mt-4 md:mt-3.5 lg:mt-2.75" />
-            <div className="flex flex-col gap-3 mt-5.5 md:mt-5">
+            <div className="flex flex-col gap-3 mt-5.5 md:mt-5.25 lg:mt-5">
               <div className="skeleton h-7 w-full rounded-skeleton" />
               <div className="skeleton h-7 w-full rounded-skeleton" />
               <div className="skeleton h-7 w-2/3 rounded-skeleton" />
             </div>
-            <div className="flex gap-3 mt-7 md:mt-6.75 lg:mt-7">
+            <div className="flex gap-3 mt-7">
               <div className="skeleton h-11 w-28 lg:w-30 rounded-skeleton" />
               <div className="skeleton h-11 w-40 lg:w-44 rounded-skeleton" />
             </div>
