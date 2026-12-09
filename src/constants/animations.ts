@@ -36,9 +36,9 @@ export const HOVER_LIFT = { y: -1 }
 
 // Coordinated entrance delays (seconds) — timed relative to TextReveal sequence.
 // TextReveal animates word-by-word at 0.06s/word.
-// First line (12 words) finishes ≈ 1.2s; second line (6 words) finishes ≈ 2.0s.
-export const HERO_SUBTITLE_DELAY = 1.2  // second TextReveal line starts right after first settles
-export const HERO_BUTTON_DELAY   = 2.0  // CTA buttons appear as second text line settles
+// The statement (24 words) starts at 0; its last word starts at 1.38s and has
+// settled by ≈ 2.0s.
+export const HERO_BUTTON_DELAY   = 2.0  // CTA buttons appear as the statement settles
 export const HERO_NAV_DELAY      = 2.4  // navbar slides up just after buttons
 
 // Scroll-entrance trigger: play once, when the element is 80px inside the viewport.

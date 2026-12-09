@@ -86,6 +86,7 @@
   --color-amethyst-400-55: rgba(178, 173, 199, 0.55);
 
   /* ─── Radius primitives, named by px ──────────────────────── */
+  --radius-2:  2px;
   --radius-4:  4px;
   --radius-6:  6px;
   --radius-7:  7px;
@@ -183,6 +184,12 @@
   --color-spinner-track: var(--color-ink-600);  /* booking spinner; its head is brand */
   --color-browser-dot:   var(--color-ink-600);  /* browser frame's three dots */
   --color-switch-thumb:  var(--color-white-8);  /* Web / Mobile switch */
+  /* The hero's GitHub hover card: contribution squares, none to busiest */
+  --color-contribution-0: var(--color-white-8);
+  --color-contribution-1: var(--color-amethyst-600);
+  --color-contribution-2: var(--color-amethyst-400);
+  --color-contribution-3: var(--color-amethyst-200);
+  --color-contribution-4: var(--color-amethyst-50);
   /* Capability-card dividers: three bars, each fading to clear */
   --color-divider-light-1: var(--color-amethyst-400);
   --color-divider-light-2: var(--color-amethyst-700);
@@ -218,6 +225,7 @@
   --radius-card:          var(--radius-12); /* cards, panels, windows, the navbar */
   --radius-image:         var(--radius-12); /* standalone images (covers, figures) */
   --radius-focus:         var(--radius-4);  /* focus ring on elements with no radius */
+  --radius-contribution:  var(--radius-2);  /* the GitHub hover card's contribution squares */
   /* Live-demo phone: an iPhone 18 Pro Max's 62pt corners on its 440pt-wide
      screen, scaled to the demo screen's rendered width, which DeviceFrame
      sets as --device-screen-width. The bezel stays concentric: its 10px
@@ -395,7 +403,6 @@ section:focus-visible {
 /* ─── Typography Utilities ────────────────────────────────────── */
 
 /* Headings */
-.heading-hero    { @apply font-bold tracking-[0.01em] leading-none text-[36px] md:text-[38px] lg:text-[56px] xl:text-[64px] text-balance; }
 .heading-page    { @apply font-bold tracking-[-0.02em] leading-[115%] text-[32px] md:text-[40px] lg:text-[48px] text-balance; }
 .heading-display { @apply font-bold tracking-[-0.01em] leading-[130%] text-[20px] md:text-[24px] lg:text-[28px] xl:text-[32px] text-balance; }
 .heading-section { @apply font-bold tracking-[-0.01em] leading-[130%] text-[20px] xl:text-2xl; }
@@ -407,6 +414,10 @@ section:focus-visible {
 /* Body */
 .text-md         { @apply font-normal tracking-[0.07em] leading-[150%] text-[16px] lg:text-[18px] xl:text-[20px] text-pretty; }
 .text-intro      { @apply font-medium tracking-[0.06em] leading-[140%] text-[24px] md:text-[28px] lg:text-[26px] xl:text-[32px] text-pretty; }
+/* The hero: its role line and statement stop growing at lg, so wide desktops
+   (and the collapsed sidebar) keep the lg sizes the spacing is tuned to. */
+.text-hero-role { @apply font-medium tracking-[-0.01em] leading-[130%] text-[18px] md:text-[20px] lg:text-[24px] text-balance; }
+.text-hero-lead { @apply font-light tracking-[0.06em] leading-[140%] text-[24px] md:text-[28px] lg:text-[26px] text-balance; }
 .text-body-strong { @apply font-medium tracking-[0.04em] leading-[170%] text-[15px] lg:text-[16px]; }
 .text-body-card  { @apply text-[14px] desk:text-[15px] xl:text-base leading-[160%] tracking-[0.02em]; }
 .text-blockquote { @apply italic text-base leading-[160%] tracking-[0.04em]; }

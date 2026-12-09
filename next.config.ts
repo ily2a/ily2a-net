@@ -53,8 +53,12 @@ const StudioCSP = [
 
 const nextConfig: NextConfig = {
   images: {
-    // No remotePatterns: Sanity images load straight from Sanity's CDN through
-    // SanityImage's loader, so the optimizer only handles local files.
+    // Sanity images load straight from Sanity's CDN through SanityImage's
+    // loader, so they need no entry here. The one remote image the optimizer
+    // handles is the GitHub avatar in the hero's "dark side" hover card.
+    // The object form, not new URL(...): a URL's empty `search` would only
+    // allow avatar URLs with no query, and GitHub's carry ?v=4.
+    remotePatterns: [{ protocol: 'https', hostname: 'avatars.githubusercontent.com', pathname: '/u/**' }],
     // Note: do NOT set unoptimized: true globally — it disables WebP/AVIF conversion
     // for all images. next/image already serves .svg files unoptimized by itself.
   },

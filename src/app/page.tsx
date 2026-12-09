@@ -11,6 +11,7 @@ import { fetchSanityList } from '@/sanity/lib/live'
 import { CASE_STUDIES_FEATURED_QUERY } from '@/sanity/lib/queries'
 import { SITE_URL, SITE_NAME, SEARCH_THUMBNAIL } from '@/constants/site'
 import { safeJsonLd } from '@/lib/json-ld'
+import { fetchGitHubActivity } from '@/lib/github'
 import type { ProjectCardData } from '@/components/sections/ProjectCard'
 
 // Homepage WebPage node. Joins the layout's WebSite/Person graph by @id and names
@@ -32,7 +33,10 @@ const jsonLdString = safeJsonLd({
 })
 
 export default async function Home() {
-  const projects = await fetchSanityList<ProjectCardData>('page.tsx', CASE_STUDIES_FEATURED_QUERY)
+  const [projects, github] = await Promise.all([
+    fetchSanityList<ProjectCardData>('page.tsx', CASE_STUDIES_FEATURED_QUERY),
+    fetchGitHubActivity(),
+  ])
 
   return (
     <main id="main-content">
@@ -43,8 +47,8 @@ export default async function Home() {
         <ScrollToSection />
       </Suspense>
       <SilentErrorBoundary><FloatingNav afterHeroIntro /></SilentErrorBoundary>
-      <HeroSection>
-        <h1 className="heading-hero">{SITE_NAME}</h1>
+      <HeroSection github={github}>
+        <h1 className="heading-page">{SITE_NAME}</h1>
       </HeroSection>
 
       <CraftSection projects={projects} showViewAll />

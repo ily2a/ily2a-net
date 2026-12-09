@@ -192,6 +192,7 @@ Translucent steps are named `<colour>-<alpha %>`: `white-4`, `white-8`,
 | `SmoothCursor` | `cursor` → `amethyst-400-20`, `cursor-border` → `amethyst-400-40` |
 | `FloatingLabelInput` | `field-border` → `amethyst-400-50`, `field-border-focus` → `400` (invalid: `error`) |
 | Small parts | `tag-border`, `spinner-track`, `browser-dot` → `ink-600`; `switch-thumb` → `white-8` |
+| GitHub hover card (hero) | `contribution-0…4` → `white-8`, `600`, `400`, `200`, `50` (none to busiest) |
 | Capability dividers | `divider-light-1/2` → `400` / `700` (Product Design, Skills); `divider-mid-1/2` → `500` / `900` (Tools); `divider-deep-1/2` → `600` / `900` (Design Engineering) |
 | WebGL backgrounds | `hero-bg-1…4` → `950`, `700`, `400`, `300`; `contact-bg-1…3` → `950`, `600`, `400`; `notfound-bg-1…3` → `400`, `600`, `800`; `veil-1…3` → `950`, `700`, `900` |
 
@@ -226,7 +227,6 @@ Display headings use `text-balance`; longer body leads use `text-pretty`.
 Not every class steps at every breakpoint — check `globals.css` for the exact ladder.
 
 **Headings**
-- `.heading-hero` — 36 → 38 → 56 → 64px, bold, `leading-none`
 - `.heading-page` — 32 → 40 → 48px, bold
 - `.heading-display` — 20 → 24 → 28 → 32px, bold
 - `.heading-section` — 20 → 24px (xl only), bold
@@ -236,6 +236,8 @@ Not every class steps at every breakpoint — check `globals.css` for the exact 
 
 **Body**
 - `.text-intro` — 24 → 28 → 26 → 32px, medium (lead paragraphs; lg dips before xl)
+- `.text-hero-lead` — 24 → 28 → 26px, **light**, balanced (the hero statement; no xl step)
+- `.text-hero-role` — 18 → 20 → 24px, medium (the hero's "Design Engineer"; no xl step)
 - `.text-md` — 16 → 18 → 20px
 - `.text-body-strong` — 15 → 16px, medium, generous `170%` leading (contact detail links)
 - `.text-body-card` — 14 → 15 (desk) → 16px, card copy
@@ -263,16 +265,16 @@ only; their type comes from a semantic class applied alongside in the JSX
 inlining a one-off scale.
 
 **Line height.** Headings sit tight; reading text opens up.
-- Headings 1 to 1.3: `.heading-hero` 1, `.heading-page` 1.15,
-  `.heading-display` / `.heading-section` / `.heading-sub` /
-  `.heading-article` / `.heading-2` 1.3 (`.heading-error` 1.4)
-- Reading text 1.4 to 1.7: `.text-intro` 1.4, `.text-md` and `.text-caption`
+- Headings 1 to 1.3: `.heading-page` 1.15, `.heading-display` /
+  `.heading-section` / `.heading-sub` / `.heading-article` / `.heading-2` /
+  `.text-hero-role` 1.3 (`.heading-error` 1.4)
+- Reading text 1.4 to 1.7: `.text-intro` / `.text-hero-lead` 1.4, `.text-md` and `.text-caption`
   1.5, `.text-body-card` and `.text-blockquote` 1.6, `.text-body-strong` 1.7
 - Labels and buttons 1.2 to 1.4 (`.btn-label`, `.link-label`, `.text-tag`,
   `.text-toc`, `.text-meta`, testimonial name and role)
 
-**Tracking.** Headings tighten (-0.01 to -0.02em; the hero is +0.01em and
-`.heading-error` +0.06em). Reading text opens up (+0.02 to +0.07em). Small
+**Tracking.** Headings tighten (-0.01 to -0.02em; `.heading-error` is
++0.06em). Reading text opens up (+0.02 to +0.07em). Small
 labels track widest (`.text-eyebrow` 0.07em, `.text-skill-label` 0.08em,
 `.text-overline` 0.10em).
 
@@ -295,13 +297,22 @@ with `tab:max-w-none`, and `max-w-page` (1440px) at `xl`. Every home section,
 the craft index, the case-study article and the loading skeleton use the pair
 (the hero and its skeleton cap their content at `max-w-170`, 680px, instead).
 
+**Hero placement.** Phones top-align the hero block (`pt-30`). From `md` it
+is centred in the top two-thirds of the viewport (`md:pb-[calc(100vh/3)]`
+with `items-center-safe`), so its middle sits at one-third of the height;
+`safe` falls back to the top when a short viewport can't fit it. The column
+then shrinks to its widest line (`useHugContentWidth` in `HeroSection.tsx`),
+so a balanced, wrapped statement sits truly centred instead of leaning left.
+Visible gaps hold at 28px name → role, 36px role → statement and 36px
+statement → buttons at every breakpoint.
+
 Page gutter: every section and page pads `px-4` (16px) below `tab`, then
 `tab:px-10 → desk:px-14 → xl:px-20` (the hero steps at `md:px-10 → lg:px-16`).
 Cards (`.testimonial-card`, `.cap-card`) pad `p-5` on mobile, `tab:p-6` up; the
 contact card steps `p-6 → tab:p-10 → desk:p-14`.
 
 Radius follows the same two layers as colour ([Tokens](#tokens)). The
-primitives are named by size: `radius-4`, `-6`, `-7`, `-8`, `-10`, `-12`. The
+primitives are named by size: `radius-2`, `-4`, `-6`, `-7`, `-8`, `-10`, `-12`. The
 roles below are what components use (`rounded-<role>`):
 
 | Role | Primitive | Use |
@@ -316,6 +327,7 @@ roles below are what components use (`rounded-<role>`):
 | `card` | `radius-12` | Cards and panels (`.testimonial-card`, `.cap-card`, `ProjectCard`, skeleton cards, the contact card, the craft sidebar, the prototype embed, the browser frame, the navbar's `GlassSurface`) |
 | `image` | `radius-12` | Standalone images (the craft cover, portable-text figures) |
 | `focus` | `radius-4` | The focus ring's corners on elements with no radius of their own |
+| `contribution` | `radius-2` | The contribution squares in the hero's GitHub hover card |
 | `device` | screen radius + 11px | Live-demo phone bezel, concentric with the screen (`rounded-device`) |
 | `device-screen` | 62/440 of the screen's width | Phone screen: an iPhone 18 Pro Max's 62pt corners on its 440pt display, scaled to the rendered phone (`rounded-device-screen`) |
 
@@ -471,7 +483,7 @@ reach for these before authoring a new transition.
   Longer Motion tweens are fine for section entrances/exits (hero crossfade,
   password-gate leave ~0.4–0.5s).
 - **Hero entrance choreography** (seconds, timed to `TextReveal` at 0.06s/word):
-  subtitle `1.2`, CTA buttons `2.0`, navbar `2.4`. Plays once per session, the
+  statement `0`, CTA buttons `2.0`, navbar `2.4`. Plays once per session, the
   first time the visitor reaches the hero (`useHeroIntroPlayed`; only
   `HeroSection` marks it, so arriving on a case study first doesn't use it up).
   On other pages the navbar slides up on the first page of a visit only.
@@ -586,6 +598,7 @@ Tailwind steps with px in brackets. Hover means a mouse or trackpad only
 | Live-demo "View full screen" | touch phones only; press `scale 0.97` | `h-11`, `px-4`, `gap-2`, glass pill (`border-glass-border`, `bg-glass-bg`), 16px expand icon, `text-caption` | `demos/LiveDemo.tsx` |
 | `ProjectCard` | mouse or trackpad from `tab`: rest shows the image only; hover or keyboard focus swaps in the hover image and fades in the blur, scrim, tags, title and description. Touch: tags inside the image, title and description below, press `scale 0.97` | `aspect-16/10`, `rounded-card`; overlay `p-6 gap-3`; touch text `pt-2.5 px-1` | `sections/ProjectCard.tsx` |
 | Text links | content: `text-brand`, underlined, external-link icon, hover 75% opacity. Action (404 and error page): `btn-label text-brand`, underlined, no hover. Nav ("View all projects" below `tab`): `link-label text-primary`, hover and press `brand` | inline; nav `h-9 px-1.5` | `portable-text/PortableTextLink.tsx`, `app/not-found.tsx`, `sections/CraftSection.tsx` |
+| `GitHubLink` (hero "dark side") | `text-primary`, bold on the light statement, no underline or icon. Mouse or trackpad hover (after 40ms) or keyboard focus opens a card; it closes 120ms after the pointer leaves both, or on Escape, a press elsewhere, scroll or resize. On touch (phones, tablets) the first tap opens the card instead, a tap outside closes it, and a tap on the card or the link again opens GitHub. Card: `bg-surface-blur` glass with `shadow-glass-card`, avatar, handle, contributions counting up over 0.8s, the weeks with commits (up to 26; empty weeks dropped) as squares that share the card's width, fading in one by one (`contribution-0…4`). Enters `opacity 0, scale 0.97, y ∓6` over 0.2s `EASE_OUT`, leaves in 0.12s. Below the link, above it when there's no room, 16px clear of the viewport | card `p-4 gap-3`; 40px avatar; square cells at `gap-0.75`; 8px bridge to the link | `sections/GitHubLink.tsx` |
 | Skip link | hidden until keyboard focus, then fixed at `top-4 left-4` | `px-4 py-2`, `rounded-control`, `bg-background`, `btn-label text-brand` | `app/layout.tsx` |
 | `BookingDialog` | loading (spinner); error (open in a new tab); loaded | up to `max-w-215` × `max-h-200` | `booking/BookingDialog.tsx` |
 | `.booking-spinner` | spinning; still at 50% opacity under reduced motion | `size-8`, `border-2` | `app/globals.css` |
@@ -701,7 +714,11 @@ variables use the code's token names, so a value has the same name in both:
 
 Pencil can't draw a few things: borders take no layout space (bordered pieces
 read 1px tighter a side), and there's no baseline alignment, `text-balance`
-or negative shadow spread.
+or negative shadow spread. There's no rich text either, so the hero statement
+is one text node per line, broken where `text-balance` breaks it at that
+width, with the bold "dark side" as its own node. The hero's one-third
+placement is a 600px-tall centred area on the 900px frame (the 730 and 390
+frames are top-aligned, like phones on the site).
 
 ---
 
@@ -712,7 +729,7 @@ Fixed overlays stack in this order, lowest first. Keep new layers on these steps
 |---|---|---|
 | Background behind page content | `-z-10` | `NotFoundPasswordBg`. Its parent must be a stacking context (`isolate` on the 404 `<main>`, the gate's own `z-[200]`), or the body background paints over it |
 | In-flow stacking inside a component | `z-[1]`–`z-10` | text over spotlights, card overlays |
-| Floating nav, Back to top | `z-50` | `FloatingNav`, `BackToTop` |
+| Floating nav, Back to top, hover card | `z-50` | `FloatingNav`, `BackToTop`, the hero's GitHub card (portalled to `body`) |
 | Password gate | `z-[200]` | `PasswordGate` |
 | Booking dialog, skip link | `z-[9999]` | `BookingDialog`, `layout.tsx` |
 | Custom cursor | `z-[10000]` | `SmoothCursor` — always on top, so it stays visible over the dialog |

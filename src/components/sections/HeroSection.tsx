@@ -1,14 +1,16 @@
 'use client'
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { m } from 'motion/react'
 import BookingButton from '@/components/booking/BookingButton'
 import TestimonialsButton from '@/components/buttons/TestimonialsButton'
-import TextReveal from '@/components/effects/TextReveal'
+import TextReveal, { type TextRevealSlot } from '@/components/effects/TextReveal'
+import GitHubLink from '@/components/sections/GitHubLink'
+import type { GitHubActivity } from '@/lib/github'
 import { markHeroIntroPlayed, useHeroIntroPlayed } from '@/hooks/useHeroIntroPlayed'
 import { HERO_BG } from '@/constants/tokens'
 import HeroBg from '@/components/backgrounds/HeroBg'
-import { HERO_SUBTITLE_DELAY, EASE_OUT } from '@/constants/animations'
+import { EASE_OUT } from '@/constants/animations'
 
 function HeroBackground() {
   const [bgReady, setBgReady] = useState(false)
@@ -54,33 +56,87 @@ function HeroBackground() {
   )
 }
 
-export default function HeroSection({ children }: { children?: ReactNode }) {
+/**
+ * Wrapped text keeps its box at the column's full width, so a centred column
+ * leans left by the slack after its longest line. Shrink the column to its
+ * widest content (longest text line or the buttons) so the block's visible
+ * edges sit symmetrically. Range rects give the text's real extents.
+ */
+function useHugContentWidth(columnRef: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const column = columnRef.current
+    if (!column) return
+    let frame = 0
+    const fit = () => {
+      column.style.width = ''
+      const left  = column.getBoundingClientRect().left
+      const range = document.createRange()
+      let right   = left
+      for (const child of Array.from(column.children)) {
+        range.selectNodeContents(child)
+        right = Math.max(right, range.getBoundingClientRect().right)
+      }
+      // +1px so sub-pixel rounding can't push the longest line's last word down.
+      column.style.width = `${Math.ceil(right - left) + 1}px`
+    }
+    const schedule = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(fit)
+    }
+    fit()
+    document.fonts?.ready.then(schedule)
+    window.addEventListener('resize', schedule)
+    // New text (an edit, a different line) needs a fresh measure, or it gets
+    // squeezed into the old width and wraps onto an extra line.
+    const observer = new MutationObserver(schedule)
+    observer.observe(column, { childList: true, subtree: true, characterData: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('resize', schedule)
+      observer.disconnect()
+    }
+  }, [columnRef])
+}
+
+export default function HeroSection({ children, github = null }: { children?: ReactNode; github?: GitHubActivity | null }) {
   const introPlayed = useHeroIntroPlayed()
+  const columnRef   = useRef<HTMLDivElement>(null)
+  // "dark side" links to GitHub, with the contributions card on hover.
+  const darkSide = useMemo<TextRevealSlot>(() => ({
+    phrase: 'dark side',
+    render: (phrase) => <GitHubLink activity={github}>{phrase}</GitHubLink>,
+  }), [github])
+  useHugContentWidth(columnRef)
   // Only reaching the hero counts as seeing its intro: a visitor who lands on
   // a case study first still gets it the first time they come home.
   useEffect(() => { markHeroIntroPlayed() }, [])
 
   return (
-    <section id="hero" tabIndex={-1} className="relative h-screen">
+    <section
+      id="hero"
+      tabIndex={-1}
+      className="relative min-h-screen flex items-start pt-30 px-4 pb-7 md:items-center-safe md:pt-0 md:pb-[calc(100vh/3)] md:px-10 lg:px-16"
+    >
       <HeroBackground />
-      <div className="relative z-10 flex justify-center pt-30 px-4 pb-7 md:pt-22 md:px-10 md:pb-6 lg:px-16 lg:pb-16">
-        <div className="w-full max-w-170 flex flex-col gap-6">
+      {/* From md up the block is centred in the top two-thirds of the
+          viewport, so its middle sits at one-third of the height and the
+          bottom third stays clear. `safe` falls back to top alignment if a
+          short viewport can't fit it. Phones keep the top-aligned layout. */}
+      <div className="relative z-10 w-full flex justify-center">
+        {/* Spacing is tuned per breakpoint so the VISIBLE gaps (baseline to
+            cap top or button edge) hold at 28px name → label, 36px label →
+            statement and 36px statement → buttons as the type scales. The
+            role and statement classes stop growing at lg, so these hold at xl. */}
+        <div ref={columnRef} className="w-full max-w-170 flex flex-col">
           {children}
-          <div className="flex flex-col gap-4">
-            <TextReveal
-              text="Design Engineer : I design systems, flows, and products. Then build them."
-              className="text-intro"
-              instant={introPlayed}
-            />
-            <TextReveal
-              text="End-to-end design with zero handoff friction."
-              className="text-md"
-              scale={2}
-              initialDelay={HERO_SUBTITLE_DELAY}
-              instant={introPlayed}
-            />
-          </div>
-          <div className="flex gap-3">
+          <p className="text-hero-role text-text-secondary mt-4 md:mt-3.5 lg:mt-2.75">Design Engineer</p>
+          <TextReveal
+            text="I started in design and learned to ship. Couldn’t use software without taking it apart, that’s how I ended up on the dark side."
+            className="text-hero-lead mt-5.5 md:mt-5"
+            instant={introPlayed}
+            slot={darkSide}
+          />
+          <div className="flex gap-3 mt-7 md:mt-6.75 lg:mt-7">
             <BookingButton static={introPlayed} />
             <TestimonialsButton instant={introPlayed} />
           </div>

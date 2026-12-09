@@ -8,6 +8,10 @@ export const LINKEDIN_HANDLE = 'ily2a'
 export const LINKEDIN_URL    = `https://linkedin.com/in/${LINKEDIN_HANDLE}`
 export const X_HANDLE        = 'Ily_2A'
 export const X_URL           = `https://x.com/${X_HANDLE}`
+export const GITHUB_HANDLE   = 'ily2a'
+export const GITHUB_URL      = `https://github.com/${GITHUB_HANDLE}`
+/** GitHub profile picture, served through next/image (next.config.ts remotePatterns). */
+export const GITHUB_AVATAR_URL = 'https://avatars.githubusercontent.com/u/261652727?v=4'
 /** Cal.com booking page, shown in the booking dialog's iframe. */
 export const CAL_BOOKING_URL = 'https://cal.com/ily2a/intro'
 

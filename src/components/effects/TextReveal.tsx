@@ -1,9 +1,20 @@
 'use client'
 
-import { Fragment, memo, useMemo } from 'react'
+import { Fragment, memo, useMemo, type ReactNode } from 'react'
 import { m } from 'motion/react'
 import { textRevealSpring } from '@/constants/animations'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+
+/** A phrase of the text rendered by the caller (a link, say) and revealed as one word. */
+export interface TextRevealSlot {
+  /** Words of `text` to hand to `render`. Punctuation right after the last one
+   *  ("dark side.") stays in the same unit, outside `render`, so the two never
+   *  wrap apart. */
+  phrase: string
+  render: (phrase: string) => ReactNode
+  /** Classes for the unit's animated span. */
+  className?: string
+}
 
 interface TextRevealProps {
   text: string
@@ -11,31 +22,52 @@ interface TextRevealProps {
   scale?: number
   initialDelay?: number
   instant: boolean
+  slot?: TextRevealSlot
 }
 
-const TextReveal = memo(function TextReveal({ text, className, scale = 1, initialDelay = 0, instant }: TextRevealProps) {
-  const words          = useMemo(() => text.split(' '), [text])
+interface Unit { key: string; index: number; content: ReactNode; className?: string }
+
+function toUnits(text: string, slot?: TextRevealSlot): Unit[] {
+  const words  = text.split(' ')
+  const phrase = slot?.phrase.split(' ') ?? []
+  const last   = phrase.length - 1
+  const units: Unit[] = []
+
+  for (let wi = 0; wi < words.length; wi++) {
+    const isSlot = slot && phrase.length > 0 && phrase.every((p, pi) =>
+      pi < last ? words[wi + pi] === p : words[wi + pi]?.startsWith(p))
+    if (isSlot) {
+      const trailing = (words[wi + last] ?? '').slice(phrase[last]?.length ?? 0)
+      units.push({ key: `slot-${wi}`, index: wi, content: <>{slot.render(slot.phrase)}{trailing}</>, className: slot.className })
+      wi += last
+    } else {
+      // Words can repeat in a sentence, so the index keeps keys unique. Position
+      // is stable too: the units come from immutable text, never reordered.
+      units.push({ key: `${words[wi]}-${wi}`, index: wi, content: words[wi] })
+    }
+  }
+  return units
+}
+
+const TextReveal = memo(function TextReveal({ text, className, scale = 1, initialDelay = 0, instant, slot }: TextRevealProps) {
+  const units          = useMemo(() => toUnits(text, slot), [text, slot])
   const prefersReduced = usePrefersReducedMotion()
   const skip           = instant || prefersReduced
 
   return (
     <p className={className}>
-      {words.map((word, wi) => (
-        // Words can repeat in a sentence, so the index is required for
-        // uniqueness. Position is also stable here: the word array is derived
-        // from immutable text and never reordered.
-        // eslint-disable-next-line react/no-array-index-key
-        <Fragment key={`${word}-${wi}`}>
+      {units.map((unit, ui) => (
+        <Fragment key={unit.key}>
           {/* A real space (not margin) between words, so Google, copy-paste
               and screen readers get a properly spaced sentence. */}
-          {wi > 0 && ' '}
+          {ui > 0 && ' '}
           <m.span
-            className="inline-block"
+            className={unit.className ? `inline-block ${unit.className}` : 'inline-block'}
             initial={skip ? false : { opacity: 0, filter: 'blur(6px)', y: 8, scale }}
             animate={{ opacity: 1, filter: 'blur(0px)', y: 0, scale: 1 }}
-            transition={textRevealSpring(scale !== 1, skip ? 0 : initialDelay + wi * 0.06)}
+            transition={textRevealSpring(scale !== 1, skip ? 0 : initialDelay + unit.index * 0.06)}
           >
-            {word}
+            {unit.content}
           </m.span>
         </Fragment>
       ))}
