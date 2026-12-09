@@ -40,7 +40,9 @@ type WebGLBackgroundSetup = (container: HTMLElement) => WebGLBackgroundContext
 //     and react if the OS setting is toggled mid-session;
 //   - cap wasted work: don't start the loop for a background that mounts
 //     off-screen (guessed synchronously from the rect, refined by the observer);
-//   - stop the loop cleanly on GL context loss and rebuild on restore.
+//   - stop the loop cleanly on GL context loss and rebuild on restore;
+//   - leave the background empty when setup() throws (no WebGL), so the error
+//     never reaches an error boundary and takes the section or page with it.
 //
 // Mount-only: setup runs once (and again after a GL context restore). Every
 // background reads its props once at setup, since each caller passes constants.
@@ -85,8 +87,20 @@ export function useWebGLBackground(
     let onContextLost: ((e: Event) => void) | null = null
     let onContextRestored: (() => void) | null = null
 
-    const buildGl = () => {
-      ctx = setup(container)
+    // False when setup() throws. Without WebGL (hardware acceleration off, a
+    // blocklisted GPU, a VM or remote desktop) ogl throws building its
+    // renderer. Uncaught, that error reached the nearest error boundary: the
+    // contact section's dropped the whole section, Book a call and email
+    // included, and the hero and testimonials have none, so it took the page to
+    // app/error.tsx. Now the background just stays empty (HeroBg keeps its CSS
+    // placeholder, TestimonialsBg its gradient layers).
+    const buildGl = (): boolean => {
+      try {
+        ctx = setup(container)
+      } catch (err) {
+        console.warn('[useWebGLBackground] setup failed, background left empty:', err)
+        return false
+      }
       ctx.resize()
 
       // A real resize clears the drawing buffer. Under reduced motion no loop
@@ -106,12 +120,13 @@ export function useWebGLBackground(
       }
       onContextRestored = () => {
         teardownGl()
-        buildGl()
+        if (!buildGl()) return
         if (reduced) paintStatic()
         else sync()
       }
       ctx.canvas.addEventListener('webglcontextlost', onContextLost)
       ctx.canvas.addEventListener('webglcontextrestored', onContextRestored)
+      return true
     }
 
     const teardownGl = () => {
@@ -126,7 +141,8 @@ export function useWebGLBackground(
       ctx = null
     }
 
-    buildGl()
+    // Nothing to pause or resume without a background.
+    if (!buildGl()) return
 
     // ── Lifecycle signals (stable across GL rebuilds — observe the container) ─
     const io = new IntersectionObserver(([entry]) => {
