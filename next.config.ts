@@ -43,7 +43,7 @@ const StudioCSP = [
   `connect-src 'self' https://*.sanity.io wss://*.sanity.io`,
   "frame-src 'self' https://*.sanity.io",
   "worker-src 'self' blob:",
-  // Sanity 6 loads its UI font from design-system-static.sanity.io.
+  // The Studio loads its UI font from design-system-static.sanity.io (seen under Sanity 6).
   "font-src 'self' data: https://cdn.sanity.io https://design-system-static.sanity.io",
   "object-src 'none'",
   "base-uri 'self'",

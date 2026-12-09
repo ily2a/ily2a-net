@@ -10,7 +10,7 @@ Personal portfolio and case study site for Ily Ameur — design engineer. Built 
 | Framework | Next.js 16 (App Router) |
 | UI | React 19 + Motion (`motion/react`, LazyMotion) |
 | Styling | Tailwind CSS v4 (semantic type classes in `globals.css`; see design.md) |
-| CMS | Sanity v6 (hosted Studio at `/studio`) |
+| CMS | Sanity v7 (hosted Studio at `/studio`) |
 | Booking | Cal.com booking page in an iframe dialog (no Cal.com SDK) |
 | WebGL | OGL |
 | Font | Satoshi via `next/font/local` (self-hosted) |
@@ -274,7 +274,7 @@ Sanity images don't go through the Next.js image optimizer: `SanityImage` loads 
 [next.config.ts](next.config.ts) ships:
 
 - A strict [Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP) for the public site (`/((?!studio).*)`), allowlisting Sanity, Figma embeds, Vercel telemetry / Live, and Cal.com as a frame only (`frame-src`): what the booking iframe loads is governed by Cal.com's own CSP. Fonts are self-hosted; `font-src` is `'self' https://vercel.live`. The CSP tightens to your specific Sanity project's origins when `NEXT_PUBLIC_SANITY_PROJECT_ID` is set. Dev builds also allow `'unsafe-eval'` on `script-src` for React callstacks.
-- A separate, more permissive CSP scoped to `/studio(.*)` because Sanity Studio's plugin system needs `unsafe-eval` and broader connect-src. It also allows Sanity 6's UI font host (`design-system-static.sanity.io`). The Studio uses `next-sanity/studio/client-component`, which skips the `core.sanity-cdn.com` dashboard bridge script, so that host isn't allowed. Studio does **not** inherit the public-site HSTS / framing / permissions headers — only its CSP.
+- A separate, more permissive CSP scoped to `/studio(.*)` because Sanity Studio's plugin system needs `unsafe-eval` and broader connect-src. It also allows the Studio's UI font host (`design-system-static.sanity.io`, seen under Sanity 6). The Studio uses `next-sanity/studio/client-component`, which skips the `core.sanity-cdn.com` dashboard bridge script, so that host isn't allowed. Studio does **not** inherit the public-site HSTS / framing / permissions headers — only its CSP.
 - On public routes: HSTS preload (1 year, `includeSubDomains`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, and a `Permissions-Policy` denying camera/microphone/geolocation.
 
 ### Sanity → ISR webhook
