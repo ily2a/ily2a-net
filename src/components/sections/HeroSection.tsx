@@ -69,6 +69,11 @@ function useHugContentWidth(columnRef: RefObject<HTMLDivElement | null>) {
     let frame = 0
     const fit = () => {
       column.style.width = ''
+      // Screen-reader-only text (the GitHub link's ", opens in new tab") is
+      // clipped to 1px but its text box still runs on unwrapped, and a Range
+      // counts it: take it out of the flow while measuring.
+      const srOnly = Array.from(column.querySelectorAll<HTMLElement>('.sr-only'))
+      for (const el of srOnly) el.style.display = 'none'
       const left  = column.getBoundingClientRect().left
       const range = document.createRange()
       let right   = left
@@ -76,6 +81,7 @@ function useHugContentWidth(columnRef: RefObject<HTMLDivElement | null>) {
         range.selectNodeContents(child)
         right = Math.max(right, range.getBoundingClientRect().right)
       }
+      for (const el of srOnly) el.style.display = ''
       // +1px so sub-pixel rounding can't push the longest line's last word down.
       column.style.width = `${Math.ceil(right - left) + 1}px`
     }
