@@ -2,7 +2,7 @@ import "./globals.css"
 import { Suspense, type ReactNode } from "react"
 import type { Metadata, Viewport } from "next"
 import localFont from "next/font/local"
-import { SITE_URL, SITE_NAME, SITE_BRAND, SITE_DESCRIPTION, LINKEDIN_URL, X_URL, X_HANDLE, OG_IMAGE } from "@/constants/site"
+import { SITE_URL, SITE_NAME, SITE_BRAND, SITE_DESCRIPTION, LINKEDIN_URL, GITHUB_URL, X_URL, X_HANDLE, OG_IMAGE } from "@/constants/site"
 import { BACKGROUND } from "@/constants/tokens"
 import { safeJsonLd } from "@/lib/json-ld"
 import SmoothCursor from "@/components/effects/SmoothCursor"
@@ -47,7 +47,7 @@ const jsonLd = {
       "image": `${SITE_URL}${OG_IMAGE.url}`,
       "description": SITE_DESCRIPTION,
       "knowsAbout": ["Product Design", "Design Systems", "Frontend Engineering", "UX Design"],
-      "sameAs": [LINKEDIN_URL, X_URL],
+      "sameAs": [LINKEDIN_URL, GITHUB_URL, X_URL],
     },
   ],
 }

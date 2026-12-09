@@ -9,7 +9,7 @@ import CopyEmailButton from '@/components/buttons/CopyEmailButton'
 import TestimonialsBg from '@/components/backgrounds/TestimonialsBg'
 import { fadeUp } from '@/constants/animations'
 import { CONTACT_BG } from '@/constants/tokens'
-import { EMAIL, LINKEDIN_HANDLE, LINKEDIN_URL, X_HANDLE, X_URL } from '@/constants/site'
+import { EMAIL, GITHUB_HANDLE, GITHUB_URL, LINKEDIN_HANDLE, LINKEDIN_URL, X_HANDLE, X_URL } from '@/constants/site'
 
 const ContactBg = dynamic(() => import('@/components/backgrounds/ContactBg'), { ssr: false })
 
@@ -52,24 +52,25 @@ export default function ContactSection() {
             <ContactBg colorStops={CONTACT_BG}amplitude={1.2} blend={0.6} speed={0.5} />
           </div>
 
-          {/* Copy + CTA */}
+          {/* Copy + CTAs: stacked full width until desk, side by side from there */}
           <div className="relative flex flex-col gap-8 desk:max-w-155">
             <p className="heading-page text-text-primary">Bring the problem everyone&apos;s avoiding.</p>
-            <div>
+            <div className="flex flex-col gap-3 desk:flex-row">
               <BookingButton static className="w-full desk:w-auto" />
+              <CopyEmailButton email={EMAIL} className="w-full desk:w-auto" />
             </div>
           </div>
 
           {/* Details */}
           <div className="relative flex flex-col gap-3 w-full desk:w-80 desk:shrink-0">
-            <DetailRow label="Email" action={<CopyEmailButton email={EMAIL} />}>
-              <a href={`mailto:${EMAIL}`} className="flex-1 min-w-0 self-stretch flex items-center text-body-strong text-text-primary">
-                <span className="truncate">{EMAIL}</span>
-              </a>
-            </DetailRow>
             <DetailRow label="LinkedIn" action={<SocialLinkButton network="linkedin" />}>
               <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="flex-1 self-stretch flex items-center text-body-strong text-text-primary">
                 {`@${LINKEDIN_HANDLE}`}
+              </a>
+            </DetailRow>
+            <DetailRow label="GitHub" action={<SocialLinkButton network="github" />}>
+              <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="flex-1 self-stretch flex items-center text-body-strong text-text-primary">
+                {`@${GITHUB_HANDLE}`}
               </a>
             </DetailRow>
             <DetailRow label="X" action={<SocialLinkButton network="x" />}>

@@ -169,7 +169,7 @@ Each interactive component's states, size and anatomy are in [design.md › Comp
 - **CraftSection** — project grid: the four featured projects on the home page, every project on `/craft`
 - **CapabilitiesSection** — services / capabilities list
 - **TestimonialsSection** — client testimonials grid
-- **ContactSection** — contact card: Book a call CTA, email (copy-to-clipboard), LinkedIn and X; the section reuses the testimonials WebGL veil behind it at 35% opacity
+- **ContactSection** — contact card: Book a call CTA with "Email me" beside it (copies the address; no `mailto:`), then LinkedIn, GitHub and X rows; the section reuses the testimonials WebGL veil behind it at 35% opacity
 
 **Project Cards**
 - **ProjectCard** — with a mouse or trackpad from 730px up, a hover card with blur overlay and image swap; phones and touch tablets get the phone layout (tags in the image, title and description below)
@@ -182,8 +182,8 @@ Each interactive component's states, size and anatomy are in [design.md › Comp
 - **HomeButton** — "Home" CTA on case-study pages, extracted from SpotlightButton
 - **ViewAllProjectsButton** — "view all projects" CTA, extracted from SpotlightButton
 - **ContactButton** / **MobileContactButton** — navbar triggers that scroll to the contact section
-- **CopyEmailButton** — copies the contact email, swaps to a check for 2 s; shares `SocialLinkButton`'s state styles
-- **SocialLinkButton** — icon link to a social profile (`network="linkedin" | "x"`)
+- **CopyEmailButton** — "Email me", the frosted pill beside Book a call in the contact card: a press copies the address (Clipboard API, then an `execCommand` fallback), rolls the label to "Copied", erases the copy glyph and draws a tick on and runs a ring out (Hugeicons glyphs; the confirmation runs at `CONFIRM_SWAP`, slower than the press), then resets after 2 s; if both copy routes fail the label shows the address and keeps it until the next press
+- **SocialLinkButton** — icon link to a social profile (`network="linkedin" | "github" | "x"`)
 - **TestimonialsButton** — hero CTA that smooth-scrolls to the testimonials section
 
 **Booking** (`components/booking/`)
@@ -231,7 +231,7 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 - **animations.ts** — shared Motion animation configs (`SPRING_SNAP`, `SPRING_CURSOR`, `SPRING_ENTRANCE`, `SPRING_NAV`, …)
 - **tokens.ts** — JS mirrors of the `globals.css` tokens, for contexts where CSS variables can't be used: the `AMETHYST` and `INK` primitive ramps (never imported by components), then the semantic `BACKGROUND` (Next.js metadata and manifest) and `HERO_BG` / `CONTACT_BG` / `NOTFOUND_BG` (WebGL shader stops); `RADII` (`CHIP`, `FIELD`, and `FULL` standing in for the `full` keyword) for SVG / Motion geometry; every `--breakpoint-*` token (`BREAKPOINTS`) for layout decisions made in JS; and the JS-only `*_QUERY` media queries: `FINE_POINTER_QUERY` (mouse or trackpad present: the custom cursor, the `mouse:` variant, live-demo full screen) and `REDUCED_MOTION_QUERY` (`usePrefersReducedMotion`)
 - **layout.ts** — `ARTICLE_IMAGE_SIZES`, the `sizes` string for case-study cover and body images, mirroring the article column's width at each breakpoint
-- **site.ts** — `SITE_URL`, `SITE_NAME`, `SITE_BRAND` (Google site name `ily2a` / `applicationName`), `EMAIL`, `LINKEDIN_HANDLE` / `LINKEDIN_URL`, `X_HANDLE` / `X_URL`, `CAL_BOOKING_URL`, `OG_IMAGE` (default share image and its size), `SEARCH_THUMBNAIL` (square crop of it for Google's result thumbnail), `SITE_DESCRIPTION`, `CRAFT_DESCRIPTION`. Components read these instead of typing the name, email, handles or URLs
+- **site.ts** — `SITE_URL`, `SITE_NAME`, `SITE_BRAND` (Google site name `ily2a` / `applicationName`), `EMAIL`, `LINKEDIN_HANDLE` / `LINKEDIN_URL`, `X_HANDLE` / `X_URL`, `GITHUB_HANDLE` / `GITHUB_URL`, `GITHUB_AVATAR_URL` (the hero GitHub card's avatar), `CAL_BOOKING_URL`, `OG_IMAGE` (default share image and its size), `SEARCH_THUMBNAIL` (square crop of it for Google's result thumbnail), `SITE_DESCRIPTION`, `CRAFT_DESCRIPTION`. Components read these instead of typing the name, email, handles or URLs
 
 ## Data
 
@@ -246,7 +246,7 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 - **usePrefersReducedMotion** — `useMediaQuery(REDUCED_MOTION_QUERY)`
 - **useHeroIntroPlayed** — session flag to skip the hero entrance after the visitor has seen it; only `HeroSection` sets it (`markHeroIntroPlayed`), so landing on a case study first still gets the intro
 - **useActiveSection** — tracks which home-page section is in the viewport for nav highlighting
-- **useWebGLBackground** — shared lifecycle for the OGL backgrounds: pauses the RAF loop when the canvas is off-screen, the tab is hidden, or a modal covers it; honours `prefers-reduced-motion` (one static frame); and rebuilds cleanly on GL context loss/restore. Each background supplies a `setup(container)` that returns its renderer hooks (typed as `WebGLBackgroundContext`)
+- **useWebGLBackground** — shared lifecycle for the OGL backgrounds: pauses the RAF loop when the canvas is off-screen, the tab is hidden, or a modal covers it; honours `prefers-reduced-motion` (one static frame); rebuilds cleanly on GL context loss/restore; and leaves the background empty if `setup` throws (no WebGL), so the section around it stays. Each background supplies a `setup(container)` that returns its renderer hooks (typed as `WebGLBackgroundContext`)
 - **useSpotlight** — RAF-throttled pointer tracker that writes `--mx` / `--my` CSS variables on the target element, used by buttons that paint a radial spotlight at the cursor and by the capability cards
 
 ## Lib
@@ -321,7 +321,7 @@ Components/hooks that need a DOM should add `// @vitest-environment jsdom` at th
 
 - **Sitemap** — App Router [src/app/sitemap.ts](src/app/sitemap.ts); pulls case study slugs from Sanity via `fetchSanityListStatic`; prerendered, and refreshed when the publish webhook revalidates the `sanity` tag
 - **robots.txt** — static, lives at [public/robots.txt](public/robots.txt) (sitemap URL hardcoded to production `ily2a.net`)
-- **JSON-LD** — root `WebSite` + `Person` from [src/app/layout.tsx](src/app/layout.tsx) (`SITE_BRAND` / `SITE_NAME`, `sameAs` LinkedIn + X); the home page adds a `WebPage` node ([src/app/page.tsx](src/app/page.tsx)); case studies also emit `CreativeWork` on [craft/[slug]](src/app/craft/[slug]/page.tsx)
+- **JSON-LD** — root `WebSite` + `Person` from [src/app/layout.tsx](src/app/layout.tsx) (`SITE_BRAND` / `SITE_NAME`, `sameAs` LinkedIn, GitHub and X); the home page adds a `WebPage` node ([src/app/page.tsx](src/app/page.tsx)); case studies also emit `CreativeWork` on [craft/[slug]](src/app/craft/[slug]/page.tsx)
 - **Google site name** — `WebSite.name` is `SITE_BRAND` (`ily2a`) and `alternateName` is `SITE_NAME` only. Keep the domain out of `alternateName`: Google falls back to it anyway, and listing it lets Google show `ily2a.net` instead of the brand
 - **Search thumbnail** — the home page's `primaryImageOfPage` is [public/search-thumbnail.jpg](public/search-thumbnail.jpg) (`SEARCH_THUMBNAIL`, a 916×916 centre crop of the OG image), so Google's square result thumbnail stops being whichever project card it picks. It's a hint, not a guarantee
 - **OG image** — site default [public/og-image.jpg](public/og-image.jpg) (`OG_IMAGE` in site.ts); case studies prefer the Sanity cover (1200×630) with that file as fallback

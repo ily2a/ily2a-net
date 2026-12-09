@@ -22,6 +22,19 @@ export const textRevealSpring = (scaled: boolean, delay: number): Transition =>
 // EASE_OUT is the canonical UI-entrance curve (starts fast, settles smoothly).
 export const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1]
 
+// Confirmation after a press ("Email me" → "Copied"): a state change, not press
+// feedback, so it runs slower than SPRING_SNAP, long enough to be read. The
+// press itself still snaps. CONFIRM_RING is the ring that runs out after it.
+export const CONFIRM_SWAP: Transition = { duration: 0.45, ease: EASE_OUT }
+export const CONFIRM_RING: Transition = { duration: 0.9,  ease: EASE_OUT }
+
+// Swapping one stroked glyph for another (CopyEmailButton's copy → tick):
+// the old one erases along its outline (pathLength 1 → 0, easing in), then
+// the new one draws on (0 → 1, EASE_OUT) as the erase ends.
+export const EASE_IN: [number, number, number, number] = [0.55, 0, 1, 0.45]
+export const STROKE_ERASE = { duration: 0.22, ease: EASE_IN }
+export const STROKE_DRAW  = { duration: 0.32, ease: EASE_OUT, delay: 0.2 }
+
 // Programmatic page scroll (navbar, ToC, Back to top, ?scrollTo= deep links).
 // Longer and softer than UI feedback because it moves the whole page.
 export const EASE_SCROLL: [number, number, number, number] = [0.32, 0.72, 0, 1]

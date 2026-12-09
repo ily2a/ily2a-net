@@ -156,7 +156,7 @@
   --color-close-button-pressed:        var(--color-amethyst-700);
   --color-close-button-border-pressed: var(--color-amethyst-50);
   --color-on-close-button-pressed:     var(--color-amethyst-50);
-  /* Icon buttons (social links, copy email, navbar): no fill or border at
+  /* Icon buttons (social links, navbar): no fill or border at
      rest, surface fill when pressed */
   --color-on-icon-button:             var(--color-amethyst-400);
   --color-icon-button-border-hover:   var(--color-amethyst-300);
@@ -256,7 +256,7 @@
   --shadow-elevated: 0 8px 32px var(--color-shadow-strong);
   /* Small lift under the Web / Mobile switch thumb. */
   --shadow-thumb: 0 1px 2px var(--color-shadow);
-  /* Pressed state of the icon buttons (navbar, social, copy email). Read by Motion. */
+  /* Pressed state of the icon buttons (navbar, social). Read by Motion. */
   --shadow-icon-pressed:
     inset -4px 0 4px var(--color-icon-button-shade),
     inset 4px 0 4px var(--color-icon-button-shade),

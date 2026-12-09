@@ -186,9 +186,10 @@ Translucent steps are named `<colour>-<alpha %>`: `white-4`, `white-8`,
 | `BackToTop` | `back-to-top` → `900`, `on-back-to-top` → `100` |
 | "Book a call" | `cta-1` → `100` to `cta-2` → `400`, top to bottom; text `on-brand` |
 | `CloseButton` | rest `close-button` → `50`, `close-button-border` / `on-close-button` → `700`; hover `-hover` → `200` / `900`; pressed `-pressed` → `700` / `50` |
-| Icon buttons (social, copy email, navbar) | `on-icon-button` → `400`; hover `icon-button-border-hover` → `300`, `on-icon-button-hover` → `200`; pressed `icon-button-border-pressed` / `on-icon-button-pressed` → `50`; `icon-button-shade` → `950` (pressed inset shadow) |
+| Icon buttons (social, navbar) | `on-icon-button` → `400`; hover `icon-button-border-hover` → `300`, `on-icon-button-hover` → `200`; pressed `icon-button-border-pressed` / `on-icon-button-pressed` → `50`; `icon-button-shade` → `950` (pressed inset shadow) |
 | `.sweep-button` (password gate) | `sweep-button-1…5` → `100`, `300`, `500`, `700`, `950`; text `on-brand` |
 | `MobileContactButton` | `ripple` → `100` |
+| `CopyEmailButton` (Email me) | glyph `text-primary`, the tick too; after a press the edge and ring take `brand` (copied) or `error` (failed), and the alert glyph `error` |
 | `SmoothCursor` | `cursor` → `amethyst-400-20`, `cursor-border` → `amethyst-400-40` |
 | `FloatingLabelInput` | `field-border` → `amethyst-400-50`, `field-border-focus` → `400` (invalid: `error`) |
 | Small parts | `tag-border`, `spinner-track`, `browser-dot` → `ink-600`; `switch-thumb` → `white-8` |
@@ -399,7 +400,7 @@ card and craft sidebar via the same tokens):
   bottom, no drop); the custom cursor pill reuses it
 - Fixed `h-16` + `rounded-card` (`12px`); the caller sizes it via `className`
 
-**Frosted pill** (`TestimonialsButton`, the hero's "Echoes about me"):
+**Frosted pill** (`TestimonialsButton`, the hero's "Echoes about me"; `CopyEmailButton`, the contact card's email):
 `bg-surface-blur` + `backdrop-blur-md` (12px) behind a `border-glass-border` edge.
 
 **Booking dialog**: the backdrop is `bg-surface-blur` + `backdrop-blur-xs` (4px);
@@ -416,7 +417,7 @@ recipe in a component. Every shadow takes its colours from colour roles.
 
 **Pressed-state shadows**: `--shadow-icon-pressed` (four-sided
 `icon-button-shade` inset) for the icon buttons sharing `ICON_LINK_BUTTON_STATES` (`NavbarButton`,
-`SocialLinkButton`, `CopyEmailButton`), and `--shadow-close-pressed` for
+`SocialLinkButton`), and `--shadow-close-pressed` for
 `CloseButton`. `shadow-thumb` is the small lift under the live-demo switch thumb.
 
 **ProjectCard** uses a 7-layer stacked `backdrop-filter` blur ladder
@@ -482,6 +483,15 @@ reach for these before authoring a new transition.
 - **Interaction feedback ceiling: ~300ms.** Hover/press/tap stays snappy.
   Longer Motion tweens are fine for section entrances/exits (hero crossfade,
   password-gate leave ~0.4–0.5s).
+- `CONFIRM_SWAP` — `{ duration: 0.45, ease: EASE_OUT }` — a confirmation after
+  a press (`CopyEmailButton`'s "Copied"). It's a state change, not press feedback,
+  so it runs past the ceiling to be read; the press itself still snaps.
+  `CONFIRM_RING` (0.9s, same curve) is the ring that runs out after it.
+- `STROKE_ERASE` / `STROKE_DRAW` — swapping one stroked glyph for another
+  (`CopyEmailButton`'s copy → tick): the old one erases along its outline
+  (`pathLength` 1 → 0, 0.22s `EASE_IN` = `[0.55, 0, 1, 0.45]`), then the new one
+  draws on (0 → 1, 0.32s `EASE_OUT`, from 0.2s). Each erased path drops to
+  opacity 0 so its round cap leaves no dot.
 - **Hero entrance choreography** (seconds, timed to `TextReveal` at 0.06s/word):
   statement `0`, CTA buttons `2.0`, navbar `2.4`. Plays once per session, the
   first time the visitor reaches the hero (`useHeroIntroPlayed`; only
@@ -587,7 +597,8 @@ Tailwind steps with px in brackets. Hover means a mouse or trackpad only
 | `ContactButton` | rest; hover arc ([below](#contact-button-arc)); press `scale 0.97` | `w-26` (104), `h-11` | `buttons/ContactButton.tsx` |
 | `MobileContactButton` | rest; press ripple | full width, `h-11` | `buttons/MobileContactButton.tsx` |
 | `NavbarButton` | icon-button table; label or icon-only layout | `w-26` with label (`gap-2`), `size-11` icon-only; 24px glyph | `buttons/NavbarButton.tsx` |
-| `SocialLinkButton`, `CopyEmailButton` | icon-button table; copy swaps to a check for 2s | `size-11`; glyph 22 (LinkedIn), 20 (X, copy) | `buttons/` |
+| `SocialLinkButton` | icon-button table | `size-11`; glyph 22 (LinkedIn), 24 (GitHub), 20 (X) | `buttons/SocialLinkButton.tsx` |
+| `CopyEmailButton` ("Email me", beside Book a call) | frosted pill, label then a copy glyph (Hugeicons copy-01, stroke 1.5, no fill). Hover lift + `border-hover` edge; press `scale 0.97` at `SPRING_SNAP`. A press copies the address (no `mailto:`; `execCommand` fallback); the confirmation runs at `CONFIRM_SWAP` (0.45s `EASE_OUT`): the label rolls to "Copied" (y 14 → 0, blur 4px), the copy glyph erases along its outline (`STROKE_ERASE`) and a `text-primary` tick-02, zoomed a third so it's as wide as the copy glyph, draws on (`STROKE_DRAW`); the other way round on reset, a `brand` edge fades in, and a 2px ring scales 7px out over `CONFIRM_RING` (0.9s); a polite status confirms. Back after 2s. Clipboard blocked both ways: `error` edge, ring and alert-02 glyph (drawn on the same way), and the label shows the address until the next press (no timer: on a phone it can't be selected, so a 2s flash would lose it). Reduced motion: crossfades only, no erase or draw, no ring | `h-11`, `px-4` both sides, `gap-2`, 20px glyph; label and glyph centred, full width below `desk` | `buttons/CopyEmailButton.tsx` |
 | `CloseButton` | close table | `size-11`, `border-2`, 20px glyph | `buttons/CloseButton.tsx` |
 | `BackToTop` | hidden until 400px of scroll; cursor glow; press `scale 0.97` | `size-10` (40) icon-only; `lg:` `h-11` with label | `buttons/BackToTop.tsx` |
 | `Logo` | default / hover / pressed SVGs, 80ms crossfade | `w-16 h-8` (64×32) | `nav/Logo.tsx` |
@@ -608,7 +619,7 @@ Tailwind steps with px in brackets. Hover means a mouse or trackpad only
 ### State tables
 
 Icon buttons (`ICON_LINK_BUTTON_STATES` in `SocialLinkButton.tsx`, shared by
-`NavbarButton`, `SocialLinkButton` and `CopyEmailButton`):
+`NavbarButton` and `SocialLinkButton`):
 
 | State | Border (1px) | Fill | Icon and navbar label | Shadow |
 |---|---|---|---|---|
@@ -662,7 +673,9 @@ touch point that grows from 0.4× to 4× while fading from 35% to 0 over 0.3s
   labels to one short word, or widen the slot for anything longer.
 - **Contact detail row**: a `text-caption` label over the value
   (`text-body-strong`), with its icon button on the right at `gap-3`. A
-  `glass-border` rule divides the rows, none under the last.
+  `glass-border` rule divides the rows, none under the last. The rows are the
+  profiles (LinkedIn, GitHub, X); the email is "Email me" (`CopyEmailButton`)
+  beside Book a call, stacked under it until `desk`.
 
 ### Floating label input
 
@@ -801,6 +814,10 @@ in: dividing by CSS pixels stretched `ContactBg` 1.5× on retina screens, and
 cropped `TestimonialsVeil` (drawn at 0.6× size) to 60% of its pattern.
 Hero shows a CSS gradient placeholder until the first frame, then crossfades —
 no late pop-in, and a graceful fallback if WebGL never paints.
+Without WebGL (hardware acceleration off, a blocklisted GPU, a VM) `setup`
+throws; the hook catches it and leaves that background empty, so the section
+around it (the contact card, the hero) stays instead of reaching an error
+boundary.
 
 ---
 
