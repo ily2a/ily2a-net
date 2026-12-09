@@ -52,3 +52,4 @@ next-env.d.ts
 # Pencil design drafts (local only)
 *.pen
 /ily2a-ui-assets/
+/ily2a-ui.png
