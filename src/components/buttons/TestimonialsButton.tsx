@@ -29,9 +29,13 @@ export default function TestimonialsButton({ instant }: { instant: boolean }) {
       }}
       // Entrance only: gestures return through their own `out` transitions.
       transition={{ ...SPRING_ENTRANCE, delay: instant ? 0 : HERO_BUTTON_DELAY }}
-      onClick={() =>
-        scrollToElement(document.getElementById('testimonials'), prefersReduced)
-      }
+      onClick={() => {
+        const section = document.getElementById('testimonials')
+        scrollToElement(section, prefersReduced)
+        // Focus follows the scroll, as with the nav's buttons, so the next Tab
+        // carries on from the testimonials instead of jumping back to the hero.
+        section?.focus({ preventScroll: true })
+      }}
       className="inline-flex items-center justify-center h-11 px-4 rounded-control border border-glass-border bg-surface-blur text-text-primary backdrop-blur-md"
     >
       <span className="btn-label">Echoes about me</span>
