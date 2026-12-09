@@ -1,8 +1,9 @@
 'use client'
 
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { m, AnimatePresence } from 'motion/react'
 import { SPRING_SNAP, EASE_OUT, INSTANT } from '@/constants/animations'
+import { inertOthers } from '@/lib/inert-others'
 import NotFoundPasswordBg from '@/components/backgrounds/NotFoundPasswordBg'
 import FloatingNav from '@/components/nav/FloatingNav'
 import SilentErrorBoundary from '@/components/errors/SilentErrorBoundary'
@@ -24,6 +25,15 @@ export default function PasswordGate() {
   const [showPass,  setShowPass]  = useState(false)
   // Sync guard: status alone can't block a second submit before the next paint.
   const busyRef = useRef(false)
+  const gateRef = useRef<HTMLDivElement>(null)
+
+  // While locked, everything outside the gate is inert, so Tab and screen
+  // readers can't reach the case study behind it. Unlocking releases it as
+  // the gate starts to fade out.
+  useEffect(() => {
+    if (unlocked || !gateRef.current) return
+    return inertOthers(gateRef.current)
+  }, [unlocked])
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -64,6 +74,7 @@ export default function PasswordGate() {
       {!unlocked && (
         <m.div
           key="gate"
+          ref={gateRef}
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.4, ease: EASE_OUT } }}
           className="fixed inset-0 z-[200] overflow-hidden bg-background"
@@ -154,7 +165,8 @@ export default function PasswordGate() {
                     <m.button
                       type="button"
                       onClick={() => setShowPass(v => !v)}
-                      aria-label={showPass ? 'Hide password' : 'Show password'}
+                      // A toggle keeps one name; aria-pressed says whether it's on.
+                      aria-label="Show password"
                       aria-pressed={showPass}
                       className="text-text-secondary"
                       whileHover={{ color: 'var(--color-text-primary)' }}
