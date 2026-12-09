@@ -164,4 +164,50 @@ describe('BookingButton', () => {
       main.remove()
     }
   })
+
+  it('makes everything outside the dialog inert from its first frame, and gives focus back to the trigger on close', () => {
+    // jsdom ignores inert, but a browser ignores focus() on an inert element.
+    // Emulate that, so focus going back before the page is released fails here
+    // as it did in the browser.
+    const focus = HTMLElement.prototype.focus
+    const focusSpy = vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (this: HTMLElement, options?: FocusOptions) {
+      for (let node: HTMLElement | null = this; node; node = node.parentElement) if (node.inert) return
+      focus.call(this, options)
+    })
+    const skipLink = document.body.appendChild(document.createElement('a'))
+    const main = document.body.appendChild(document.createElement('main'))
+    try {
+      render(React.createElement(BookingButton), { container: main.appendChild(document.createElement('div')) })
+      const trigger = bookButton()
+      trigger.focus()
+      fireEvent.click(trigger)
+      // The calendar hasn't loaded, and the page behind is already out of reach.
+      expect(screen.getByRole('status', { name: 'Loading calendar' })).not.toBeNull()
+      expect(main.inert).toBe(true)
+      expect(skipLink.inert).toBe(true)
+      expect(screen.getByRole('dialog').inert).toBeFalsy()
+
+      screen.getByRole('button', { name: 'Close' }).focus()
+      fireEvent.keyDown(document, { key: 'Escape' })
+      expect(main.inert).toBe(false)
+      expect(skipLink.inert).toBe(false)
+      expect(document.activeElement).toBe(trigger)
+    } finally {
+      focusSpy.mockRestore()
+      skipLink.remove()
+      main.remove()
+    }
+  })
+
+  it('leaves Tab to the browser once the calendar loads, so the keyboard can reach it', () => {
+    // Regression: the trap's list left out the iframe, so after load Tab
+    // bounced back to the close button and the calendar was out of reach.
+    render(React.createElement(BookingButton))
+    fireEvent.click(bookButton())
+    fireEvent.load(screen.getByTitle('Book a call with Ily Ameur'))
+    const close = screen.getByRole('button', { name: 'Close' })
+    close.focus()
+    // fireEvent returns false when a listener cancels the key's default action.
+    expect(fireEvent.keyDown(close, { key: 'Tab' })).toBe(true)
+  })
 })

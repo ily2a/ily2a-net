@@ -6,6 +6,7 @@ import { m } from 'motion/react'
 import BookingDialog from '@/components/booking/BookingDialog'
 import { useWindowWidth } from '@/hooks/useWindowWidth'
 import { isCalCloseAction, readCalEmbedMessage } from '@/lib/cal-embed-message'
+import { inertOthers } from '@/lib/inert-others'
 import { pushModalOpen, popModalOpen } from '@/lib/modal-store'
 import { SPRING_SNAP, SPRING_ENTRANCE, HERO_BUTTON_DELAY, HOVER_LIFT, INSTANT } from '@/constants/animations'
 import { BREAKPOINTS } from '@/constants/tokens'
@@ -51,10 +52,10 @@ export default function BookingButton({ static: isStatic = false, className = ''
   // creates itself. The page's theme and brand colour come from the Cal.com
   // account settings.
   const closeButtonRef  = useRef<HTMLButtonElement>(null)
-  const frameRef        = useRef<HTMLDivElement>(null)    // modal content container for focus trap
+  const frameRef        = useRef<HTMLDivElement>(null)    // the dialog — everything outside it is inert while open
   const iframeRef       = useRef<HTMLIFrameElement>(null) // iframe element — used to validate postMessage source
   const triggerRef      = useRef<HTMLElement | null>(null) // element that opened the modal — restored on close
-  const focusableRef    = useRef<HTMLElement[]>([])       // cached focusable elements — queried once on open
+  const releaseInertRef = useRef<(() => void) | null>(null) // undoes that inert — handleClose calls it before restoring focus
   const isOpeningRef    = useRef(false)                   // synchronous open guard — blocks double-click before state settles
   // Tracks whether this component currently contributes to the global modal
   // counter (modal-store's pushModalOpen/popModalOpen). Set sync in
@@ -75,25 +76,21 @@ export default function BookingButton({ static: isStatic = false, className = ''
     return () => clearTimeout(t)
   }, [open, iframeLoaded, iframeError])
 
-  // Prevent AT and keyboard from reaching background content while modal is open.
-  // aria-modal alone has inconsistent support in NVDA+Chrome and older JAWS.
+  // While the dialog is open, everything outside it is inert, from its first
+  // frame: Tab, the pointer and screen readers can't reach the page behind
+  // (aria-modal alone has inconsistent support in NVDA+Chrome and older JAWS).
+  // That is the whole trap: Tab goes from the close button into the Cal.com
+  // iframe, out to the browser's own controls and back, as with a native
+  // modal dialog.
   useEffect(() => {
-    const main = document.getElementById('main-content')
-    if (!main) return
-    main.inert = open
-    return () => { main.inert = false }
+    if (!open || !frameRef.current) return
+    const release = inertOthers(frameRef.current)
+    releaseInertRef.current = release
+    return () => {
+      release()
+      releaseInertRef.current = null
+    }
   }, [open])
-
-  // Build focus trap element list after iframe signals load — single source of truth.
-  // Excludes iframes: Cal.com is sandboxed so Tab cannot cycle within it (dead Tab stops).
-  useEffect(() => {
-    if (!open || !iframeLoaded || !frameRef.current) return
-    focusableRef.current = Array.from(
-      frameRef.current.querySelectorAll<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-      )
-    )
-  }, [open, iframeLoaded])
 
   const handleClose = useCallback(() => {
     // Cancel a pending open-rAF so it can't apply the body lock after we've closed
@@ -109,15 +106,18 @@ export default function BookingButton({ static: isStatic = false, className = ''
     }
     setOpen(false)
     isOpeningRef.current = false
+    // The page must be released first: a browser ignores focus() on an inert
+    // element, so the trigger wouldn't get focus back.
+    releaseInertRef.current?.()
     triggerRef.current?.focus({ preventScroll: true })
     triggerRef.current = null
   }, [])
 
-  // Focus management + focus trap + Escape handler when modal is open.
+  // Focus management + Escape handler when modal is open.
   // Deps are intentional (handleClose is stable; listeners read live state).
   // react-doctor-disable-next-line react-doctor/exhaustive-deps
   useEffect(() => {
-    if (!open) { focusableRef.current = []; return }
+    if (!open) return
 
     // rAF: element is in DOM immediately after AnimatePresence mounts it
     const raf = requestAnimationFrame(() => {
@@ -125,18 +125,7 @@ export default function BookingButton({ static: isStatic = false, className = ''
     })
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { handleClose(); return }
-
-      // Focus trap — cycle within modal
-      if (e.key === 'Tab' && focusableRef.current.length) {
-        const first = focusableRef.current[0]
-        const last  = focusableRef.current[focusableRef.current.length - 1]
-        if (e.shiftKey) {
-          if (document.activeElement === first) { e.preventDefault(); last?.focus() }
-        } else {
-          if (document.activeElement === last)  { e.preventDefault(); first?.focus() }
-        }
-      }
+      if (e.key === 'Escape') handleClose()
     }
 
     // Cal.com fires a postMessage when the user closes or finishes booking;
