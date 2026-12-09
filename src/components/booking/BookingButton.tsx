@@ -246,7 +246,7 @@ export default function BookingButton({ static: isStatic = false, className = ''
         transition={{ ...SPRING_ENTRANCE, delay: isStatic ? 0 : HERO_BUTTON_DELAY }}
         onClick={handleClick}
         aria-label="Book a call"
-        className={`inline-flex items-center justify-center h-11 px-4 rounded-control bg-linear-to-b from-cta-1 to-cta-2 text-on-brand ${className}`}
+        className={`inline-flex items-center justify-center btn-pill rounded-control bg-linear-to-b from-cta-1 to-cta-2 text-on-brand ${className}`}
       >
         <span className="btn-label">Book a call</span>
       </m.a>

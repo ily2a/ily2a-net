@@ -586,27 +586,33 @@ Tailwind steps with px in brackets. Hover means a mouse or trackpad only
 ([Hover vs touch layouts](#hover-vs-touch-layouts)). Files are under
 `src/components/` unless the path starts with `demos/` or `app/`.
 
+Every pill button takes its size from one Tailwind utility, `btn-pill`
+(`globals.css`: `h-11 px-4`, 44px tall, 16px each side), never its own
+`h-11` and `px-*`; `btn-pill.test.ts` fails a button that sizes itself.
+Fixed-width buttons (`w-26`, full width with a centred label) and 44px icon
+squares keep their own sizes.
+
 ### Inventory
 
 | Component | States | Size | File |
 |---|---|---|---|
-| `SpotlightButton`, `HomeButton`, `ViewAllProjectsButton` | `default` / `dark` variant; cursor glow; press `scale 0.97` | `h-11` (44), `px-4` | `buttons/SpotlightButton.tsx` |
-| `BookingButton` (Book a call) | rest glow; hover lift; press drops the lift into the inset shadow | `h-11`, `px-4` | `booking/BookingButton.tsx` |
-| `TestimonialsButton` (Echoes about me) | rest; hover lift + `border-hover` edge; press drops the lift (touch: `scale 0.97`) | `h-11`, `px-4` | `buttons/TestimonialsButton.tsx` |
-| `.sweep-button` (Unlock case study) | rest; hover sweep; disabled at 50% while checking, after success or when rate-limited | full width, `px-9 py-3` | `auth/PasswordGate.tsx` |
+| `SpotlightButton`, `HomeButton`, `ViewAllProjectsButton` | `default` / `dark` variant; cursor glow; press `scale 0.97` | `btn-pill` (44 tall, 16 each side) | `buttons/SpotlightButton.tsx` |
+| `BookingButton` (Book a call) | rest glow; hover lift; press drops the lift into the inset shadow | `btn-pill` | `booking/BookingButton.tsx` |
+| `TestimonialsButton` (Echoes about me) | rest; hover lift + `border-hover` edge; press drops the lift (touch: `scale 0.97`) | `btn-pill` | `buttons/TestimonialsButton.tsx` |
+| `.sweep-button` (Unlock case study) | rest; hover sweep; disabled at 50% while checking, after success or when rate-limited | `btn-pill`, full width | `auth/PasswordGate.tsx` |
 | `ContactButton` | rest; hover arc ([below](#contact-button-arc)); press `scale 0.97` | `w-26` (104), `h-11` | `buttons/ContactButton.tsx` |
 | `MobileContactButton` | rest; press ripple | full width, `h-11` | `buttons/MobileContactButton.tsx` |
 | `NavbarButton` | icon-button table; label or icon-only layout | `w-26` with label (`gap-2`), `size-11` icon-only; 24px glyph | `buttons/NavbarButton.tsx` |
 | `SocialLinkButton` | icon-button table | `size-11`; glyph 22 (LinkedIn), 24 (GitHub), 20 (X) | `buttons/SocialLinkButton.tsx` |
-| `CopyEmailButton` ("Email me", beside Book a call) | frosted pill, label then a copy glyph (Hugeicons copy-01, stroke 1.5, no fill). Hover lift + `border-hover` edge; press `scale 0.97` at `SPRING_SNAP`. A press copies the address (no `mailto:`; `execCommand` fallback); the confirmation runs at `CONFIRM_SWAP` (0.45s `EASE_OUT`): the label rolls to "Copied" (y 14 → 0, blur 4px), the copy glyph erases along its outline (`STROKE_ERASE`) and a `text-primary` tick-02, zoomed a third so it's as wide as the copy glyph, draws on (`STROKE_DRAW`); the other way round on reset, a `brand` edge fades in, and a 2px ring scales 7px out over `CONFIRM_RING` (0.9s); a polite status confirms. Back after 2s. Clipboard blocked both ways: `error` edge, ring and alert-02 glyph (drawn on the same way), and the label shows the address until the next press (no timer: on a phone it can't be selected, so a 2s flash would lose it). Reduced motion: crossfades only, no erase or draw, no ring | `h-11`, `px-4` both sides, `gap-2`, 20px glyph; label and glyph centred, full width below `desk` | `buttons/CopyEmailButton.tsx` |
+| `CopyEmailButton` ("Email me", beside Book a call) | frosted pill, label then a copy glyph (Hugeicons copy-01, stroke 1.5, no fill). Hover lift + `border-hover` edge; press `scale 0.97` at `SPRING_SNAP`. A press copies the address (no `mailto:`; `execCommand` fallback); the confirmation runs at `CONFIRM_SWAP` (0.45s `EASE_OUT`): the label rolls to "Copied" (y 14 → 0, blur 4px), the copy glyph erases along its outline (`STROKE_ERASE`) and a `text-primary` tick-02, zoomed a third so it's as wide as the copy glyph, draws on (`STROKE_DRAW`); the other way round on reset, a `brand` edge fades in, and a 2px ring scales 7px out over `CONFIRM_RING` (0.9s); a polite status confirms. Back after 2s. Clipboard blocked both ways: `error` edge, ring and alert-02 glyph (drawn on the same way), and the label shows the address until the next press (no timer: on a phone it can't be selected, so a 2s flash would lose it). Reduced motion: crossfades only, no erase or draw, no ring | `btn-pill`, `gap-2`, 20px glyph; label and glyph centred, full width below `desk` | `buttons/CopyEmailButton.tsx` |
 | `CloseButton` | close table | `size-11`, `border-2`, 20px glyph | `buttons/CloseButton.tsx` |
-| `BackToTop` | hidden until 400px of scroll; cursor glow; press `scale 0.97` | `size-10` (40) icon-only; `lg:` `h-11` with label | `buttons/BackToTop.tsx` |
+| `BackToTop` | hidden until 400px of scroll; cursor glow; press `scale 0.97` | `size-11` (44) icon-only; `lg:btn-pill` with label | `buttons/BackToTop.tsx` |
 | `Logo` | default / hover / pressed SVGs, 80ms crossfade | `w-16 h-8` (64×32) | `nav/Logo.tsx` |
 | `Navbar` (`GlassSurface`) | the section in view is current | `w-118` (472) × `h-16` (64); compact `w-[calc(100vw-32px)]` up to `max-w-110` (440); `px-6 py-2`, `gap-4` | `nav/Navbar.tsx` |
 | ToC item | default `text-secondary`, `glass-border` rule; hover `text-primary`, `border-hover` rule; current `text-primary`, `brand` rule | `py-1.25`, `pl-3` (h2) / `pl-6` (h3), `border-l` | `nav/TableOfContents.tsx` |
 | `FloatingLabelInput` | empty; focused; filled; error ([below](#floating-label-input)) | `px-3.5 py-3`, `pr-11` for the right slot, `rounded-field` | `auth/FloatingLabelInput.tsx` |
 | Live-demo Web / Mobile switch | Web; Mobile | `p-0.5` track with a 1px `glass-border` edge; two equal columns (`grid-cols-2`), so both options take the wider label's width (71px at `xl`); `min-w-16 px-3 py-1` options, `rounded-thumb` thumb with `shadow-thumb` | `demos/LiveDemo.tsx` |
-| Live-demo "View full screen" | touch phones only; press `scale 0.97` | `h-11`, `px-4`, `gap-2`, glass pill (`border-glass-border`, `bg-glass-bg`), 16px expand icon, `text-caption` | `demos/LiveDemo.tsx` |
+| Live-demo "View full screen" | touch phones only; press `scale 0.97` | `btn-pill`, `gap-2`, glass pill (`border-glass-border`, `bg-glass-bg`), 16px expand icon, `text-caption` | `demos/LiveDemo.tsx` |
 | `ProjectCard` | mouse or trackpad from `tab`: rest shows the image only; hover or keyboard focus swaps in the hover image and fades in the blur, scrim, tags, title and description. Touch: tags inside the image, title and description below, press `scale 0.97` | `aspect-16/10`, `rounded-card`; overlay `p-6 gap-3`; touch text `pt-2.5 px-1` | `sections/ProjectCard.tsx` |
 | Text links | content: `text-brand`, underlined, external-link icon, hover 75% opacity. Action (404 and error page): `btn-label text-brand`, underlined, no hover. Nav ("View all projects" below `tab`): `link-label text-primary`, hover and press `brand` | inline; nav `h-9 px-1.5` | `portable-text/PortableTextLink.tsx`, `app/not-found.tsx`, `sections/CraftSection.tsx` |
 | `GitHubLink` (hero "dark side") | `text-primary`, bold on the light statement, no underline or icon. Mouse or trackpad hover (after 40ms) or keyboard focus opens a card; it closes 120ms after the pointer leaves both, or on Escape, a press elsewhere, scroll or resize. On touch (phones, tablets) the first tap opens the card instead, a tap outside closes it, and a tap on the card or the link again opens GitHub. Card: `bg-surface-blur` glass with `shadow-glass-card`, avatar, handle, contributions counting up over 0.8s, the weeks with commits (up to 26; empty weeks dropped) as squares that share the card's width, fading in one by one (`contribution-0…4`). Enters `opacity 0, scale 0.97, y ∓6` over 0.2s `EASE_OUT`, leaves in 0.12s. Below the link, above it when there's no room, 16px clear of the viewport | card `p-4 gap-3`; 40px avatar; square cells at `gap-0.75`; 8px bridge to the link | `sections/GitHubLink.tsx` |
@@ -764,7 +770,7 @@ Fixed overlays stack in this order, lowest first. Keep new layers on these steps
   case-study header's tags: `tab:hidden` / `hidden tab:flex`).
 - **Native controls only.** `<button>` for actions, `<a>` / `Link` for
   navigation, never a clickable `div` or `span`. Icon-only buttons carry an
-  `aria-label` (Close, Back to top, Copy email address).
+  `aria-label` (Close, Back to top on phones, the social links).
 - **Colour never works alone.** A red field comes with a message
   (`.text-form-error`); links in prose are underlined (`PortableTextLink`), not
   just brand-coloured.

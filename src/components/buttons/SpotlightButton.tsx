@@ -48,7 +48,7 @@ export default function SpotlightButton({ href, children, variant = 'default' }:
       onMouseMove={onMouseMove}
       whileTap={{ scale: 0.97 }}
       transition={SPRING_SNAP}
-      className={`relative inline-flex items-center justify-center rounded-control px-4 h-11 btn-label ${VARIANTS[variant]} overflow-hidden select-none no-underline`}
+      className={`relative inline-flex items-center justify-center rounded-control btn-pill btn-label ${VARIANTS[variant]} overflow-hidden select-none no-underline`}
     >
       {SPOTLIGHT}
       <span className="relative z-10">{children}</span>

@@ -35,7 +35,7 @@ export default function BackToTop() {
           whileTap={{ scale: 0.97 }}
           transition={SPRING_SNAP}
           aria-label="Back to top"
-          className="fixed bottom-30 right-4 lg:bottom-6 lg:right-6 z-50 inline-flex items-center justify-center gap-2 rounded-control size-10 lg:w-auto lg:px-4 lg:h-11 btn-label text-on-back-to-top overflow-hidden select-none bg-back-to-top"
+          className="fixed bottom-30 right-4 lg:bottom-6 lg:right-6 z-50 inline-flex items-center justify-center gap-2 rounded-control size-11 lg:w-auto lg:btn-pill btn-label text-on-back-to-top overflow-hidden select-none bg-back-to-top"
         >
           <SpotlightLayer />
           <svg className="relative z-10" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

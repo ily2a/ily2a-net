@@ -143,7 +143,7 @@ export default function LiveDemo({ demo, caption }: LiveDemoProps) {
           onClick={() => setFullscreen(true)}
           whileTap={{ scale: 0.97 }}
           transition={SPRING_SNAP}
-          className="self-center inline-flex items-center gap-2 h-11 px-4 rounded-control border border-glass-border bg-glass-bg text-caption text-text-primary whitespace-nowrap"
+          className="self-center inline-flex items-center gap-2 btn-pill rounded-control border border-glass-border bg-glass-bg text-caption text-text-primary whitespace-nowrap"
         >
           {EXPAND_ICON}
           View full screen

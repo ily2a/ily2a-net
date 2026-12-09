@@ -36,7 +36,7 @@ export default function TestimonialsButton({ instant }: { instant: boolean }) {
         // carries on from the testimonials instead of jumping back to the hero.
         section?.focus({ preventScroll: true })
       }}
-      className="inline-flex items-center justify-center h-11 px-4 rounded-control border border-glass-border bg-surface-blur text-text-primary backdrop-blur-md"
+      className="inline-flex items-center justify-center btn-pill rounded-control border border-glass-border bg-surface-blur text-text-primary backdrop-blur-md"
     >
       <span className="btn-label">Echoes about me</span>
     </m.button>

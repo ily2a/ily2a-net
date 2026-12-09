@@ -215,7 +215,7 @@ Each interactive component's states, size and anatomy are in [design.md › Comp
 
 [**design.md**](design.md) is the full design-system reference — color, typography utilities, breakpoints, glass surfaces, motion configs, interaction patterns, component states, sizes and anatomy, how the Pencil design file maps onto the tokens, accessibility conventions, voice and copy rules, a single don'ts list, and a pre-ship checklist.
 
-Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typography uses semantic classes from `globals.css` (`.heading-*`, `.text-*`, `.btn-label`, …) — see [design.md](design.md). Colour and radius come in two layers: primitives in a plain `:root` block (`amethyst-*`, `ink-*`, alpha steps like `white-10`, `radius-8`; no utility classes) and semantic tokens in `@theme inline` that point at them (`bg-surface`, `text-on-brand`, `rounded-card`). Components use only the semantic ones; [design-tokens.test.ts](src/constants/__tests__/design-tokens.test.ts) enforces it. Key tokens at a glance:
+Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typography uses semantic classes from `globals.css` (`.heading-*`, `.text-*`, `.btn-label`, …) — see [design.md](design.md). Every pill button takes its size (44px tall, 16px each side) from one utility, `btn-pill`; [btn-pill.test.ts](src/components/buttons/__tests__/btn-pill.test.ts) fails a button that sets its own `h-11` and `px-*`. Colour and radius come in two layers: primitives in a plain `:root` block (`amethyst-*`, `ink-*`, alpha steps like `white-10`, `radius-8`; no utility classes) and semantic tokens in `@theme inline` that point at them (`bg-surface`, `text-on-brand`, `rounded-card`). Components use only the semantic ones; [design-tokens.test.ts](src/constants/__tests__/design-tokens.test.ts) enforces it. Key tokens at a glance:
 
 - **Brand palette** — `amethyst-*` (50–950) primitives; `brand` / `on-brand` and per-component roles on top
 - **Background** — `background` → `ink-950` `#0D1012`
@@ -311,7 +311,10 @@ Vitest is configured with the `node` environment by default ([vitest.config.mts]
 - `src/constants/__tests__/design-tokens.test.ts` (the token system: components use semantic tokens only; both read `globals.css` through `globals-css.ts`)
 - `src/data/__tests__/testimonials.test.ts`
 - `src/hooks/__tests__/useMediaQuery.test.ts`
+- `src/hooks/__tests__/useWebGLBackground.test.tsx` (a section survives a WebGL setup that throws)
 - `src/components/buttons/__tests__/BackToTop.test.tsx`
+- `src/components/buttons/__tests__/btn-pill.test.ts` (every pill button sizes through `btn-pill`)
+- `src/components/buttons/__tests__/CopyEmailButton.test.tsx`
 - `src/components/booking/__tests__/BookingButton.test.tsx`
 - `src/demos/bare-planner/__tests__/data.test.ts`
 

@@ -148,7 +148,7 @@ export default function CopyEmailButton({ email, className = '' }: { email: stri
           // Press and release both snap.
           transition: { ...SPRING_SNAP, out: true },
         }}
-        className={`relative inline-flex items-center justify-center gap-2 h-11 px-4 rounded-control border border-glass-border bg-surface-blur text-text-primary backdrop-blur-md ${className}`}
+        className={`relative inline-flex items-center justify-center gap-2 btn-pill rounded-control border border-glass-border bg-surface-blur text-text-primary backdrop-blur-md ${className}`}
       >
         {/* The success / failure edge over the resting one. Its own layer, so
             it fades while the hover edge underneath stays instant. */}
