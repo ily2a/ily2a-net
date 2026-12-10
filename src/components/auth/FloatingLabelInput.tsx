@@ -6,7 +6,7 @@ import { FIELD_MORPH } from '@/constants/animations'
 import { RADII } from '@/constants/tokens'
 
 const GAP_PAD  = 4
-const LBL_LEFT = 14 // px; FloatingLabel's left-[14px] must match, so it stays px, not a scale step
+const LBL_LEFT = 14 // px: the label's left-3.5 and the field's px-3.5 (3.5 × 4px); keep them equal
 const R        = RADII.FIELD
 
 const INPUT_CLS = "text-field-input block w-full rounded-field px-3.5 pr-11 py-3 outline-none border-0 text-text-primary bg-field"
@@ -86,7 +86,7 @@ function FloatingLabel({ htmlFor, labelRef, floated, hasError, focused, children
   return (
     <m.label
       htmlFor={htmlFor}
-      className="text-field-label absolute left-[14px] pointer-events-none select-none origin-top-left -translate-y-1/2"
+      className="text-field-label absolute left-3.5 pointer-events-none select-none origin-top-left -translate-y-1/2"
       animate={{
         top:   floated ? 0 : '50%',
         scale: floated ? 0.8 : 1,

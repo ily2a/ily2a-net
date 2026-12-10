@@ -7,7 +7,7 @@ export default function Loading() {
       {/* ── Hero skeleton ── */}
       {/* Same placement and gaps as HeroSection: top-aligned on phones, centred
           in the top two-thirds from md. Bars match each line's height. */}
-      <section className="min-h-screen flex items-start pt-30 px-4 pb-7 md:items-center-safe md:pt-0 md:pb-[calc(100vh/3)] md:px-10 lg:px-16">
+      <section className="min-h-screen flex items-start pt-30 px-4 pb-7 md:items-center-safe md:pt-0 md:pb-hero-lift md:px-10 lg:px-16">
         <div className="w-full flex justify-center">
           <div className="w-full max-w-170 flex flex-col">
             <div className="skeleton h-9 w-40 md:h-11 md:w-48 lg:h-14 lg:w-56 rounded-skeleton" />

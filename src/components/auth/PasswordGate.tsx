@@ -84,7 +84,7 @@ export default function PasswordGate() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={GATE_RISE}
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center w-[calc(100vw-32px)] max-w-110 text-center"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center w-floating max-w-110 text-center"
           >
             {/* Lock icon */}
             <m.div

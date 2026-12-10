@@ -115,7 +115,7 @@ export default function CapabilitiesSection() {
 
         {/* ── Skills + Tools ── */}
         <m.div
-          className="grid grid-cols-1 gap-3 mobile:grid-cols-[2fr_1fr]"
+          className="grid grid-cols-1 gap-3 mobile:grid-cols-capabilities"
           variants={STAGGER_PARENT}
           initial="hidden"
           whileInView="show"

@@ -121,7 +121,7 @@ export default function HeroSection({ children, github = null }: { children?: Re
     <section
       id="hero"
       tabIndex={-1}
-      className="relative min-h-screen flex items-start pt-30 px-4 pb-7 md:items-center-safe md:pt-0 md:pb-[calc(100vh/3)] md:px-10 lg:px-16"
+      className="relative min-h-screen flex items-start pt-30 px-4 pb-7 md:items-center-safe md:pt-0 md:pb-hero-lift md:px-10 lg:px-16"
     >
       <HeroBackground />
       {/* From md up the block is centred in the top two-thirds of the

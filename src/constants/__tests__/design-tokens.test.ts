@@ -177,7 +177,8 @@ function rawColors(text: string): string[] {
 }
 
 /** The variables a string reads: var(--x), and Tailwind's (--x) shorthand. */
-const varRefs = (text: string) => [...text.matchAll(/(?:var\(\s*|\()(--[\w-]+)/g)].map(([, name = '']) => name)
+// var(--x) and Tailwind's (--x) shorthand; not a CSS function such as --spacing(8).
+const varRefs = (text: string) => [...text.matchAll(/(?:var\(\s*|\()(--[\w-]+)(?![\w(-])/g)].map(([, name = '']) => name)
 
 // ─── Checking Tailwind classes ───────────────────────────────────
 

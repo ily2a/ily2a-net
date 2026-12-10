@@ -10,7 +10,7 @@ import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useActiveSection } from '@/hooks/useActiveSection'
 import { scrollToElement } from '@/lib/scroll'
 
-const GLASS_CLASS_MOBILE  = 'w-[calc(100vw-32px)] max-w-110'
+const GLASS_CLASS_MOBILE  = 'w-floating max-w-110'
 const GLASS_CLASS_DESKTOP = 'w-118'
 
 const VALID_SECTIONS = new Set(['hero', 'work', 'capabilities', 'contact'])

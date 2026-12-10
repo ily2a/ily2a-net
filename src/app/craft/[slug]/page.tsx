@@ -236,7 +236,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
                   {data.title}
                 </h1>
                 {data.description && (
-                  <p className="text-md text-text-secondary max-w-[60ch]">{data.description}</p>
+                  <p className="text-md text-text-secondary max-w-lede">{data.description}</p>
                 )}
               </div>
               <div className="hidden tab:flex gap-2 shrink-0">

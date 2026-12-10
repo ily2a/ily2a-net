@@ -267,9 +267,22 @@
   --transition-duration-sweep-label: 160ms; /* … and its label colour, which lands first */
   --transition-duration-logo:        80ms;  /* the logo's state crossfade */
 
-  /* ─── Containers (max-w-*) ────────────────────────────────── */
+  /* ─── Containers (max-w-*, w-*) ───────────────────────────── */
   --container-column: 600px;  /* section content below tab, lifted with tab:max-w-none */
   --container-page:   1440px; /* section content at xl */
+  --container-lede:   60ch;   /* a case study's description under its title */
+  --container-floating: calc(100vw - var(--spacing) * 8); /* a floating panel on a phone: the viewport less a 16px gutter each side (navbar, password card) */
+
+  /* ─── Layout ──────────────────────────────────────────────── */
+  --spacing-hero-lift: calc(100vh / 3); /* the hero's bottom padding from md: lifts its column a sixth above centre (and the loading skeleton's) */
+  --grid-template-columns-capabilities: 2fr 1fr; /* the capability cards from mobile: two thirds and one */
+
+  /* ─── Outlines ────────────────────────────────────────────── */
+  --focus-ring-width:        2px;
+  --focus-ring-offset:       3px;  /* just outside the element */
+  --focus-ring-offset-inset: -4px; /* just inside: a full-width section, where outside would leave the screen */
+  --image-outline-width:     1px;
+  --image-outline-offset:    -1px; /* on the image's own edge, inside it, so layout never moves */
 
   /* ─── Font ────────────────────────────────────────────────── */
   --font-sans: var(--font-satoshi), sans-serif;
@@ -338,7 +351,7 @@
 }
 
 /* ─── Scrollbar ───────────────────────────────────────────────── */
-::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar { width: --spacing(1.5); }
 ::-webkit-scrollbar-track { background: none; }
 ::-webkit-scrollbar-thumb { @apply rounded-full bg-scrollbar; }
 ::-webkit-scrollbar-thumb:hover { @apply bg-scrollbar-hover; }
@@ -347,7 +360,7 @@ html {
   /* bg on html paints the document canvas (overscroll); body keeps the same token for the page. */
   @apply antialiased overflow-x-clip bg-background;
   -moz-osx-font-smoothing: grayscale;
-  scroll-padding-bottom: 96px;
+  scroll-padding-bottom: --spacing(24); /* focus scrolled into view clears the floating navbar */
 }
 
 body {
@@ -402,8 +415,8 @@ input:focus-visible, textarea:focus-visible {
 /* ─── Focus Visible ───────────────────────────────────────────── */
 /* Keyboard users get a clear focus ring; mouse/touch users see nothing */
 :focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 3px;
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
   /* Restore the native cursor so keyboard users know where focus is,
      even though the custom cursor hides it globally on hover devices. */
   cursor: auto !important;
@@ -422,8 +435,8 @@ input:focus-visible, textarea:focus-visible {
    page composition. Only applies when the underlying keyboard intent is
    present (focus-visible heuristic). */
 section:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: -4px;
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset-inset);
   border-radius: 0;
 }
 
@@ -512,8 +525,8 @@ section:focus-visible {
    negative so it stays inside the element and doesn't affect layout;
    modern browsers trace the element's border-radius automatically. */
 .img-outline {
-  outline: 1px solid var(--color-image-outline);
-  outline-offset: -1px;
+  outline: var(--image-outline-width) solid var(--color-image-outline);
+  outline-offset: var(--image-outline-offset);
 }
 
 /* ══════════════════════════════════════════════════════════════

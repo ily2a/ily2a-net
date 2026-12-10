@@ -175,7 +175,7 @@ Translucent steps are named `<colour>-<alpha %>`: `white-4`, `white-8`,
 | `glass-bg` / `glass-border` | `white-4` / `white-8` | Glass card fill and edge |
 | `glass-highlight` / `glass-shade` | `white-12` / `black-20` | Inset edges of `--shadow-glass-card` |
 | `border-hover` | `white-25` | Hover edge |
-| `image-outline` | `white-10` | 1px inset edge ring on images (`.img-outline`) |
+| `image-outline` | `white-10` | inset edge ring on images (`.img-outline`: `--image-outline-width` 1px at `--image-outline-offset` -1px) |
 | `scrollbar` / `scrollbar-hover` | `white-10` / `white-15` | Scrollbar thumb |
 | `spotlight` | `white-30` | Cursor radial glow on buttons |
 | `scrim` | `black-70` | Project-card bottom fade |
@@ -287,7 +287,7 @@ inlining a one-off scale.
 labels track widest (`.text-eyebrow` 0.07em, `.text-skill-label` 0.08em,
 `.text-overline` 0.10em).
 
-**Line length.** The case-study description caps at `max-w-[60ch]`. The body
+**Line length.** The case-study description caps at `max-w-lede` (60ch). The body
 has no cap on purpose: case studies vary in length and content, so the column
 takes the width the layout gives it.
 
@@ -296,18 +296,23 @@ takes the width the layout gives it.
 ## Spacing, Radius & Breakpoints
 
 Spacing and sizing use the default Tailwind scale. Write steps (`gap-1.5`,
-`py-1.25`, `w-26`, `max-w-170`), not arbitrary px. px stays only inside
-`calc()` (`w-[calc(100vw-32px)]`) and in `FloatingLabelInput`'s `left-[14px]`,
-which has to match the 14px its JS notch geometry uses.
+`py-1.25`, `w-26`, `max-w-170`), never arbitrary px. Inside a `calc()`, name
+the step with `--spacing(n)` (`h-[calc(100dvh-(--spacing(10)))]`); CSS rules
+do the same (`scroll-padding-bottom: --spacing(24)`). A size with a job of its
+own gets a role in `globals.css` instead.
 
 Section content is capped by two container tokens (`--container-*` in
 `globals.css`, read by `max-w-*`): `max-w-column` (600px) below `tab`, lifted
 with `tab:max-w-none`, and `max-w-page` (1440px) at `xl`. Every home section,
 the craft index, the case-study article and the loading skeleton use the pair
 (the hero and its skeleton cap their content at `max-w-170`, 680px, instead).
+Three more: `max-w-lede` (60ch, the case-study description), `w-floating`
+(the viewport less a 16px gutter each side: the compact navbar and the
+password card, both up to `max-w-110`), and in Layout `pb-hero-lift`
+(a third of the viewport) and `grid-cols-capabilities` (`2fr 1fr`).
 
 **Hero placement.** Phones top-align the hero block (`pt-30`). From `md` it
-is centred in the top two-thirds of the viewport (`md:pb-[calc(100vh/3)]`
+is centred in the top two-thirds of the viewport (`md:pb-hero-lift`, `100vh / 3`,
 with `items-center-safe`), so its middle sits at one-third of the height;
 `safe` falls back to the top when a short viewport can't fit it. The column
 then shrinks to its widest line (`useHugContentWidth` in `HeroSection.tsx`),
@@ -711,7 +716,7 @@ h-11`), `full` (`w-full h-11`, a centred label) and `icon` (`size-11`).
 | `CloseButton` | close table | `size-11`, `border-2`, 20px glyph | `buttons/CloseButton.tsx` |
 | `BackToTop` | hidden until 400px of scroll; cursor glow; press `scale 0.97` | `size-11` (44) icon-only; `lg:btn-pill` with label | `buttons/BackToTop.tsx` |
 | `Logo` | default / hover / pressed SVGs, 80ms crossfade | `w-16 h-8` (64×32) | `nav/Logo.tsx` |
-| `Navbar` (`GlassBar`) | the section in view is current | `w-118` (472) × `h-16` (64); compact `w-[calc(100vw-32px)]` up to `max-w-110` (440); `px-6 py-2`, `gap-4` | `nav/Navbar.tsx` |
+| `Navbar` (`GlassBar`) | the section in view is current | `w-118` (472) × `h-16` (64); compact `w-floating` (100vw − 32) up to `max-w-110` (440); `px-6 py-2`, `gap-4` | `nav/Navbar.tsx` |
 | ToC item | default `text-secondary`, `glass-border` rule; hover `text-primary`, `border-hover` rule; current `text-primary`, `brand` rule | `py-1.25`, `pl-3` (h2) / `pl-6` (h3), `border-l` | `nav/TableOfContents.tsx` |
 | `FloatingLabelInput` | empty; focused; filled; error ([below](#floating-label-input)) | `px-3.5 py-3`, `pr-11` for the right slot, `rounded-field` | `auth/FloatingLabelInput.tsx` |
 | Live-demo Web / Mobile switch | Web; Mobile | `p-0.5` track with a 1px `glass-border` edge; two equal columns (`grid-cols-2`), so both options take the wider label's width (71px at `xl`); `min-w-16 px-3 py-1` options, `rounded-thumb` thumb with `shadow-thumb` | `demos/LiveDemo.tsx` |
@@ -788,7 +793,8 @@ touch point that grows from 0.4× to 4× while fading from 35% to 0 over 0.3s
 
 ### Floating label input
 
-The label sits 14px from the left (`left-[14px]`), centred vertically. When
+The label sits 14px from the left (`left-3.5`, level with the field's `px-3.5`
+text; the notch geometry's `LBL_LEFT` matches), centred vertically. When
 the field is focused or filled it moves to the top edge and scales to 0.8
 (0.2s `EASE_OUT`). The SVG border leaves a notch for it from 10px (14 − 4)
 to 14 + label width × 0.8 + 4, so the gap clears the scaled label by 4px on
@@ -890,12 +896,13 @@ refuses arbitrary z-indexes and bare steps above 10.
 - **Reduced motion is first-class.** `MotionConfig reducedMotion="user"` plus
   `usePrefersReducedMotion` for imperative cases. Spinners, skeleton pulse, and
   WebGL RAF loops all branch on `prefers-reduced-motion` (static frame when set).
-- **Focus visibility.** `:focus-visible` → 2px `focus-ring` outline, 3px offset.
+- **Focus visibility.** `:focus-visible` → `focus-ring` outline,
+  `--focus-ring-width` (2px) at `--focus-ring-offset` (3px).
   The ring follows the element's own `rounded-*` corners; elements with no radius
   (text links, ToC) get `radius-focus` (4px) from a `@layer base` rule. Keep that rule in the
   base layer: unlayered, it overrides every `rounded-*` utility while focused.
   Sections that receive programmatic focus from the floating nav use an inset
-  ring (`outline-offset: -4px`) so it doesn't extend off-screen. A ToC link moves
+  ring (`--focus-ring-offset-inset`, -4px) so it doesn't extend off-screen. A ToC link moves
   focus to its heading (`tabIndex={-1}`), so keyboard users see the ring land
   there; mouse clicks show none (`:focus-visible`). Inside a live
   demo (`.demo-scope`) the ring takes that demo's `--demo-accent` colour.
@@ -987,8 +994,8 @@ in its section; copy rules stay under [Voice & Copy](#voice--copy).
 - A primitive in a component (`amethyst-400`, `radius-8`, `AMETHYST`, `INK`),
   an opacity modifier (`bg-surface/35`), `transparent`, or Tailwind's own
   palette and radii; a brand colour inside a component without its own role
-- Raw `text-[NNpx]`; arbitrary px spacing (except inside `calc()` and
-  `FloatingLabelInput`'s `left-[14px]`)
+- Raw `text-[NNpx]`; arbitrary px spacing, even inside `calc()` (use
+  `--spacing(n)` or a role)
 - `font-semibold` (renders as Bold); `rounded-sm/md/lg/xl/2xl`; `sm:` and
   `2xl:` (they don't exist)
 - A class written right against `${` in a template
