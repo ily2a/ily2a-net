@@ -230,6 +230,21 @@ on the site.
 
 Type is **not** ad-hoc per component. Use the semantic utility classes from
 `globals.css` — they bundle size, weight, tracking, leading, and responsive steps.
+
+**Type scale.** The classes are the roles; they're built from one scale in
+`globals.css` › Type scale, the way spacing builds layout:
+- sizes `text-11` … `text-48`, named by px (11, 12, 13, 14, 15, 16, 18, 20,
+  24, 26, 28, 32, 40, 48), plus `text-em-85` (inline code, 85% of its line)
+- leading `leading-115` … `leading-170`, named by percent (115, 120, 130,
+  140, 150, 160, 170), plus `leading-none` and `leading-20px` (the booking
+  notice's 14/20)
+- tracking `tracking-1` … `tracking-10` in hundredths of an em (1, 2, 4, 6, 7,
+  8, 10); a negative one is the utility's minus (`-tracking-1` = -0.01em)
+
+Only the type classes read the scale. `design-tokens.test.ts` fails a
+component that uses a step, an arbitrary size, leading or tracking, or one of
+Tailwind's own sizes (`text-sm`) outside the live demos, and an unknown
+`leading-N` (Tailwind would quietly read it as a spacing step).
 Display headings use `text-balance`; longer body leads use `text-pretty`.
 Not every class steps at every breakpoint — check `globals.css` for the exact ladder.
 
@@ -248,7 +263,7 @@ Not every class steps at every breakpoint — check `globals.css` for the exact 
 - `.text-md` — 16 → 18 → 20px
 - `.text-body-strong` — 15 → 16px, medium, generous `170%` leading (contact detail links)
 - `.text-body-card` — 14 → 15 (desk) → 16px, card copy
-- `.text-blockquote` — italic `text-base`, for pull quotes
+- `.text-blockquote` — italic 16px, for pull quotes
 
 **Labels & captions**
 - `.text-caption` — 12 → 13 → 14px, medium
@@ -266,14 +281,16 @@ Not every class steps at every breakpoint — check `globals.css` for the exact 
 - `.text-form-error` (12px) — inline field validation (password gate)
 - `.text-testimonial-name` / `.text-testimonial-role`
 
-Rule of thumb: if you're reaching for raw `text-[NNpx]` in a component, check
-whether a semantic class already exists. Component classes in `globals.css`
+Rule of thumb: if you're reaching for a size in a component, check whether a
+semantic class already exists. Component classes in `globals.css`
 (e.g. `.project-card__subtitle`) carry layout and colour
 only; their type comes from a semantic class applied alongside in the JSX
 (`text-caption`, `text-md`). Add one to `globals.css` rather than
 inlining a one-off scale.
 
-**Line height.** Headings sit tight; reading text opens up.
+**Line height.** Always a percent of the class's own size (the `leading-*`
+steps), so a child inherits the line, not a factor. Headings sit tight;
+reading text opens up.
 - Headings 1 to 1.3: `.heading-page` 1.15, `.heading-display` /
   `.heading-section` / `.heading-sub` / `.heading-article` / `.heading-2` /
   `.text-hero-role` 1.3 (`.heading-error` 1.4)

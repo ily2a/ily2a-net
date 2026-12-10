@@ -46,6 +46,11 @@ const RADIUS_ROLES = new Set(tokenNames(THEME, '--radius-'))
 const SHADOWS = new Set(tokenNames(THEME, '--shadow-'))
 const BLUR_ROLES = new Set(tokenNames(THEME, '--blur-'))
 const DURATION_ROLES = new Set(tokenNames(THEME, '--transition-duration-'))
+// The type scale (globals.css › Type scale): read only by the type classes.
+const TYPE_SIZES = new Set(tokenNames(THEME, '--text-'))
+const LEADINGS = new Set(tokenNames(THEME, '--leading-'))
+const TRACKINGS = new Set(tokenNames(THEME, '--tracking-'))
+const TYPE_STEP = /^-?(?:text-(?:\d|em-)|leading-|tracking-)/
 // Ease roles, plus Tailwind's own named curves.
 const EASE_ROLES = new Set([...tokenNames(THEME, '--ease-'), 'in', 'out', 'in-out'])
 
@@ -288,6 +293,24 @@ function checkClass(token: string): ClassCheck {
       if (arbitrary) result.problem = 'arbitrary z-index: use a layer role or a step'
       else if (named && /^\d+$/.test(named) && Number(named) > 10) result.problem = 'a page layer: use a z-index role'
     }
+    // Type: a step of the type scale, never an arbitrary value or Tailwind's
+    // own sizes (text-sm, leading-snug); leading-none is the one keyword. An
+    // unknown leading-N would quietly fall back to the spacing scale.
+    if (sets(/^font-size$/)) {
+      if (arbitrary) result.problem = 'arbitrary font size: use a type-scale step'
+      else if (!named || !TYPE_SIZES.has(named)) result.problem = 'not a type-scale step'
+    }
+    if (candidate.kind === 'functional' && candidate.value && candidate.root === 'leading') {
+      if (arbitrary) result.problem = 'arbitrary leading: use a type-scale step'
+      else if (!named || (!LEADINGS.has(named) && named !== 'none')) result.problem = 'not a leading step or none'
+    }
+    if (candidate.kind === 'functional' && candidate.value && candidate.root === 'tracking') {
+      if (arbitrary) result.problem = 'arbitrary tracking: use a type-scale step'
+      else if (!named || !TRACKINGS.has(named)) result.problem = 'not a tracking step'
+    }
+    // Sizes come from the spacing scale or a role: no px inside a [value],
+    // calc() included (--spacing(n) names the step).
+    if (arbitrary && /\d(?:\.\d+)?px\b/.test(token)) result.problem = 'raw px: use a spacing step, --spacing(n) or a role'
     // CSS transitions name a duration role and an ease role (or one of
     // Tailwind's curves); delays stay in Motion.
     if (candidate.kind === 'functional' && candidate.value && candidate.root === 'duration') {
@@ -317,12 +340,17 @@ function checkClass(token: string): ClassCheck {
 const classProblems: string[] = []
 const classUses = new Set<string>()
 
+const APPLY = 'globals.css @apply'
+
 function checkClassList(where: string, tokens: string[]) {
   const checks = tokens.map(checkClass)
   // Prose ("Image with a rounded border") isn't a class list.
   if (!checks.every(({ isClass }) => isClass)) return
   checks.forEach(({ problem, uses }, i) => {
-    if (problem) classProblems.push(`${where}: ${tokens[i]} (${problem})`)
+    const token = tokens[i] ?? ''
+    if (problem) classProblems.push(`${where}: ${token} (${problem})`)
+    // Components set type through a type class, never its steps.
+    else if (where !== APPLY && TYPE_STEP.test(withoutVariants(token))) classProblems.push(`${where}: ${token} (a type step: use a type class)`)
     uses.forEach((name) => classUses.add(name))
   })
 }
@@ -341,7 +369,7 @@ beforeAll(async () => {
       if (tokens.length > 0) checkClassList(file, tokens)
     }
   }
-  checkClassList('globals.css @apply', APPLY_TOKENS)
+  checkClassList(APPLY, APPLY_TOKENS)
 }, 60_000)
 
 // ─── The rules ───────────────────────────────────────────────────

@@ -284,6 +284,42 @@
   --image-outline-width:     1px;
   --image-outline-offset:    -1px; /* on the image's own edge, inside it, so layout never moves */
 
+  /* ─── Type scale (text-<px>, leading-<%>, tracking-<em × 100>) ── */
+  /* Steps, like spacing: the type classes (Typography Utilities, below) are
+     the roles and the only readers; site code uses the classes. A negative
+     tracking is the utility's minus (-tracking-1 = -0.01em). design.md ›
+     Typography. */
+  --text-11: 11px;
+  --text-12: 12px;
+  --text-13: 13px;
+  --text-14: 14px;
+  --text-15: 15px;
+  --text-16: 16px;
+  --text-18: 18px;
+  --text-20: 20px;
+  --text-24: 24px;
+  --text-26: 26px;
+  --text-28: 28px;
+  --text-32: 32px;
+  --text-40: 40px;
+  --text-48: 48px;
+  --text-em-85: 0.85em; /* inline code: 85% of the text around it */
+  --leading-115: 115%;
+  --leading-120: 120%;
+  --leading-130: 130%;
+  --leading-140: 140%;
+  --leading-150: 150%;
+  --leading-160: 160%;
+  --leading-170: 170%;
+  --leading-20px: 20px; /* the booking dialog's notice: 14px type on a 20px line */
+  --tracking-1:  0.01em;
+  --tracking-2:  0.02em;
+  --tracking-4:  0.04em;
+  --tracking-6:  0.06em;
+  --tracking-7:  0.07em;
+  --tracking-8:  0.08em;
+  --tracking-10: 0.1em;
+
   /* ─── Font ────────────────────────────────────────────────── */
   --font-sans: var(--font-satoshi), sans-serif;
 
@@ -449,52 +485,52 @@ section:focus-visible {
 /* ─── Typography Utilities ────────────────────────────────────── */
 
 /* Headings */
-.heading-page    { @apply font-bold tracking-[-0.02em] leading-[115%] text-[32px] md:text-[40px] lg:text-[48px] text-balance; }
-.heading-display { @apply font-bold tracking-[-0.01em] leading-[130%] text-[20px] md:text-[24px] lg:text-[28px] xl:text-[32px] text-balance; }
-.heading-section { @apply font-bold tracking-[-0.01em] leading-[130%] text-[20px] xl:text-2xl; }
-.heading-sub     { @apply font-bold tracking-[-0.01em] leading-[130%] text-[18px] xl:text-[20px]; }
-.heading-article { @apply font-bold tracking-[-0.01em] leading-[130%] text-[16px] lg:text-[18px] xl:text-[24px] text-balance; }
-.heading-2       { @apply font-bold tracking-[-0.01em] leading-[130%] text-[18px] md:text-[20px] lg:text-[24px] xl:text-[28px] text-balance; }
-.heading-error   { @apply font-light tracking-[0.06em] leading-[140%] text-[24px] md:text-[26px] lg:text-[28px] xl:text-[32px] text-balance; }
+.heading-page    { @apply font-bold -tracking-2 leading-115 text-32 md:text-40 lg:text-48 text-balance; }
+.heading-display { @apply font-bold -tracking-1 leading-130 text-20 md:text-24 lg:text-28 xl:text-32 text-balance; }
+.heading-section { @apply font-bold -tracking-1 leading-130 text-20 xl:text-24; }
+.heading-sub     { @apply font-bold -tracking-1 leading-130 text-18 xl:text-20; }
+.heading-article { @apply font-bold -tracking-1 leading-130 text-16 lg:text-18 xl:text-24 text-balance; }
+.heading-2       { @apply font-bold -tracking-1 leading-130 text-18 md:text-20 lg:text-24 xl:text-28 text-balance; }
+.heading-error   { @apply font-light tracking-6 leading-140 text-24 md:text-26 lg:text-28 xl:text-32 text-balance; }
 
 /* Body */
-.text-md         { @apply font-normal tracking-[0.07em] leading-[150%] text-[16px] lg:text-[18px] xl:text-[20px] text-pretty; }
-.text-intro      { @apply font-medium tracking-[0.06em] leading-[140%] text-[24px] md:text-[28px] lg:text-[26px] xl:text-[32px] text-pretty; }
+.text-md         { @apply font-normal tracking-7 leading-150 text-16 lg:text-18 xl:text-20 text-pretty; }
+.text-intro      { @apply font-medium tracking-6 leading-140 text-24 md:text-28 lg:text-26 xl:text-32 text-pretty; }
 /* The hero: its role line and statement stop growing at lg, so wide desktops
    (and the collapsed sidebar) keep the lg sizes the spacing is tuned to. */
-.text-hero-role { @apply font-medium tracking-[-0.01em] leading-[130%] text-[18px] md:text-[20px] lg:text-[24px] text-balance; }
-.text-hero-lead { @apply font-light tracking-[0.06em] leading-[140%] text-[24px] md:text-[26px] text-balance; }
-.text-body-strong { @apply font-medium tracking-[0.04em] leading-[170%] text-[15px] lg:text-[16px]; }
-.text-body-card  { @apply text-[14px] desk:text-[15px] xl:text-base leading-[160%] tracking-[0.02em]; }
-.text-blockquote { @apply italic text-base leading-[160%] tracking-[0.04em]; }
+.text-hero-role { @apply font-medium -tracking-1 leading-130 text-18 md:text-20 lg:text-24 text-balance; }
+.text-hero-lead { @apply font-light tracking-6 leading-140 text-24 md:text-26 text-balance; }
+.text-body-strong { @apply font-medium tracking-4 leading-170 text-15 lg:text-16; }
+.text-body-card  { @apply text-14 desk:text-15 xl:text-16 leading-160 tracking-2; }
+.text-blockquote { @apply italic text-16 leading-160 tracking-4; }
 
 /* Labels & captions */
-.text-caption    { @apply font-medium leading-[150%] text-[12px] md:text-[13px] xl:text-[14px] text-balance tracking-[0.04em]; }
-.text-meta       { @apply text-[15px] font-medium tracking-[-0.01em] leading-[1.3]; }
-.text-eyebrow    { @apply font-medium tracking-[0.07em] leading-[150%] text-[11px] uppercase; }
-.text-overline   { @apply text-[11px] font-bold tracking-[0.10em] uppercase; }
-.text-tag        { @apply text-[13px] xl:text-[14px] font-medium tracking-[-0.01em] leading-[1.4]; }
-.text-handle     { @apply text-[13px] font-medium tracking-[-0.01em] leading-[1.4]; }
-.text-skill-label { @apply text-[12px] font-bold tracking-[0.08em] leading-[1.4] whitespace-nowrap; }
+.text-caption    { @apply font-medium leading-150 text-12 md:text-13 xl:text-14 text-balance tracking-4; }
+.text-meta       { @apply text-15 font-medium -tracking-1 leading-130; }
+.text-eyebrow    { @apply font-medium tracking-7 leading-150 text-11 uppercase; }
+.text-overline   { @apply text-11 font-bold tracking-10 uppercase; }
+.text-tag        { @apply text-13 xl:text-14 font-medium -tracking-1 leading-140; }
+.text-handle     { @apply text-13 font-medium -tracking-1 leading-140; }
+.text-skill-label { @apply text-12 font-bold tracking-8 leading-140 whitespace-nowrap; }
 
 /* UI components */
-.btn-label       { @apply font-bold tracking-[-0.01em] leading-[120%] text-[16px] lg:text-[18px] text-balance whitespace-nowrap; }
-.link-label      { @apply font-medium tracking-[-0.01em] leading-[120%] text-[16px] text-balance whitespace-nowrap; }
-.text-toc        { @apply text-[13px] xl:text-[14px] font-medium leading-[1.4] tracking-[-0.01em]; }
-.text-cursor     { @apply text-[14px] font-medium whitespace-nowrap tracking-[0.02em]; }
-.text-field-label { @apply text-base leading-none; }
-.text-field-input { @apply text-base; }
-.text-notice     { @apply text-sm; }
+.btn-label       { @apply font-bold -tracking-1 leading-120 text-16 lg:text-18 text-balance whitespace-nowrap; }
+.link-label      { @apply font-medium -tracking-1 leading-120 text-16 text-balance whitespace-nowrap; }
+.text-toc        { @apply text-13 xl:text-14 font-medium leading-140 -tracking-1; }
+.text-cursor     { @apply text-14 font-medium whitespace-nowrap tracking-2; }
+.text-field-label { @apply text-16 leading-none; }
+.text-field-input { @apply text-16 leading-150; }
+.text-notice     { @apply text-14 leading-20px; }
 
 /* Inline <code> in portable text — relative em keeps it nested to surrounding type */
-.text-inline-code { @apply rounded-chip border border-glass-border bg-glass-bg px-1.5 py-0.5 font-mono text-[0.85em] text-text-primary wrap-anywhere; }
+.text-inline-code { @apply rounded-chip border border-glass-border bg-glass-bg px-1.5 py-0.5 font-mono text-em-85 text-text-primary wrap-anywhere; }
 
 /* Form microcopy — inline field validation */
-.text-form-error { @apply text-[12px]; }
+.text-form-error { @apply text-12; }
 
 /* Testimonials */
-.text-testimonial-name  { @apply font-bold text-[15px] tracking-[-0.01em] leading-[1.2]; }
-.text-testimonial-role  { @apply text-[13px] tracking-[0.02em] leading-[1.3]; }
+.text-testimonial-name  { @apply font-bold text-15 -tracking-1 leading-120; }
+.text-testimonial-role  { @apply text-13 tracking-2 leading-130; }
 
 /* ─── Button Size ─────────────────────────────────────────────── */
 

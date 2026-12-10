@@ -89,8 +89,9 @@ function fullscreenMaxWidth({ width, height }: DemoScreen) {
 // The phone's corners follow its rendered size (--radius-device* in
 // globals.css), so the frame measures the screen's width in cqw against
 // the sizing box around it. Inline, that's the frame less its bezel
-// (10px padding and a 1px border a side); full screen, it's all of it.
-const PHONE = 'rounded-device p-2.5 [--device-screen-width:calc(100cqw_-_22px)]'
+// (10px padding and a 1px border a side: 22px, --spacing(5.5), as in
+// CHROME.phone); full screen, it's all of it.
+const PHONE = 'rounded-device p-2.5 [--device-screen-width:calc(100cqw-(--spacing(5.5)))]'
 
 // Full screen drops the bezel: just the screen, on the page background.
 const FULLSCREEN_FRAME =
