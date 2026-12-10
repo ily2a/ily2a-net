@@ -59,7 +59,7 @@ export default function ContactButton({ onClick, 'aria-current': ariaCurrent }: 
       onMouseLeave={handleMouseLeave}
       initial="rest"
       whileHover={prefersReduced ? undefined : "hover"}
-      whileTap={{ scale: 0.97 }}
+      press="scale"
       transition={SPRING_SNAP}
       // Visible label span below carries the accessible name — adding aria-label
       // here would override the visible text and drift if either changes.

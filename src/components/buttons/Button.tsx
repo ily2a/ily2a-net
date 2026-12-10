@@ -1,13 +1,21 @@
 'use client'
 
-import { m } from 'motion/react'
-import type { ComponentPropsWithRef, ElementType } from 'react'
+import { m, type Transition } from 'motion/react'
+import { useCallback, type ComponentPropsWithRef, type ElementType, type ReactNode, type Ref } from 'react'
+import { SPRING_SNAP, INSTANT, HOVER_LIFT } from '@/constants/animations'
+import { useButtonState, type ButtonState } from '@/hooks/useButtonState'
+import { useIsTouch } from '@/hooks/useIsTouch'
+import { useSpotlight } from '@/hooks/useSpotlight'
+import SpotlightLayer from '@/components/effects/SpotlightLayer'
+import { setRef } from '@/lib/set-ref'
 
 // The site's one button. `size` and `variant` are its props, like a Figma
-// main component's Size and Type. What a press does stays in the component
-// that uses it (BookingButton opens the dialog, CopyEmailButton copies, …),
-// and so do its Motion props (entrance, press, hover), which pass straight
-// through. Text styling (btn-label, link-label, text-caption) is the caller's.
+// main component's Size and Type, and so are what a press looks like
+// (`press`) and the cursor glow (`spotlight`). What a press does stays in the
+// component that uses it (BookingButton opens the dialog, CopyEmailButton
+// copies, …), and so do its other Motion props (entrance, exit), which pass
+// straight through. Text styling (btn-label, link-label, text-caption) is the
+// caller's.
 //
 // Every button is 44px tall:
 //   pill  44 tall, 16px each side (btn-pill), width follows the label (default)
@@ -19,9 +27,14 @@ import type { ComponentPropsWithRef, ElementType } from 'react'
 // (Book a call, the socials), `m.create(Link)` for a page of the site
 // (SpotlightButton).
 //
-// A press effect that isn't a fill (ContactButton's conic edge,
-// MobileContactButton's ripple, the spotlight glow) is drawn as children by
-// the component that owns it.
+// Two variants have their own default / hover / pressed colours (STATES
+// below): `ghost` (Craft, Skills, the socials) and `close`. Button runs the
+// states and animates the fill, edge and shadow; the icon's colour comes back
+// through children as a function: `{({ color }) => <svg fill={color} … />}`.
+//
+// A press effect that isn't a fill or a scale (ContactButton's conic edge,
+// MobileContactButton's ripple, CopyEmailButton's ring) is drawn as children
+// by the component that owns it.
 
 const SIZES = {
   pill: 'btn-pill',
@@ -44,14 +57,85 @@ const VARIANTS = {
   'back-to-top': 'bg-back-to-top text-on-back-to-top',
   /** Unlock case study (.sweep-button in globals.css) */
   sweep:         'sweep-button',
-  /** Craft, Skills, the socials: colours animate from ICON_LINK_BUTTON_STATES */
+  /** Craft, Skills, the socials: colours animate from STATES.ghost */
   ghost:         'border border-clear',
-  /** Colours animate from CloseButton's states */
+  /** Colours animate from STATES.close */
   close:         'border-2',
 } as const
 
 export type ButtonSize = keyof typeof SIZES
 export type ButtonVariant = keyof typeof VARIANTS
+
+interface StateStyle {
+  /** The icon (and label) colour, handed to children. */
+  color: string
+  /** The rest is animated on the button itself. */
+  [property: string]: string
+}
+
+// Each state's colours. The key order is the order Motion animates them in.
+const STATES: Partial<Record<ButtonVariant, Record<ButtonState, StateStyle>>> = {
+  ghost: {
+    default: {
+      borderColor:     'var(--color-clear)',
+      backgroundColor: 'var(--color-clear)',
+      color:           'var(--color-on-icon-button)',
+      boxShadow:       'none',
+    },
+    hover: {
+      borderColor:     'var(--color-icon-button-border-hover)',
+      backgroundColor: 'var(--color-clear)',
+      color:           'var(--color-on-icon-button-hover)',
+      boxShadow:       'none',
+    },
+    pressed: {
+      borderColor:     'var(--color-icon-button-border-pressed)',
+      backgroundColor: 'var(--color-surface)',
+      color:           'var(--color-on-icon-button-pressed)',
+      boxShadow:       'var(--shadow-icon-pressed)',
+    },
+  },
+  close: {
+    default: {
+      backgroundColor: 'var(--color-close-button)',
+      borderColor:     'var(--color-close-button-border)',
+      boxShadow:       'none',
+      color:           'var(--color-on-close-button)',
+    },
+    hover: {
+      backgroundColor: 'var(--color-close-button-hover)',
+      borderColor:     'var(--color-close-button-border-hover)',
+      boxShadow:       'none',
+      color:           'var(--color-on-close-button-hover)',
+    },
+    pressed: {
+      backgroundColor: 'var(--color-close-button-pressed)',
+      borderColor:     'var(--color-close-button-border-pressed)',
+      boxShadow:       'var(--shadow-close-pressed)',
+      color:           'var(--color-on-close-button-pressed)',
+    },
+  },
+}
+
+// What a press looks like:
+//   scale  shrinks to 0.97 on the snap spring (Unlock, Back to top, Contact,
+//          the spotlight CTAs, View full screen)
+//   lift   rises 1px on hover (and a glass edge brightens), instant in and
+//          out; a press drops it back with a mouse, or scales on touch, which
+//          has no lift. Pass `whileTap` for another pressed look (Book a call
+//          drops its glow, Email me scales); it gets the same snap.
+export type ButtonPress = 'scale' | 'lift'
+
+const SCALE_TAP = { scale: 0.97 }
+// `out: true`: leaving the hover or press uses these too, not the caller's
+// `transition` (often a delayed entrance).
+const HOVER_OUT: Transition = { ...INSTANT, out: true }
+const TAP_OUT: Transition = { ...SPRING_SNAP, out: true }
+// The edge a lifted button's hover brightens, by variant.
+const HOVER_EDGE: Partial<Record<ButtonVariant, string>> = { glass: 'var(--color-border-hover)' }
+
+// SpotlightLayer takes no props, so its element is constant: built once.
+const SPOTLIGHT = <SpotlightLayer />
 
 interface ButtonStyleProps {
   size?: ButtonSize
@@ -73,12 +157,81 @@ export function buttonClasses({ size = 'pill', variant, block = false, className
   ].filter(Boolean).join(' ')
 }
 
-type ButtonProps<C extends ElementType> = ButtonStyleProps & { as?: C } &
-  Omit<ComponentPropsWithRef<C>, keyof ButtonStyleProps | 'as'>
+/** What a `ghost` or `close` button hands a function child. */
+export interface ButtonRenderState {
+  state: ButtonState
+  /** This state's icon colour. */
+  color: string
+  /** The transition the button's colours use: instant, or the snap on press. */
+  transition: Transition
+}
+
+interface ButtonOwnProps extends ButtonStyleProps {
+  press?: ButtonPress
+  /** A radial glow that follows the cursor (SpotlightLayer). The button needs
+   *  a position (relative, fixed) and `overflow-hidden` to hold it, and its
+   *  content `relative z-10` to stay above it. */
+  spotlight?: boolean
+  children?: ReactNode | ((s: ButtonRenderState) => ReactNode)
+}
+
+type ButtonProps<C extends ElementType> = ButtonOwnProps & { as?: C } &
+  Omit<ComponentPropsWithRef<C>, keyof ButtonOwnProps | 'as'>
 
 export default function Button<C extends ElementType = typeof m.button>({
-  as, size, variant, block, className, ...rest
+  as, size, variant, block, className, press, spotlight = false, children, ...rest
 }: ButtonProps<C>) {
   const Component: ElementType = as ?? m.button
-  return <Component {...rest} className={buttonClasses({ size, variant, block, className })} />
+  const own = rest as { ref?: Ref<HTMLElement>; whileTap?: Record<string, unknown> }
+
+  // Hooks run for every button; each is a few refs, and only the ones its
+  // props ask for get wired up.
+  const { state, handlers } = useButtonState()
+  const isTouch = useIsTouch()
+  const { ref: glowRef, onMouseMove: glowMove } = useSpotlight()
+  const callerRef = own.ref
+  const bothRefs = useCallback((el: HTMLElement | null) => {
+    glowRef(el)
+    setRef(callerRef, el)
+  }, [glowRef, callerRef])
+
+  // Defaults first: the caller's own props win.
+  const defaults: Record<string, unknown> = {}
+  let content = children
+
+  const states = variant && STATES[variant]
+  if (states) {
+    const { color, ...animate } = states[state]
+    const transition = state === 'pressed' ? SPRING_SNAP : INSTANT
+    Object.assign(defaults, handlers, { animate, transition })
+    if (typeof children === 'function') content = children({ state, color, transition })
+  }
+
+  if (press === 'scale') {
+    defaults.whileTap = SCALE_TAP
+    defaults.transition ??= SPRING_SNAP
+  } else if (press === 'lift') {
+    const edge = variant && HOVER_EDGE[variant]
+    defaults.whileHover = { ...HOVER_LIFT, ...(edge && { borderColor: edge }), transition: HOVER_OUT }
+  }
+
+  const props: Record<string, unknown> = { ...defaults, ...rest }
+
+  if (press === 'lift') {
+    // The caller's whileTap is the pressed look; the snap goes on top.
+    const tap = own.whileTap ?? (isTouch ? SCALE_TAP : { y: 0 })
+    props.whileTap = 'transition' in tap ? tap : { ...tap, transition: TAP_OUT }
+  }
+
+  if (spotlight) {
+    props.ref = callerRef ? bothRefs : glowRef
+    props.onMouseMove = glowMove
+  }
+
+  return (
+    <Component {...props} className={buttonClasses({ size, variant, block, className })}>
+      {spotlight && SPOTLIGHT}
+      {content as ReactNode}
+    </Component>
+  )
 }

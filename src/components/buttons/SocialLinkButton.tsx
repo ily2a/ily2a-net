@@ -2,38 +2,7 @@
 
 import { m } from 'motion/react'
 import { GITHUB_URL, LINKEDIN_URL, X_URL } from '@/constants/site'
-import { useButtonState, type ButtonState } from '@/hooks/useButtonState'
-import { SPRING_SNAP, INSTANT } from '@/constants/animations'
 import Button from '@/components/buttons/Button'
-
-interface IconLinkButtonStyle {
-  borderColor: string
-  backgroundColor: string
-  iconColor: string
-  boxShadow: string
-}
-
-// Shared with NavbarButton so the icon buttons stay one family.
-export const ICON_LINK_BUTTON_STATES: Record<ButtonState, IconLinkButtonStyle> = {
-  default: {
-    borderColor:     'var(--color-clear)',
-    backgroundColor: 'var(--color-clear)',
-    iconColor:       'var(--color-on-icon-button)',
-    boxShadow:       'none',
-  },
-  hover: {
-    borderColor:     'var(--color-icon-button-border-hover)',
-    backgroundColor: 'var(--color-clear)',
-    iconColor:       'var(--color-on-icon-button-hover)',
-    boxShadow:       'none',
-  },
-  pressed: {
-    borderColor:     'var(--color-icon-button-border-pressed)',
-    backgroundColor: 'var(--color-surface)',
-    iconColor:       'var(--color-on-icon-button-pressed)',
-    boxShadow:       'var(--shadow-icon-pressed)',
-  },
-}
 
 // 24×24 glyphs; each is drawn at a size that balances its visual weight
 // (LinkedIn is a solid square, the X mark is open line work, and the GitHub
@@ -60,9 +29,7 @@ const NETWORKS = {
 } as const
 
 export default function SocialLinkButton({ network }: { network: keyof typeof NETWORKS }) {
-  const { state, handlers } = useButtonState()
   const { href, label, size, path } = NETWORKS[network]
-  const s = ICON_LINK_BUTTON_STATES[state]
 
   return (
     <Button
@@ -71,21 +38,15 @@ export default function SocialLinkButton({ network }: { network: keyof typeof NE
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      {...handlers}
-      animate={{
-        borderColor:     s.borderColor,
-        backgroundColor: s.backgroundColor,
-        boxShadow:       s.boxShadow,
-      }}
-      // Hover is instant (hover restraint, design.md); only press keeps the snap spring.
-      transition={state === 'pressed' ? SPRING_SNAP : INSTANT}
       size="icon"
       variant="ghost"
       className="shrink-0"
     >
-      <svg width={size} height={size} viewBox="0 0 24 24" fill={s.iconColor} aria-hidden="true">
-        <path d={path} />
-      </svg>
+      {({ color }) => (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill={color} aria-hidden="true">
+          <path d={path} />
+        </svg>
+      )}
     </Button>
   )
 }

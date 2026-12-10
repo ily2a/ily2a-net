@@ -178,7 +178,7 @@ Each interactive component's states, size and anatomy are in [design.md › Comp
 - **FloatingLabelInput** — text input with floating label animation, used by the password gate
 
 **Buttons & CTAs**
-- **Button** — the one base every button renders: `size` (`pill` default, `icon`, `nav`, `full`; all 44px tall) and `variant` (the fill and border) as props, `as` for links; Motion props and handlers pass through, and each button below keeps its own behaviour
+- **Button** — the one base every button renders: `size` (`pill` default, `icon`, `nav`, `full`; all 44px tall) and `variant` (the fill and border) as props, `as` for links, `press` (`scale` or `lift`) for the press feedback, `spotlight` for the cursor glow, and the `ghost` / `close` variants' default / hover / pressed colours; other Motion props and handlers pass through, and each button below keeps its own behaviour
 - **SpotlightButton** — animated CTA link with a cursor spotlight (`href` required; `default`, `dark` variants)
 - **HomeButton** — "Home" CTA on case-study pages, extracted from SpotlightButton
 - **ViewAllProjectsButton** — "view all projects" CTA, extracted from SpotlightButton
@@ -193,7 +193,7 @@ Each interactive component's states, size and anatomy are in [design.md › Comp
 
 **Visual Effects**
 - **SmoothCursor** — custom cursor with tight spring tracking (`SPRING_CURSOR`); expands to a labeled pill on `data-cursor-label` hover (desktop pointer only; off when `prefers-reduced-motion` and in the embedded Studio)
-- **SpotlightLayer** — radial-gradient overlay painted at the `--mx` / `--my` position that `useSpotlight` tracks; the visual half of the cursor-spotlight effect, co-located so the gradient radius/color live in one place (shared by SpotlightButton, BackToTop, …)
+- **SpotlightLayer** — radial-gradient overlay painted at the `--mx` / `--my` position that `useSpotlight` tracks; the visual half of the cursor-spotlight effect, co-located so the gradient radius/color live in one place (drawn by Button's `spotlight` prop: SpotlightButton, BackToTop)
 - **HeroBg** — WebGL (OGL) shader background for the hero section; DPR capped at 1.5 for mobile INP. A CSS gradient placeholder shows until the canvas paints its first frame (`onFirstFrame`), then crossfades out — avoids a late background pop-in on cold load and stays visible as a fallback if WebGL never renders
 - **ContactBg** — WebGL (OGL) aurora-style background inside the contact card
 - **NotFoundPasswordBg** — WebGL (OGL) background shared by the 404 and password-gate pages
@@ -241,14 +241,14 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 ## Hooks
 
 - **useWindowWidth** — reactive window width for responsive logic in JS
-- **useButtonState** — default / hover / pressed state for the icon and nav buttons; a tap on touch never leaves them stuck in hover
+- **useButtonState** — default / hover / pressed state behind Button's `ghost` / `close` variants and the navbar Logo; a tap on touch never leaves them stuck in hover
 - **useMediaQuery** — live `matchMedia(query).matches` via `useSyncExternalStore`; returns `serverValue` (default false) on the server and while hydrating. `useIsTouch`, `usePrefersReducedMotion`, `SmoothCursor` and `LiveDemo` are built on it
 - **useIsTouch** — true when there's no mouse or trackpad (the `mouse:` variant's test in JS); picks touch press feedback by input, not width
 - **usePrefersReducedMotion** — `useMediaQuery(REDUCED_MOTION_QUERY)`
 - **useHeroIntroPlayed** — session flag to skip the hero entrance after the visitor has seen it; only `HeroSection` sets it (`markHeroIntroPlayed`), so landing on a case study first still gets the intro
 - **useActiveSection** — tracks which home-page section is in the viewport for nav highlighting
 - **useWebGLBackground** — shared lifecycle for the OGL backgrounds: pauses the RAF loop when the canvas is off-screen, the tab is hidden, or a modal covers it; honours `prefers-reduced-motion` (one static frame); rebuilds cleanly on GL context loss/restore; and leaves the background empty if `setup` throws (no WebGL), so the section around it stays. Each background supplies a `setup(container)` that returns its renderer hooks (typed as `WebGLBackgroundContext`)
-- **useSpotlight** — RAF-throttled pointer tracker that writes `--mx` / `--my` CSS variables on the target element, used by buttons that paint a radial spotlight at the cursor and by the capability cards
+- **useSpotlight** — RAF-throttled pointer tracker that writes `--mx` / `--my` CSS variables on the target element, used by Button's `spotlight` prop and by the capability cards
 
 ## Lib
 
@@ -260,6 +260,7 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 - **scroll.ts** — Motion-based smooth-scroll helper (`animate` from `motion/react`). Holds a module-level controller and stops any in-flight animation before starting a new one, so concurrent calls (rapid nav clicks, ToC + BackToTop overlap) don't fight for `window.scrollY`. Respects `prefers-reduced-motion`, and `scrollToElement` stops short by the target's `scroll-margin-top` (as a native `#hash` jump does)
 - **cal-embed-message.ts** — parses Cal.com embed `postMessage` payloads (`CAL::__closeIframe`, `CAL::__dimensionChanged`, plus legacy `type` names) for BookingButton
 - **studio.ts** — the embedded Studio's route: `STUDIO_PATH` (also `sanity.config.ts`'s `basePath`), `isStudioPath` (keeps the custom cursor out of it) and `dropStudioEvents` (the Analytics / Speed Insights `beforeSend` that drops Studio visits)
+- **set-ref.ts** — `setRef(ref, el)` hands a node to a ref of either kind (callback or object); Button uses it to pass its node to a caller's ref and its spotlight at once
 
 ## Deployment
 

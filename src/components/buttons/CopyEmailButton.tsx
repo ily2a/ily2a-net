@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { m, AnimatePresence } from 'motion/react'
-import { SPRING_SNAP, HOVER_LIFT, INSTANT, CONFIRM_SWAP, CONFIRM_RING, STROKE_ERASE, STROKE_DRAW } from '@/constants/animations'
+import { CONFIRM_SWAP, CONFIRM_RING, STROKE_ERASE, STROKE_DRAW } from '@/constants/animations'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import Button from '@/components/buttons/Button'
 
@@ -138,17 +138,9 @@ export default function CopyEmailButton({ email, className = '' }: { email: stri
         // Constant, and it starts with the visible label (label in name); the
         // status below says when it's copied.
         aria-label={`Email me: copy ${email}`}
-        whileHover={{
-          ...HOVER_LIFT,
-          borderColor: 'var(--color-border-hover)',
-          // Instant in and out (hover restraint, design.md).
-          transition: { ...INSTANT, out: true },
-        }}
-        whileTap={{
-          scale: 0.97,
-          // Press and release both snap.
-          transition: { ...SPRING_SNAP, out: true },
-        }}
+        press="lift"
+        // Scales on a mouse press too, keeping the lift.
+        whileTap={{ scale: 0.97 }}
         variant="glass"
         className={`relative gap-2 ${className}`}
       >

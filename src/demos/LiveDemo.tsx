@@ -143,8 +143,7 @@ export default function LiveDemo({ demo, caption }: LiveDemoProps) {
           type="button"
           aria-haspopup="dialog"
           onClick={() => setFullscreen(true)}
-          whileTap={{ scale: 0.97 }}
-          transition={SPRING_SNAP}
+          press="scale"
           variant="glass"
           className="self-center gap-2 btn-label"
         >

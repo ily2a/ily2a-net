@@ -9,7 +9,7 @@ import { useWindowWidth } from '@/hooks/useWindowWidth'
 import { isCalCloseAction, readCalEmbedMessage } from '@/lib/cal-embed-message'
 import { inertOthers } from '@/lib/inert-others'
 import { pushModalOpen, popModalOpen } from '@/lib/modal-store'
-import { SPRING_SNAP, SPRING_ENTRANCE, HERO_BUTTON_DELAY, HOVER_LIFT, INSTANT } from '@/constants/animations'
+import { SPRING_ENTRANCE, HERO_BUTTON_DELAY } from '@/constants/animations'
 import { BREAKPOINTS } from '@/constants/tokens'
 import { CAL_BOOKING_URL } from '@/constants/site'
 
@@ -232,19 +232,10 @@ export default function BookingButton({ static: isStatic = false, className = ''
           scale: 1,
           boxShadow: 'var(--shadow-cta-glow)',
         }}
-        whileHover={{
-          ...HOVER_LIFT,
-          // Instant in and out (hover restraint, design.md). `out: true` makes
-          // mouse-out use it too, not the delayed entrance spring below.
-          transition: { ...INSTANT, out: true },
-        }}
-        whileTap={{
-          y: 0,
-          boxShadow: 'var(--shadow-cta-pressed)',
-          // Press and release both snap.
-          transition: { ...SPRING_SNAP, out: true },
-        }}
-        // Entrance only: gestures return through their own `out` transitions.
+        press="lift"
+        // The press drops the lift and the glow, on touch too.
+        whileTap={{ y: 0, boxShadow: 'var(--shadow-cta-pressed)' }}
+        // Entrance only: the hover and press use their own (Button's `lift`).
         transition={{ ...SPRING_ENTRANCE, delay: isStatic ? 0 : HERO_BUTTON_DELAY }}
         onClick={handleClick}
         aria-label="Book a call"

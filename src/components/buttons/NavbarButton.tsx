@@ -2,9 +2,6 @@
 
 import type { AriaAttributes } from 'react'
 import { m } from 'motion/react'
-import { useButtonState } from '@/hooks/useButtonState'
-import { ICON_LINK_BUTTON_STATES } from '@/components/buttons/SocialLinkButton'
-import { SPRING_SNAP, INSTANT } from '@/constants/animations'
 import Button from '@/components/buttons/Button'
 
 const CraftIcon = ({ color }: { color: string }) => (
@@ -33,39 +30,30 @@ interface NavbarButtonProps {
 }
 
 export default function NavbarButton({ icon, label, isMobile, onClick, 'aria-current': ariaCurrent }: NavbarButtonProps) {
-  const { state, handlers } = useButtonState()
   const Icon = ICONS[icon]
-  // One table for both layouts: on touch useButtonState never enters `hover`.
-  const s    = ICON_LINK_BUTTON_STATES[state]
 
   return (
     <Button
       onClick={onClick}
-      {...handlers}
       // Mobile renders icon-only, so aria-label is required; desktop renders
       // the visible label span and would otherwise double-name the control.
       aria-label={isMobile ? label : undefined}
       aria-current={ariaCurrent}
-      animate={{
-        borderColor:     s.borderColor,
-        backgroundColor: s.backgroundColor,
-        boxShadow:       s.boxShadow,
-      }}
-      // Hover is instant (hover restraint, design.md); only press keeps the snap spring.
-      transition={state === 'pressed' ? SPRING_SNAP : INSTANT}
       size={isMobile ? 'icon' : 'nav'}
       variant="ghost"
       className={isMobile ? 'shrink-0' : 'shrink-0 gap-2'}
     >
-      <Icon color={s.iconColor} />
-      {!isMobile && (
-        <m.span
-          className="link-label"
-          animate={{ color: s.iconColor }}
-          transition={state === 'pressed' ? SPRING_SNAP : INSTANT}
-        >
-          {label}
-        </m.span>
+      {/* One set of colours for both layouts: on touch the button never
+          enters `hover`. */}
+      {({ color, transition }) => (
+        <>
+          <Icon color={color} />
+          {!isMobile && (
+            <m.span className="link-label" animate={{ color }} transition={transition}>
+              {label}
+            </m.span>
+          )}
+        </>
       )}
     </Button>
   )

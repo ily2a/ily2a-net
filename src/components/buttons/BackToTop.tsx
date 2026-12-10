@@ -4,15 +4,12 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence } from 'motion/react'
 import { SPRING_SNAP } from '@/constants/animations'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
-import { useSpotlight } from '@/hooks/useSpotlight'
-import SpotlightLayer from '@/components/effects/SpotlightLayer'
 import { scrollToY } from '@/lib/scroll'
 import Button from '@/components/buttons/Button'
 
 export default function BackToTop() {
   const [visible, setVisible]    = useState(false)
   const prefersReduced           = usePrefersReducedMotion()
-  const { ref, onMouseMove }     = useSpotlight()
 
   useEffect(() => {
     const onScroll = () => setVisible(window.scrollY > 400)
@@ -27,20 +24,18 @@ export default function BackToTop() {
     <AnimatePresence>
       {visible && (
         <Button
-          ref={ref}
           onClick={() => scrollToY(0, prefersReduced)}
-          onMouseMove={onMouseMove}
+          spotlight
+          press="scale"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 12 }}
-          whileTap={{ scale: 0.97 }}
           transition={SPRING_SNAP}
           aria-label="Back to top"
           size="icon"
           variant="back-to-top"
           className="fixed bottom-30 right-4 lg:bottom-6 lg:right-6 z-50 gap-2 lg:w-auto lg:btn-pill btn-label overflow-hidden select-none"
         >
-          <SpotlightLayer />
           <svg className="relative z-10" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M12 19V5M5 12l7-7 7 7"/>
           </svg>

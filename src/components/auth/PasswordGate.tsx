@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { m, AnimatePresence } from 'motion/react'
-import { SPRING_SNAP, EASE_OUT, INSTANT } from '@/constants/animations'
+import { EASE_OUT, INSTANT } from '@/constants/animations'
 import { inertOthers } from '@/lib/inert-others'
 import NotFoundPasswordBg from '@/components/backgrounds/NotFoundPasswordBg'
 import FloatingNav from '@/components/nav/FloatingNav'
@@ -211,8 +211,7 @@ export default function PasswordGate() {
                 type="submit"
                 disabled={status === 'checking' || status === 'success' || status === 'ratelimited'}
                 aria-busy={status === 'checking'}
-                whileTap={{ scale: 0.97 }}
-                transition={SPRING_SNAP}
+                press="scale"
                 block
                 variant="sweep"
                 className="w-full btn-label disabled:opacity-50 disabled:pointer-events-none"

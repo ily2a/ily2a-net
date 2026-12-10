@@ -3,7 +3,7 @@
 import { useRef, useState, type AriaAttributes, type MouseEvent } from 'react'
 import { m } from 'motion/react'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
-import { SPRING_SNAP, EASE_OUT } from '@/constants/animations'
+import { EASE_OUT } from '@/constants/animations'
 import Button from '@/components/buttons/Button'
 
 interface Ripple {
@@ -53,8 +53,7 @@ export default function MobileContactButton({ onClick, 'aria-current': ariaCurre
       ref={buttonRef}
       onClick={handleClick}
       aria-current={ariaCurrent}
-      whileTap={{ scale: 0.97 }}
-      transition={SPRING_SNAP}
+      press="scale"
       size="full"
       variant="surface"
       className="relative overflow-hidden select-none"

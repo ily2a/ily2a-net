@@ -416,9 +416,9 @@ press state. Motion reads them as `var(--shadow-cta-*)`; never inline a shadow
 recipe in a component. Every shadow takes its colours from colour roles.
 
 **Pressed-state shadows**: `--shadow-icon-pressed` (four-sided
-`icon-button-shade` inset) for the icon buttons sharing `ICON_LINK_BUTTON_STATES` (`NavbarButton`,
-`SocialLinkButton`), and `--shadow-close-pressed` for
-`CloseButton`. `shadow-thumb` is the small lift under the live-demo switch thumb.
+`icon-button-shade` inset) for `Button`'s `ghost` icon buttons (`NavbarButton`,
+`SocialLinkButton`), and `--shadow-close-pressed` for its `close` variant
+(`CloseButton`). `shadow-thumb` is the small lift under the live-demo switch thumb.
 
 **ProjectCard** uses a 7-layer stacked `backdrop-filter` blur ladder
 (0.5/1/2/4/8/16/32) for its progressive-blur reveal. This is deliberate — do not
@@ -451,11 +451,12 @@ reach for these before authoring a new transition.
 - `HOVER_LIFT = { y: -1 }` — 1px tactile rise on button hover. Kept as a value
   channel (`{ y }`), never a `transform` string, so it composes with concurrent
   `scale`/entrance channels instead of overriding them.
-- `whileTap={{ scale: 0.97 }}` — default press feedback on filled CTAs; some
-  buttons opt out (e.g. `BookingButton` inset shadow, `TestimonialsButton`
-  with a mouse, where the press drops the hover lift instead, and the Craft
-  section's mobile "View all projects" text link, which taps to the brand
-  colour).
+- `Button`'s `press` prop: `scale` (`whileTap` scale 0.97 on `SPRING_SNAP`)
+  is the default press feedback on filled CTAs; `lift` is the hero and contact
+  card buttons' `HOVER_LIFT`, whose press drops the lift with a mouse and
+  scales on touch, unless the button passes its own pressed look
+  (`BookingButton` drops its glow, `CopyEmailButton` scales). The Craft
+  section's mobile "View all projects" text link taps to the brand colour.
 - `STAGGER_PARENT` / `STAGGER_CHILD` — card-grid entrance (Craft,
   Capabilities): 50ms stagger, children `y 12→0` over 0.3s `EASE_OUT`.
 - `INSTANT` — `{ duration: 0 }` for hover/default swaps that must not inherit a spring.
@@ -464,8 +465,8 @@ reach for these before authoring a new transition.
   `SPRING_SNAP`. Text links in content (portable-text links, the Craft "View all
   projects" link) keep a `SPRING_SNAP` fade. The hero CTAs (`BookingButton`,
   `TestimonialsButton`) keep the delayed entrance spring as their `transition`,
-  so `whileHover` and `whileTap` each set their own transition with
-  `out: true`. Mouse-out is then instant and release snaps, instead of falling
+  so `Button`'s `lift` gives `whileHover` and `whileTap` each their own
+  transition with `out: true`. Mouse-out is then instant and release snaps, instead of falling
   back to the entrance spring and its 2s first-visit delay.
 - `textRevealSpring(scaled, delay)` — TextReveal word spring (stiffness 400).
   Split words are separated by real space characters, never by margin alone:
@@ -520,24 +521,36 @@ Every button renders `Button` (`buttons/Button.tsx`), the one base: `size` and
 - **`as`**: the element, `m.button` by default; `m.a` for an outside address
   (Book a call, the socials), `m.create(Link)` for a site page
   (`SpotlightButton`).
+- **`press`**: what a press looks like. `scale` (0.97 on `SPRING_SNAP`: Unlock,
+  Back to top, Contact, the spotlight CTAs, View full screen) or `lift`
+  (`HOVER_LIFT` on hover, plus the edge brightening on `glass`; see
+  [Motion conventions](#motion)). Left out for the `ghost` / `close` icon
+  buttons, which press with a colour change.
+- **`spotlight`**: the cursor glow ([Cursor spotlight](#cursor-spotlight)):
+  `SpotlightButton`, `BackToTop`.
+- **States**: `ghost` and `close` run their own default / hover / pressed
+  colours ([State tables](#state-tables)); the icon's colour comes back through
+  a function child, `{({ color }) => …}`.
 
-Everything else passes straight through: Motion props (entrance, press, hover),
-handlers, refs. What a press does, the text style (`btn-label`, `link-label`,
-`text-caption`) and any effect that isn't a fill stay in the component that
-uses `Button`:
+Everything else passes straight through: Motion props (entrance, exit),
+handlers, refs; a caller's own `transition`, `whileHover` or `animate` wins
+over the ones `press` and the states set. What a press does, the text style
+(`btn-label`, `link-label`, `text-caption`) and any effect that isn't a fill
+stay in the component that uses `Button`:
 
 - **Spotlight CTA** (radial cursor glow on a filled pill, navigates via `href`) →
   `SpotlightButton`, optionally wrapped in a named component for a fixed call
   site (`HomeButton`, `ViewAllProjectsButton` — these thin wrappers are
   intentional, keep them).
-- **Icon / nav toggle** with discrete default/hover/pressed → `useButtonState` +
-  a `states` style map (`NavbarButton`, `CloseButton`, `SocialLinkButton`).
+- **Icon / nav toggle** with discrete default/hover/pressed → the `ghost` or
+  `close` variant (`NavbarButton`, `SocialLinkButton`, `CloseButton`).
 - **One-off treatment** none of the above expresses (conic gradient, ripple) →
   bespoke component (`ContactButton`, `MobileContactButton`). The Cal.com
   booking trigger + modal (`BookingButton`, `BookingDialog`) is its own feature
   in `components/booking/`.
 
-`useButtonState` is the shared default/hover/pressed machine. Motion fires
+`useButtonState` is the default/hover/pressed machine behind those states
+(and the navbar `Logo`). Motion fires
 hover only for a mouse, trackpad or pen, so after a tap the button returns to
 hover only while a real hover is in progress: touch screens of any width go
 back to default, never sticking in the hover style.
@@ -567,8 +580,8 @@ was silently missing that way).
 
 ### Cursor spotlight
 `useSpotlight` writes RAF-throttled `--mx`/`--my` CSS vars on the target.
-`SpotlightLayer` paints the white radial for filled CTAs (`SpotlightButton`,
-`BackToTop`): an 80px circle of `--color-spotlight` fading to `clear`,
+`SpotlightLayer` paints the white radial for filled CTAs (`Button`'s
+`spotlight` prop: `SpotlightButton`, `BackToTop`): an 80px circle of `--color-spotlight` fading to `clear`,
 centred on the button until the pointer moves (`--mx`/`--my` default to 50%).
 Capability cards reuse the hook with their own brand gradient:
 `--color-brand-glow`, sized to the card's farthest corner and `clear` by 80%
@@ -646,7 +659,7 @@ h-11`), `full` (`w-full h-11`, a centred label) and `icon` (`size-11`).
 
 ### State tables
 
-Icon buttons (`ICON_LINK_BUTTON_STATES` in `SocialLinkButton.tsx`, shared by
+Icon buttons (`Button`'s `ghost` variant, `STATES.ghost` in `Button.tsx`:
 `NavbarButton` and `SocialLinkButton`):
 
 | State | Border (1px) | Fill | Icon and navbar label | Shadow |
@@ -655,7 +668,7 @@ Icon buttons (`ICON_LINK_BUTTON_STATES` in `SocialLinkButton.tsx`, shared by
 | hover | `icon-button-border-hover` | `clear` | `on-icon-button-hover` | none |
 | pressed | `icon-button-border-pressed` | `surface` | `on-icon-button-pressed` | `--shadow-icon-pressed` |
 
-`CloseButton`:
+`CloseButton` (`Button`'s `close` variant):
 
 | State | Border (2px) | Fill | Glyph | Shadow |
 |---|---|---|---|---|

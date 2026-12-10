@@ -39,6 +39,10 @@ beforeAll(() => {
     unobserve() {}
     disconnect() {}
   } as unknown as typeof ResizeObserver
+  // jsdom lacks matchMedia, which Button reads the pointer type with.
+  window.matchMedia = window.matchMedia || (() => ({
+    matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {},
+  })) as unknown as typeof window.matchMedia
 })
 
 afterEach(() => {
