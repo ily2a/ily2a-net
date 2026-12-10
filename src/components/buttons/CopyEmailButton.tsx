@@ -6,7 +6,7 @@ import { BLUR_CLEAR, BLUR_SOFT, CONFIRM_LABEL, CONFIRM_SWAP, CONFIRM_RING, CONFI
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import Button from '@/components/buttons/Button'
 
-const RESET_MS = 1000
+const RESET_MS = 1200
 // How far the ring runs out past the edge, in px.
 const RING_PX = 7
 const LABEL = { idle: 'Email me', copied: 'Copied' } as const
@@ -77,9 +77,9 @@ async function copyText(text: string): Promise<boolean> {
  * address (no mailto:): the label rolls to "Copied" on a blurred vertical swap,
  * the copy glyph erases along its outline and a tick draws on (the other way
  * round on reset), a brand edge fades in, a ring runs out and a polite status
- * confirms. Back to "Email me" after 1s. If the clipboard is blocked both
+ * confirms. Back to "Email me" after 1.2s. If the clipboard is blocked both
  * ways, an alert draws on and the label shows the address instead, kept until
- * the next press so it can be read (on a phone it can't be selected, so a 1s
+ * the next press so it can be read (on a phone it can't be selected, so a 1.2s
  * flash would lose it). A frosted pill like the hero's "Echoes about me":
  * label and glyph centred, 16px in from both sides. The press snaps
  * (SPRING_SNAP); the confirmation after it runs slower so it can be read: the
@@ -108,7 +108,7 @@ export default function CopyEmailButton({ email, className = '' }: { email: stri
       sx: w ? (w + 2 * RING_PX) / w : 1,
       sy: h ? (h + 2 * RING_PX) / h : 1,
     }))
-    // "Copied" resets after 1s; the address, after a failure, stays up.
+    // "Copied" resets after 1.2s; the address, after a failure, stays up.
     window.clearTimeout(timer.current)
     if (ok) timer.current = window.setTimeout(() => setState('idle'), RESET_MS)
   }

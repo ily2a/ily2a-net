@@ -37,7 +37,7 @@ const labels = () =>
 const press = async () => { await act(async () => { fireEvent.click(screen.getByRole('button', { name: NAME })) }) }
 
 describe('CopyEmailButton', () => {
-  it('reads "Email me"; a press copies the address, rolls to "Copied", says so and resets after 1s', async () => {
+  it('reads "Email me"; a press copies the address, rolls to "Copied", says so and resets after 1.2s', async () => {
     const writeText = vi.fn(() => Promise.resolve())
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
 
@@ -61,8 +61,8 @@ describe('CopyEmailButton', () => {
     expect(glyph.getAttribute('class')).not.toMatch(/\bbg-/)
     expect(glyph.getAttribute('style') ?? '').not.toMatch(/background/)
 
-    // Back to "Email me" after 1s.
-    act(() => { vi.advanceTimersByTime(1000) })
+    // Back to "Email me" after 1.2s.
+    act(() => { vi.advanceTimersByTime(1200) })
     expect(labels()).toEqual(['Email me'])
   })
 
