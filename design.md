@@ -842,7 +842,15 @@ variables use the code's token names, so a value has the same name in both:
   `doc-glow*` washes, `doc-outline` and `doc-bar`, and the radii below.
 - **Type:** each class is four variables, `<class>-size/-weight/-leading/-tracking`.
   Sizes and tracking switch on a `breakpoint` theme with the code's steps
-  (`xl` … `base`), and each page frame sets its own breakpoint.
+  (`xl` … `base`), and each page frame sets its own breakpoint. Sizes and
+  leadings point at the type scale's primitives (`text-11` … `text-48`,
+  `leading-115` … `leading-170` as ratios, `leading-none`), weights at
+  `weight-*`. Tracking stays a px number per breakpoint (Pencil spaces letters
+  in px, the code in em), and three derived values stay raw: the floated
+  field label (12.8, the label's 0.8 scale), inline code (0.85em of its line)
+  and the booking notice's 1.43 (20px on 14px).
+- **Outlines:** ring and image-outline strokes read `focus-ring-width` (2) and
+  `image-outline-width` (1), beside `focus-ring-offset` (3).
 - **Spacing:** every padding and gap is a `space-N` variable, N being the
   Tailwind step (`space-1.5` = `p-1.5` = 6px). `focus-ring-offset` (3px) is
   the one value off the scale.
