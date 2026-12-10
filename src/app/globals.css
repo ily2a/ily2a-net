@@ -171,7 +171,7 @@
   --color-sweep-button-3: var(--color-amethyst-500);
   --color-sweep-button-4: var(--color-amethyst-700);
   --color-sweep-button-5: var(--color-amethyst-950);
-  /* MobileContactButton's tap ripple */
+  /* ContactButton's compact tap ripple */
   --color-ripple: var(--color-amethyst-100);
   /* SmoothCursor */
   --color-cursor:        var(--color-amethyst-400-20);

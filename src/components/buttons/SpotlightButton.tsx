@@ -8,7 +8,7 @@
 //   • Icon / nav toggle with discrete default/hover/pressed states → Button's
 //     `ghost` or `close` variant (e.g. NavbarButton, CloseButton, SocialLinkButton).
 //   • One-off visual treatment that none of the above expresses (conic gradient,
-//     ripple) → bespoke component (e.g. ContactButton, MobileContactButton).
+//     ripple) → bespoke component (e.g. ContactButton, with its `compact` look).
 //     The Cal.com booking trigger + modal lives in src/components/booking/.
 
 import { m } from 'motion/react'

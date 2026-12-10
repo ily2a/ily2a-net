@@ -32,8 +32,8 @@ import { setRef } from '@/lib/set-ref'
 // states and animates the fill, edge and shadow; the icon's colour comes back
 // through children as a function: `{({ color }) => <svg fill={color} … />}`.
 //
-// A press effect that isn't a fill or a scale (ContactButton's conic edge,
-// MobileContactButton's ripple, CopyEmailButton's ring) is drawn as children
+// A press effect that isn't a fill or a scale (ContactButton's conic edge and
+// compact ripple, CopyEmailButton's ring) is drawn as children
 // by the component that owns it.
 
 const SIZES = {

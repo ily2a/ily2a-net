@@ -187,7 +187,7 @@ Each interactive component's states, size and anatomy are in [design.md › Comp
 - **SpotlightButton** — animated CTA link with a cursor spotlight (`href` required; `default`, `dark` variants)
 - **HomeButton** — "Home" CTA on case-study pages, extracted from SpotlightButton
 - **ViewAllProjectsButton** — "view all projects" CTA, extracted from SpotlightButton
-- **ContactButton** / **MobileContactButton** — navbar triggers that scroll to the contact section
+- **ContactButton** — navbar trigger that scrolls to the contact section: the desktop pill with its conic edge, or `compact` (the compact navbar's full-width bar with a tap ripple)
 - **CopyEmailButton** — "Email me", the frosted pill beside Book a call in the contact card: a press copies the address (Clipboard API, then an `execCommand` fallback), rolls the label to "Copied", erases the copy glyph and draws a tick on and runs a ring out (Hugeicons glyphs; the confirmation runs at `CONFIRM_SWAP`, slower than the press), then resets after 2 s; if both copy routes fail the label shows the address and keeps it until the next press
 - **SocialLinkButton** — icon link to a social profile (`network="linkedin" | "github" | "x"`)
 - **TestimonialsButton** — hero CTA that smooth-scrolls to the testimonials section

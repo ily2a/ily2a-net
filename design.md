@@ -188,7 +188,7 @@ Translucent steps are named `<colour>-<alpha %>`: `white-4`, `white-8`,
 | `CloseButton` | rest `close-button` → `50`, `close-button-border` / `on-close-button` → `700`; hover `-hover` → `200` / `900`; pressed `-pressed` → `700` / `50` |
 | Icon buttons (social, navbar) | `on-icon-button` → `400`; hover `icon-button-border-hover` → `300`, `on-icon-button-hover` → `200`; pressed `icon-button-border-pressed` / `on-icon-button-pressed` → `50`; `icon-button-shade` → `950` (pressed inset shadow) |
 | `.sweep-button` (password gate) | `sweep-button-1…5` → `100`, `300`, `500`, `700`, `950`; text `on-brand` |
-| `MobileContactButton` | `ripple` → `100` |
+| `ContactButton compact` | `ripple` → `100` |
 | `CopyEmailButton` (Email me) | glyph `text-primary`, the tick too; after a press the edge and ring take `brand` (copied) or `error` (failed), and the alert glyph `error` |
 | `SmoothCursor` | `cursor` → `amethyst-400-20`, `cursor-border` → `amethyst-400-40` |
 | `FloatingLabelInput` | `field-border` → `amethyst-400-50`, `field-border-focus` → `400` (invalid: `error`) |
@@ -554,7 +554,7 @@ stay in the component that uses `Button`:
 - **Icon / nav toggle** with discrete default/hover/pressed → the `ghost` or
   `close` variant (`NavbarButton`, `SocialLinkButton`, `CloseButton`).
 - **One-off treatment** none of the above expresses (conic gradient, ripple) →
-  bespoke component (`ContactButton`, `MobileContactButton`). The Cal.com
+  bespoke component (`ContactButton` and its `compact` look). The Cal.com
   booking trigger + modal (`BookingButton`, `BookingDialog`) is its own feature
   in `components/booking/`.
 
@@ -645,7 +645,7 @@ h-11`), `full` (`w-full h-11`, a centred label) and `icon` (`size-11`).
 | `TestimonialsButton` (Echoes about me) | rest; hover lift + `border-hover` edge; press drops the lift (touch: `scale 0.97`) | `btn-pill` | `buttons/TestimonialsButton.tsx` |
 | `.sweep-button` (Unlock case study) | rest; hover sweep; disabled at 50% while checking, after success or when rate-limited | `btn-pill`, full width | `auth/PasswordGate.tsx` |
 | `ContactButton` | rest; hover arc ([below](#contact-button-arc)); press `scale 0.97` | `w-26` (104), `h-11` | `buttons/ContactButton.tsx` |
-| `MobileContactButton` | rest; press ripple | full width, `h-11` | `buttons/MobileContactButton.tsx` |
+| `ContactButton compact` (compact navbar) | rest; press ripple; press `scale 0.97` | full width, `h-11` | `buttons/ContactButton.tsx` |
 | `NavbarButton` | icon-button table; label or icon-only layout | `w-26` with label (`gap-2`), `size-11` icon-only; 24px glyph | `buttons/NavbarButton.tsx` |
 | `SocialLinkButton` | icon-button table | `size-11`; glyph 22 (LinkedIn), 24 (GitHub), 20 (X) | `buttons/SocialLinkButton.tsx` |
 | `CopyEmailButton` ("Email me", beside Book a call) | frosted pill, label then a copy glyph (Hugeicons copy-01, stroke 1.5, no fill). Hover lift + `border-hover` edge; press `scale 0.97` at `SPRING_SNAP`. A press copies the address (no `mailto:`; `execCommand` fallback); the confirmation runs at `CONFIRM_SWAP` (0.45s `EASE_OUT`): the label rolls to "Copied" (y 14 → 0, blur 4px), the copy glyph erases along its outline (`STROKE_ERASE`) and a `text-primary` tick-02, zoomed a third so it's as wide as the copy glyph, draws on (`STROKE_DRAW`); the other way round on reset, a `brand` edge fades in, and a 2px ring scales 7px out over `CONFIRM_RING` (0.9s); a polite status confirms. Back after 2s. Clipboard blocked both ways: `error` edge, ring and alert-02 glyph (drawn on the same way), and the label shows the address until the next press (no timer: on a phone it can't be selected, so a 2s flash would lose it). Reduced motion: crossfades only, no erase or draw, no ring | `btn-pill`, `gap-2`, 20px glyph; label and glyph centred, full width below `desk` | `buttons/CopyEmailButton.tsx` |
@@ -700,7 +700,7 @@ middle, leaving only the edge lit. On mouse enter the layers fade in and
 back. Reduced motion skips both. The angle is written straight to the CSS
 variable, never through React state.
 
-`MobileContactButton` has no arc. A tap drops a `ripple` circle at the
+The `compact` look (the compact navbar) has no arc. A tap drops a `ripple` circle at the
 touch point that grows from 0.4× to 4× while fading from 35% to 0 over 0.3s
 `EASE_OUT`.
 

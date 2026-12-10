@@ -5,7 +5,6 @@ import { usePathname, useRouter } from 'next/navigation'
 import Logo from '@/components/nav/Logo'
 import NavbarButton from '@/components/buttons/NavbarButton'
 import ContactButton from '@/components/buttons/ContactButton'
-import MobileContactButton from '@/components/buttons/MobileContactButton'
 import { GlassBar } from '@/components/effects/Glass'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useActiveSection } from '@/hooks/useActiveSection'
@@ -57,7 +56,7 @@ const Navbar = memo(function Navbar({ isMobile }: { isMobile: boolean }) {
         <NavbarButton icon="skills" label="Skills" isMobile={isMobile} onClick={() => navTo('capabilities')} aria-current={activeSection === 'capabilities' ? 'true' : undefined} />
         {isMobile ? (
           <div className="flex-1 min-w-0">
-            <MobileContactButton onClick={() => navTo('contact')} aria-current={activeSection === 'contact' ? 'true' : undefined} />
+            <ContactButton compact onClick={() => navTo('contact')} aria-current={activeSection === 'contact' ? 'true' : undefined} />
           </div>
         ) : (
           <ContactButton onClick={() => navTo('contact')} aria-current={activeSection === 'contact' ? 'true' : undefined} />
