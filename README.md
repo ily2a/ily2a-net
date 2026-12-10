@@ -160,7 +160,7 @@ Each interactive component's states, size and anatomy are in [design.md › Comp
 **Layout & Navigation**
 - **FloatingNav** — fixed bottom navbar with spring animation
 - **Navbar** / **NavbarButton** — the glass bar inside FloatingNav (pinned to the bottom of the screen); highlights the section in view
-- **Glass** — the site's two glass materials: `GlassCard` (in-page cards and the GitHub hover card: glass-border edge, blur 32px / saturate 180%, `shadow-glass-card`; `overlay` for the darker floating fill, `grid` for the testimonial and capability cards' padding and lighter phone blur) and `GlassBar` (the navbar: `bg-surface-glass`, blur 20px / saturate 300, fixed `h-16` + `rounded-card`; caller sizes it via `className`), plus `GLASS_BAR` for the cursor; see design.md
+- **Glass** — the site's two glass materials: `GlassCard` (in-page cards and the GitHub hover card: glass-border edge, blur 32px / saturate 180%, `shadow-glass-card`; `overlay` for the darker floating fill, `grid` for the testimonial and capability cards' padding and lighter phone blur, `spotlight` for the capability cards' brand glow, drawn by the client-side `GlassGlow` so `GlassCard` still renders in server components) and `GlassBar` (the navbar: `bg-surface-glass`, blur 20px / saturate 300, fixed `h-16` + `rounded-card`; caller sizes it via `className`), plus `GLASS_BAR` for the cursor; see design.md
 - **Logo** — animated logo mark
 - **BackToTop** — scroll-to-top utility
 
@@ -254,7 +254,7 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 - **useActiveSection** — tracks which home-page section is in the viewport for nav highlighting
 - **useWebGLBackground** — shared lifecycle for the OGL backgrounds: pauses the RAF loop when the canvas is off-screen, the tab is hidden, or a modal covers it; honours `prefers-reduced-motion` (one static frame); rebuilds cleanly on GL context loss/restore; and leaves the background empty if `setup` throws (no WebGL), so the section around it stays. Each background supplies a `setup(container)` that returns its renderer hooks (typed as `WebGLBackgroundContext`)
 - **useInertOthers** — while a modal layer is open, makes everything outside it inert (`lib/inert-others.ts`: Tab, the pointer and screen readers only reach the layer); returns `release` for a close that hands focus back in the same handler. The booking dialog and the password gate
-- **useSpotlight** — RAF-throttled pointer tracker that writes `--mx` / `--my` CSS variables on the target element, used by Button's `spotlight` prop and by the capability cards
+- **useSpotlight** — RAF-throttled pointer tracker that writes `--mx` / `--my` CSS variables on the target element, used by Button's `spotlight` prop and by GlassCard's (the capability cards)
 
 ## Lib
 

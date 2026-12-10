@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef, ElementType, ReactNode } from 'react'
+import GlassGlow from '@/components/effects/GlassGlow'
 
 // The site's glass. Every frosted surface is one of two materials:
 //
@@ -26,13 +27,17 @@ type GlassCardProps<C extends ElementType> = {
    *  from tab), 16px gap, and a lighter 16px blur on phones, where several
    *  are on screen at once. */
   grid?: boolean
+  /** A brand glow that follows the mouse, or lights where a finger lands (the
+   *  capability cards). With `grid`, which positions and clips it. Drawn by
+   *  GlassGlow, a client module, so GlassCard still works in server
+   *  components; the glow takes the card's ref and its pointer handlers. */
+  spotlight?: boolean
   className?: string
-} & Omit<ComponentPropsWithRef<C>, 'as' | 'overlay' | 'grid' | 'className'>
+} & Omit<ComponentPropsWithRef<C>, 'as' | 'overlay' | 'grid' | 'spotlight' | 'className'>
 
 export function GlassCard<C extends ElementType = 'div'>({
-  as, overlay = false, grid = false, className, ...rest
+  as, overlay = false, grid = false, spotlight = false, className, ...rest
 }: GlassCardProps<C>) {
-  const Component: ElementType = as ?? 'div'
   const classes = [
     'rounded-card border border-glass-border',
     overlay ? 'bg-surface-blur' : 'bg-glass-bg',
@@ -42,6 +47,8 @@ export function GlassCard<C extends ElementType = 'div'>({
     'backdrop-saturate-[180%] shadow-glass-card',
     className,
   ].filter(Boolean).join(' ')
+  if (spotlight) return <GlassGlow {...rest} as={as} className={classes} />
+  const Component: ElementType = as ?? 'div'
   return <Component {...rest} className={classes} />
 }
 

@@ -396,8 +396,10 @@ contact card, the craft sidebar, the GitHub hover card):
 - Always blur through these utilities. A hand-written `backdrop-filter` +
   `-webkit-backdrop-filter` pair gets collapsed by the CSS pipeline to the
   `-webkit-` one, which only Safari reads.
-- Cap cards also paint a `--color-brand-glow` radial at `--mx`/`--my` via
-  `useSpotlight` (not `SpotlightLayer` / `--color-spotlight`)
+- `spotlight` (capability cards, with `grid`): a `--color-brand-glow` radial
+  at `--mx`/`--my` via `useSpotlight` (not `SpotlightLayer` /
+  `--color-spotlight`), drawn by `effects/GlassGlow.tsx`, a client module, so
+  `GlassCard` itself still renders in server components
 - `--shadow-glass-card`: two inset highlights (1px top light, 1px bottom dark)
   plus a deep `0 8px 32px var(--color-shadow-deep)` drop
 
@@ -592,9 +594,10 @@ was silently missing that way).
 `SpotlightLayer` paints the white radial for filled CTAs (`Button`'s
 `spotlight` prop: `SpotlightButton`, `BackToTop`): an 80px circle of `--color-spotlight` fading to `clear`,
 centred on the button until the pointer moves (`--mx`/`--my` default to 50%).
-Capability cards reuse the hook with their own brand gradient:
-`--color-brand-glow`, sized to the card's farthest corner and `clear` by 80%
-of it.
+`GlassCard`'s `spotlight` (the capability cards) reuses the hook with its own
+brand gradient: `--color-brand-glow`, sized to the card's farthest corner and
+`clear` by 80% of it. It fades in over 0.3s `EASE_OUT` on a mouse enter and out
+on leave; on touch it lights where the finger lands and fades when it lifts.
 
 ### Custom cursor
 `SmoothCursor` hides the native cursor (gated on `body.smooth-cursor-active`, and

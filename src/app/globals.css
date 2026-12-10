@@ -528,16 +528,6 @@ section:focus-visible {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   CAPABILITY CARD GLOW (the card itself is GlassCard, effects/Glass.tsx)
-   ══════════════════════════════════════════════════════════════ */
-
-.cap-card__spotlight {
-  @apply pointer-events-none absolute inset-0;
-  border-radius: inherit;
-}
-
-
-/* ══════════════════════════════════════════════════════════════
    SWEEP BUTTON (password gate)
    ══════════════════════════════════════════════════════════════ */
 

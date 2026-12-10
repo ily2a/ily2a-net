@@ -1,10 +1,9 @@
 'use client'
 
-import { useState, useCallback, type PointerEvent, type ReactNode, type TouchEvent } from 'react'
+import type { ReactNode } from 'react'
 import { m } from 'motion/react'
 import Image from 'next/image'
-import { EASE_OUT, STAGGER_PARENT, STAGGER_CHILD, VIEWPORT_ONCE } from '@/constants/animations'
-import { useSpotlight } from '@/hooks/useSpotlight'
+import { STAGGER_PARENT, STAGGER_CHILD, VIEWPORT_ONCE } from '@/constants/animations'
 import { GlassCard } from '@/components/effects/Glass'
 import { Tag } from '@/components/ui/Tag'
 import { Section, SectionHeader } from '@/components/sections/Section'
@@ -37,56 +36,12 @@ const SKILL_GROUPS = [
   },
 ]
 
+// The capability cards: glass with the brand glow (GlassCard's spotlight).
 function SpotlightCard({ children }: { children?: ReactNode }) {
-  // Reuse useSpotlight: it caches the element rect (ResizeObserver + scroll/resize)
-  // so the RAF callback stays layout-read-free, and writes --mx/--my onto the card.
-  // The gradient child inherits those custom properties.
-  const { ref, onMouseMove } = useSpotlight()
-  const [opacity, setOpacity] = useState(0)
-
-  // Hover is mouse/trackpad only. Pointer events say which input it was; the
-  // mouse events a tap also fires don't, and turned the glow back on after the
-  // finger lifted, leaving it stuck until the next tap elsewhere.
-  const handlePointerEnter = useCallback((e: PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== 'touch') setOpacity(1)
-  }, [])
-  const handlePointerLeave = useCallback((e: PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== 'touch') setOpacity(0)
-  }, [])
-
-  // Touch has no hover; set the spotlight position once from the touch point.
-  // e.currentTarget is the card, so no extra ref is needed.
-  const handleTouchStart = useCallback((e: TouchEvent<HTMLDivElement>) => {
-    const el    = e.currentTarget
-    const rect  = el.getBoundingClientRect()
-    const touch = e.touches[0]
-    if (!touch) return
-    el.style.setProperty('--mx', `${touch.clientX - rect.left}px`)
-    el.style.setProperty('--my', `${touch.clientY - rect.top}px`)
-    setOpacity(1)
-  }, [])
-  const handleTouchEnd = useCallback(() => setOpacity(0), [])
-
   return (
-    <GlassCard
-      ref={ref}
-      grid
-      // min-h-min: overflow-hidden would otherwise let CSS Grid shrink this
-      // below its content (Skills wraps taller than Tools) and clip the tags.
-      className="min-h-min"
-      onMouseMove={onMouseMove}
-      onPointerEnter={handlePointerEnter}
-      onPointerLeave={handlePointerLeave}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-    >
-      <m.div
-        className="cap-card__spotlight"
-        initial={{ opacity: 0 }}
-        animate={{ opacity }}
-        transition={{ duration: 0.3, ease: EASE_OUT }}
-        style={{ background: 'radial-gradient(circle at var(--mx, 50%) var(--my, 50%), var(--color-brand-glow), var(--color-clear) 80%)' }}
-      />
+    // min-h-min: overflow-hidden would otherwise let CSS Grid shrink this
+    // below its content (Skills wraps taller than Tools) and clip the tags.
+    <GlassCard grid spotlight className="min-h-min">
       {children}
     </GlassCard>
   )
