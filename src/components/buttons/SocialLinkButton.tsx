@@ -4,6 +4,7 @@ import { m } from 'motion/react'
 import { GITHUB_URL, LINKEDIN_URL, X_URL } from '@/constants/site'
 import { useButtonState, type ButtonState } from '@/hooks/useButtonState'
 import { SPRING_SNAP, INSTANT } from '@/constants/animations'
+import Button from '@/components/buttons/Button'
 
 interface IconLinkButtonStyle {
   borderColor: string
@@ -64,7 +65,8 @@ export default function SocialLinkButton({ network }: { network: keyof typeof NE
   const s = ICON_LINK_BUTTON_STATES[state]
 
   return (
-    <m.a
+    <Button
+      as={m.a}
       href={href}
       target="_blank"
       rel="noopener noreferrer"
@@ -77,11 +79,13 @@ export default function SocialLinkButton({ network }: { network: keyof typeof NE
       }}
       // Hover is instant (hover restraint, design.md); only press keeps the snap spring.
       transition={state === 'pressed' ? SPRING_SNAP : INSTANT}
-      className="inline-flex items-center justify-center shrink-0 size-11 rounded-control border border-clear"
+      size="icon"
+      variant="ghost"
+      className="shrink-0"
     >
       <svg width={size} height={size} viewBox="0 0 24 24" fill={s.iconColor} aria-hidden="true">
         <path d={path} />
       </svg>
-    </m.a>
+    </Button>
   )
 }

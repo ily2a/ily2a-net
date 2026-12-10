@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Mo
 import { createPortal } from 'react-dom'
 import { m } from 'motion/react'
 import BookingDialog from '@/components/booking/BookingDialog'
+import Button from '@/components/buttons/Button'
 import { useWindowWidth } from '@/hooks/useWindowWidth'
 import { isCalCloseAction, readCalEmbedMessage } from '@/lib/cal-embed-message'
 import { inertOthers } from '@/lib/inert-others'
@@ -221,7 +222,8 @@ export default function BookingButton({ static: isStatic = false, className = ''
       {/* A real link to the booking page: it's in the HTML for crawlers,
           agents and no-JS visitors, and Cmd/Ctrl/Shift/middle-click open
           Cal.com in a new tab. A plain click opens the dialog instead. */}
-      <m.a
+      <Button
+        as={m.a}
         href={CAL_BOOKING_URL}
         aria-haspopup="dialog"
         initial={isStatic ? false : { opacity: 0, scale: 0.5 }}
@@ -246,10 +248,11 @@ export default function BookingButton({ static: isStatic = false, className = ''
         transition={{ ...SPRING_ENTRANCE, delay: isStatic ? 0 : HERO_BUTTON_DELAY }}
         onClick={handleClick}
         aria-label="Book a call"
-        className={`inline-flex items-center justify-center btn-pill rounded-control bg-linear-to-b from-cta-1 to-cta-2 text-on-brand ${className}`}
+        variant="cta"
+        className={className}
       >
         <span className="btn-label">Book a call</span>
-      </m.a>
+      </Button>
 
       {mounted && createPortal(
         <BookingDialog

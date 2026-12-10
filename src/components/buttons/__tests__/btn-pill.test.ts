@@ -41,8 +41,14 @@ describe('btn-pill', () => {
     expect(selfSized).toEqual([])
   })
 
-  it('is used by the pill buttons', () => {
-    const users = SITE_FILES.filter((file) => /\bbtn-pill\b/.test(readFileSync(path.join(SRC, file), 'utf8')))
+  it("is Button's pill size, and its default", () => {
+    const button = readFileSync(path.join(SRC, 'components/buttons/Button.tsx'), 'utf8')
+    expect(button).toMatch(/\bpill:\s*'btn-pill'/)
+    expect(button).toMatch(/\bsize = 'pill'/)
+  })
+
+  it('is used by the pill buttons, through Button', () => {
+    const users = SITE_FILES.filter((file) => /<Button\b/.test(readFileSync(path.join(SRC, file), 'utf8')))
     expect(users).toEqual(expect.arrayContaining([
       'components/booking/BookingButton.tsx',
       'components/buttons/TestimonialsButton.tsx',

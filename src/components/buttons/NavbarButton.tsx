@@ -5,6 +5,7 @@ import { m } from 'motion/react'
 import { useButtonState } from '@/hooks/useButtonState'
 import { ICON_LINK_BUTTON_STATES } from '@/components/buttons/SocialLinkButton'
 import { SPRING_SNAP, INSTANT } from '@/constants/animations'
+import Button from '@/components/buttons/Button'
 
 const CraftIcon = ({ color }: { color: string }) => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -38,7 +39,7 @@ export default function NavbarButton({ icon, label, isMobile, onClick, 'aria-cur
   const s    = ICON_LINK_BUTTON_STATES[state]
 
   return (
-    <m.button
+    <Button
       onClick={onClick}
       {...handlers}
       // Mobile renders icon-only, so aria-label is required; desktop renders
@@ -52,7 +53,9 @@ export default function NavbarButton({ icon, label, isMobile, onClick, 'aria-cur
       }}
       // Hover is instant (hover restraint, design.md); only press keeps the snap spring.
       transition={state === 'pressed' ? SPRING_SNAP : INSTANT}
-      className={`inline-flex items-center justify-center shrink-0 rounded-control h-11 border border-clear ${isMobile ? 'w-11' : 'w-26 gap-2'}`}
+      size={isMobile ? 'icon' : 'nav'}
+      variant="ghost"
+      className={isMobile ? 'shrink-0' : 'shrink-0 gap-2'}
     >
       <Icon color={s.iconColor} />
       {!isMobile && (
@@ -64,6 +67,6 @@ export default function NavbarButton({ icon, label, isMobile, onClick, 'aria-cur
           {label}
         </m.span>
       )}
-    </m.button>
+    </Button>
   )
 }

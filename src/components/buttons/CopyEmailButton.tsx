@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { m, AnimatePresence } from 'motion/react'
 import { SPRING_SNAP, HOVER_LIFT, INSTANT, CONFIRM_SWAP, CONFIRM_RING, STROKE_ERASE, STROKE_DRAW } from '@/constants/animations'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+import Button from '@/components/buttons/Button'
 
 const RESET_MS = 2000
 // How far the ring runs out past the edge, in px.
@@ -130,7 +131,7 @@ export default function CopyEmailButton({ email, className = '' }: { email: stri
 
   return (
     <>
-      <m.button
+      <Button
         ref={button}
         type="button"
         onClick={handleClick}
@@ -148,7 +149,8 @@ export default function CopyEmailButton({ email, className = '' }: { email: stri
           // Press and release both snap.
           transition: { ...SPRING_SNAP, out: true },
         }}
-        className={`relative inline-flex items-center justify-center gap-2 btn-pill rounded-control border border-glass-border bg-surface-blur text-text-primary backdrop-blur-md ${className}`}
+        variant="glass"
+        className={`relative gap-2 ${className}`}
       >
         {/* The success / failure edge over the resting one. Its own layer, so
             it fades while the hover edge underneath stays instant. */}
@@ -221,7 +223,7 @@ export default function CopyEmailButton({ email, className = '' }: { email: stri
             </g>
           ))}
         </svg>
-      </m.button>
+      </Button>
       <span role="status" className="sr-only">
         {state === 'copied' ? 'Email address copied' : state === 'failed' ? `Couldn't copy it. My email is ${email}` : ''}
       </span>

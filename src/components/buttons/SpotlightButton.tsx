@@ -1,11 +1,10 @@
 'use client'
 
-// Which button pattern to use (src/components/buttons/):
+// Every button renders Button (Button.tsx: size, variant, `as`). On top of it:
 //   • Spotlight CTA (radial cursor glow on a filled pill) → SpotlightButton
 //     (this file), optionally wrapped in a named component for a fixed call site
 //     (e.g. HomeButton, ViewAllProjectsButton). It is link-only (href required);
-//     for an action, build an m.button from useSpotlight + SpotlightLayer as
-//     BackToTop does.
+//     for an action, give Button useSpotlight + SpotlightLayer as BackToTop does.
 //   • Icon / nav toggle with discrete default/hover/pressed states → useButtonState
 //     + a `states` style map (e.g. NavbarButton, CloseButton, SocialLinkButton).
 //   • One-off visual treatment that none of the above expresses (conic gradient,
@@ -18,6 +17,7 @@ import type { ReactNode } from 'react'
 import { SPRING_SNAP } from '@/constants/animations'
 import { useSpotlight } from '@/hooks/useSpotlight'
 import SpotlightLayer from '@/components/effects/SpotlightLayer'
+import Button from '@/components/buttons/Button'
 
 // Module-level: m.create() is stable and shouldn't re-run on render
 const MotionLink = m.create(Link)
@@ -28,11 +28,6 @@ const SPOTLIGHT = <SpotlightLayer />
 
 type SpotlightVariant = 'default' | 'dark'
 
-const VARIANTS: Record<SpotlightVariant, string> = {
-  default: 'bg-brand text-on-brand',
-  dark:    'bg-spotlight-button-dark text-on-spotlight-button-dark',
-}
-
 interface SpotlightButtonProps {
   href: string
   children: ReactNode
@@ -42,16 +37,18 @@ interface SpotlightButtonProps {
 export default function SpotlightButton({ href, children, variant = 'default' }: SpotlightButtonProps) {
   const { ref, onMouseMove } = useSpotlight()
   return (
-    <MotionLink
+    <Button
+      as={MotionLink}
       ref={ref}
       href={href}
       onMouseMove={onMouseMove}
       whileTap={{ scale: 0.97 }}
       transition={SPRING_SNAP}
-      className={`relative inline-flex items-center justify-center rounded-control btn-pill btn-label ${VARIANTS[variant]} overflow-hidden select-none no-underline`}
+      variant={variant === 'dark' ? 'dark' : 'brand'}
+      className="relative btn-label overflow-hidden select-none no-underline"
     >
       {SPOTLIGHT}
       <span className="relative z-10">{children}</span>
-    </MotionLink>
+    </Button>
   )
 }

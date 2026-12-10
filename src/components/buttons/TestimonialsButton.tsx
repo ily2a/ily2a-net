@@ -1,10 +1,10 @@
 'use client'
 
-import { m } from 'motion/react'
 import { SPRING_SNAP, SPRING_ENTRANCE, HERO_BUTTON_DELAY, HOVER_LIFT, INSTANT } from '@/constants/animations'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useIsTouch } from '@/hooks/useIsTouch'
 import { scrollToElement } from '@/lib/scroll'
+import Button from '@/components/buttons/Button'
 
 export default function TestimonialsButton({ instant }: { instant: boolean }) {
   const prefersReduced = usePrefersReducedMotion()
@@ -12,7 +12,7 @@ export default function TestimonialsButton({ instant }: { instant: boolean }) {
   const isTouch        = useIsTouch()
 
   return (
-    <m.button
+    <Button
       initial={instant ? false : { opacity: 0, scale: 0.5 }}
       animate={{ opacity: 1, scale: 1 }}
       whileHover={{
@@ -36,9 +36,9 @@ export default function TestimonialsButton({ instant }: { instant: boolean }) {
         // carries on from the testimonials instead of jumping back to the hero.
         section?.focus({ preventScroll: true })
       }}
-      className="inline-flex items-center justify-center btn-pill rounded-control border border-glass-border bg-surface-blur text-text-primary backdrop-blur-md"
+      variant="glass"
     >
       <span className="btn-label">Echoes about me</span>
-    </m.button>
+    </Button>
   )
 }

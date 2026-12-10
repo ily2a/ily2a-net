@@ -6,6 +6,7 @@ import { DEMO_CATALOG, isDemoId, type DemoDevice, type DemoMeta } from '@/demos/
 import { DEMO_COMPONENTS } from '@/demos/registry'
 import { DeviceFrame } from '@/demos/DeviceFrames'
 import SilentErrorBoundary from '@/components/errors/SilentErrorBoundary'
+import Button from '@/components/buttons/Button'
 import { EASE_OUT, SPRING_SNAP } from '@/constants/animations'
 import { BREAKPOINTS, FINE_POINTER_QUERY } from '@/constants/tokens'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -136,18 +137,19 @@ export default function LiveDemo({ demo, caption }: LiveDemoProps) {
         </DeviceFrame>
       </div>
       {onPhone && phone && (
-        <m.button
+        <Button
           ref={fullscreenButtonRef}
           type="button"
           aria-haspopup="dialog"
           onClick={() => setFullscreen(true)}
           whileTap={{ scale: 0.97 }}
           transition={SPRING_SNAP}
-          className="self-center inline-flex items-center gap-2 btn-pill rounded-control border border-glass-border bg-glass-bg text-caption text-text-primary whitespace-nowrap"
+          variant="glass-flat"
+          className="self-center gap-2 text-caption whitespace-nowrap"
         >
           {EXPAND_ICON}
           View full screen
-        </m.button>
+        </Button>
       )}
       {caption && (
         <figcaption className="text-caption text-text-secondary text-center">{caption}</figcaption>

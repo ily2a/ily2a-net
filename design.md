@@ -502,7 +502,29 @@ reach for these before authoring a new transition.
 
 ## Interaction Patterns
 
-### Buttons — pick the right one (`SpotlightButton.tsx` header)
+### Buttons — pick the right one (`Button.tsx` and `SpotlightButton.tsx` headers)
+
+Every button renders `Button` (`buttons/Button.tsx`), the one base: `size` and
+`variant` are its props, like a Figma main component's Size and Type.
+
+- **`size`** (all 44px tall): `pill` (default: `btn-pill`, 16px each side,
+  width follows the label), `icon` (44 × 44), `nav` (104 × 44, the desktop
+  navbar), `full` (full width × 44).
+- **`variant`**: `cta` (Book a call), `brand` / `dark` (Spotlight CTAs),
+  `glass` (Echoes about me, Email me), `glass-flat` (View full screen),
+  `surface` (compact navbar Contact), `back-to-top`, `sweep` (Unlock case
+  study), `ghost` (Craft, Skills, the socials), `close`. Left out when a button
+  draws its own fill (`ContactButton`'s layers).
+- **`block`**: `flex` instead of `inline-flex`, for Close (in a plain block
+  wrapper) and the full-width Unlock.
+- **`as`**: the element, `m.button` by default; `m.a` for an outside address
+  (Book a call, the socials), `m.create(Link)` for a site page
+  (`SpotlightButton`).
+
+Everything else passes straight through: Motion props (entrance, press, hover),
+handlers, refs. What a press does, the text style (`btn-label`, `link-label`,
+`text-caption`) and any effect that isn't a fill stay in the component that
+uses `Button`:
 
 - **Spotlight CTA** (radial cursor glow on a filled pill, navigates via `href`) →
   `SpotlightButton`, optionally wrapped in a named component for a fixed call
@@ -587,10 +609,10 @@ Tailwind steps with px in brackets. Hover means a mouse or trackpad only
 `src/components/` unless the path starts with `demos/` or `app/`.
 
 Every pill button takes its size from one Tailwind utility, `btn-pill`
-(`globals.css`: `h-11 px-4`, 44px tall, 16px each side), never its own
-`h-11` and `px-*`; `btn-pill.test.ts` fails a button that sizes itself.
-Fixed-width buttons (`w-26`, full width with a centred label) and 44px icon
-squares keep their own sizes.
+(`globals.css`: `h-11 px-4`, 44px tall, 16px each side), through `Button`'s
+`pill` size, never its own `h-11` and `px-*`; `btn-pill.test.ts` fails a
+button that sizes itself. The other sizes are `Button`'s too: `nav` (`w-26
+h-11`), `full` (`w-full h-11`, a centred label) and `icon` (`size-11`).
 
 ### Inventory
 

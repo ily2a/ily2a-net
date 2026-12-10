@@ -1,7 +1,7 @@
 'use client'
 
 import type { Ref } from 'react'
-import { m } from 'motion/react'
+import Button from '@/components/buttons/Button'
 import { useButtonState, type ButtonState } from '@/hooks/useButtonState'
 import { SPRING_SNAP, INSTANT } from '@/constants/animations'
 
@@ -38,7 +38,7 @@ export default function CloseButton({ ref, onClick }: { ref: Ref<HTMLButtonEleme
   const { state, handlers } = useButtonState()
 
   return (
-    <m.button
+    <Button
       ref={ref}
       onClick={onClick}
       {...handlers}
@@ -50,7 +50,10 @@ export default function CloseButton({ ref, onClick }: { ref: Ref<HTMLButtonEleme
       // Hover is instant (hover restraint, design.md); only press keeps the snap spring.
       transition={state === 'pressed' ? SPRING_SNAP : INSTANT}
       aria-label="Close"
-      className="flex items-center justify-center shrink-0 relative overflow-hidden size-11 rounded-control border-2 p-1.5"
+      block
+      size="icon"
+      variant="close"
+      className="shrink-0 relative overflow-hidden p-1.5"
     >
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <path
@@ -58,6 +61,6 @@ export default function CloseButton({ ref, onClick }: { ref: Ref<HTMLButtonEleme
           fill={states[state].fill}
         />
       </svg>
-    </m.button>
+    </Button>
   )
 }

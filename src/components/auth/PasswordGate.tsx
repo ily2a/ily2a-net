@@ -8,6 +8,7 @@ import NotFoundPasswordBg from '@/components/backgrounds/NotFoundPasswordBg'
 import FloatingNav from '@/components/nav/FloatingNav'
 import SilentErrorBoundary from '@/components/errors/SilentErrorBoundary'
 import { FloatingLabelInput } from '@/components/auth/FloatingLabelInput'
+import Button from '@/components/buttons/Button'
 
 const SESSION_KEY = 'cs_unlocked'
 
@@ -202,16 +203,18 @@ export default function PasswordGate() {
                 </div>
               </div>
 
-              <m.button
+              <Button
                 type="submit"
                 disabled={status === 'checking' || status === 'success' || status === 'ratelimited'}
                 aria-busy={status === 'checking'}
                 whileTap={{ scale: 0.97 }}
                 transition={SPRING_SNAP}
-                className="sweep-button btn-pill w-full rounded-control btn-label disabled:opacity-50 disabled:pointer-events-none"
+                block
+                variant="sweep"
+                className="w-full btn-label disabled:opacity-50 disabled:pointer-events-none"
               >
                 {status === 'checking' ? 'Checking…' : 'Unlock case study'}
-              </m.button>
+              </Button>
             </form>
 
           </m.div>

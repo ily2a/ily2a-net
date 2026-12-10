@@ -178,6 +178,7 @@ Each interactive component's states, size and anatomy are in [design.md › Comp
 - **FloatingLabelInput** — text input with floating label animation, used by the password gate
 
 **Buttons & CTAs**
+- **Button** — the one base every button renders: `size` (`pill` default, `icon`, `nav`, `full`; all 44px tall) and `variant` (the fill and border) as props, `as` for links; Motion props and handlers pass through, and each button below keeps its own behaviour
 - **SpotlightButton** — animated CTA link with a cursor spotlight (`href` required; `default`, `dark` variants)
 - **HomeButton** — "Home" CTA on case-study pages, extracted from SpotlightButton
 - **ViewAllProjectsButton** — "view all projects" CTA, extracted from SpotlightButton
