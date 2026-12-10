@@ -1,8 +1,9 @@
 'use client'
 
 import { useRef } from 'react'
-import { Renderer, Program, Mesh, Triangle, Vec2 } from 'ogl'
+import { Vec2 } from 'ogl'
 import { useWebGLBackground, type WebGLBackgroundContext } from '@/hooks/useWebGLBackground'
+import { createShaderCanvas } from '@/lib/shader-canvas'
 
 const vertex = `
 attribute vec2 position;
@@ -94,23 +95,18 @@ function setupTestimonialsVeil(container: HTMLElement, settings: TestimonialsVei
   // by a 1.5 dpr to ~0.9x. At dpr:1 the effective resolution is ~0.6x (≈2.3x less
   // GPU work); the stacked mix-blend and 30% background overlays mask the softness.
   // depth:false — one full-screen triangle never needs a depth buffer.
-  const renderer = new Renderer({ dpr: 1, depth: false })
-  const gl = renderer.gl
-  const geometry = new Triangle(gl)
-
-  // Written through directly (ogl keeps this object as program.uniforms), so a
-  // misspelled or removed uniform fails typecheck instead of throwing per frame.
-  const uniforms = {
-    uTime:       { value: 0 },
-    uResolution: { value: new Vec2() },
-    uNoise:      { value: settings.noiseIntensity },
-    uWarp:       { value: settings.warpAmount },
-  }
-  const program = new Program(gl, { vertex, fragment, uniforms })
-  const mesh = new Mesh(gl, { geometry, program })
-
-  container.appendChild(gl.canvas)
-  gl.canvas.style.display = 'block'
+  const { renderer, gl, canvas, uniforms, draw, isContextLost, release } = createShaderCanvas(container, {
+    renderer: { dpr: 1, depth: false },
+    vertex,
+    fragment,
+    uniforms: () => ({
+      uTime:       { value: 0 },
+      uResolution: { value: new Vec2() },
+      uNoise:      { value: settings.noiseIntensity },
+      uWarp:       { value: settings.warpAmount },
+    }),
+  })
+  canvas.style.display = 'block'
 
   function resize() {
     const w = container.offsetWidth
@@ -118,8 +114,8 @@ function setupTestimonialsVeil(container: HTMLElement, settings: TestimonialsVei
     if (w === 0 || h === 0) return
     renderer.setSize(w * settings.resolutionScale, h * settings.resolutionScale)
     // reset CSS so the canvas scales to fill parent regardless of pixel resolution
-    gl.canvas.style.width  = '100%'
-    gl.canvas.style.height = '100%'
+    canvas.style.width  = '100%'
+    canvas.style.height = '100%'
     // gl_FragCoord counts drawing-buffer pixels (resolutionScale × the CSS
     // size), so divide by those. The CSS size showed only ~60% of the pattern.
     uniforms.uResolution.value.set(gl.drawingBufferWidth, gl.drawingBufferHeight)
@@ -128,25 +124,22 @@ function setupTestimonialsVeil(container: HTMLElement, settings: TestimonialsVei
   const start = performance.now()
 
   return {
-    canvas: gl.canvas,
-    isContextLost: () => gl.isContextLost(),
+    canvas,
+    isContextLost,
     resize,
     maxFps: 60,
     render() {
       uniforms.uTime.value  = ((performance.now() - start) / 1000) * settings.speed
       uniforms.uNoise.value = settings.noiseIntensity
       uniforms.uWarp.value  = settings.warpAmount
-      renderer.render({ scene: mesh })
+      draw()
     },
     renderStatic() {
       uniforms.uTime.value  = 0
       uniforms.uNoise.value = 0
       uniforms.uWarp.value  = 0
-      renderer.render({ scene: mesh })
+      draw()
     },
-    dispose() {
-      if (gl.canvas.parentNode === container) container.removeChild(gl.canvas)
-      gl.getExtension('WEBGL_lose_context')?.loseContext()
-    },
+    dispose: release,
   }
 }

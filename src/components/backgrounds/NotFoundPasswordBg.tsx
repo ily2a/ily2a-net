@@ -1,8 +1,8 @@
 'use client'
 
-import { Renderer, Program, Mesh, Triangle } from 'ogl'
 import { useRef } from 'react'
 import { useWebGLBackground, type WebGLBackgroundContext } from '@/hooks/useWebGLBackground'
+import { createShaderCanvas } from '@/lib/shader-canvas'
 import { NOTFOUND_BG } from '@/constants/tokens'
 import { hexToRgbNormalized } from '@/lib/color'
 
@@ -151,20 +151,35 @@ export default function NotFoundPasswordBg() {
 // recovery). Static uniforms are set once; render() only advances time and
 // eases the mouse.
 function setupNotFoundPasswordBg(container: HTMLElement): WebGLBackgroundContext {
-  const renderer = new Renderer({
-    alpha: true,
-    premultipliedAlpha: false,
-    antialias: false,
-    dpr: Math.min(window.devicePixelRatio || 1, 1.5),
+  const { renderer, gl, canvas, uniforms, draw, isContextLost, release } = createShaderCanvas(container, {
+    renderer: { alpha: true, premultipliedAlpha: false, antialias: false },
+    vertex: vertexShader,
+    fragment: fragmentShader,
+    uniforms: (gl) => ({
+      uTime:           { value: 0 },
+      uResolution:     { value: [gl.canvas.width, gl.canvas.height] },
+      uSpeed:          { value: SPEED },
+      uInnerLines:     { value: INNER_LINE_COUNT },
+      uOuterLines:     { value: OUTER_LINE_COUNT },
+      uWarpIntensity:  { value: WARP_INTENSITY },
+      uRotation:       { value: (ROTATION_DEG * Math.PI) / 180 },
+      uEdgeFadeWidth:  { value: EDGE_FADE_WIDTH },
+      uColorCycleSpeed:{ value: COLOR_CYCLE_SPEED },
+      uBrightness:     { value: BRIGHTNESS },
+      uColor1:         { value: hexToRgbNormalized(COLOR1) },
+      uColor2:         { value: hexToRgbNormalized(COLOR2) },
+      uColor3:         { value: hexToRgbNormalized(COLOR3) },
+      uMouse:          { value: new Float32Array([0.5, 0.5]) },
+      uMouseInfluence: { value: MOUSE_INFLUENCE },
+    }),
   })
-  const gl = renderer.gl
   gl.clearColor(0, 0, 0, 0)
 
   const currentMouse: [number, number] = [0.5, 0.5]
   let targetMouse: [number, number] = [0.5, 0.5]
 
   function handleMouseMove(e: MouseEvent) {
-    const rect = gl.canvas.getBoundingClientRect()
+    const rect = canvas.getBoundingClientRect()
     targetMouse = [
       (e.clientX - rect.left) / rect.width,
       1.0 - (e.clientY - rect.top) / rect.height,
@@ -174,41 +189,17 @@ function setupNotFoundPasswordBg(container: HTMLElement): WebGLBackgroundContext
     targetMouse = [0.5, 0.5]
   }
 
-  const geometry = new Triangle(gl)
-  // Written through directly (ogl keeps this object as program.uniforms), so a
-  // misspelled or removed uniform fails typecheck instead of throwing per frame.
-  const uniforms = {
-    uTime:           { value: 0 },
-    uResolution:     { value: [gl.canvas.width, gl.canvas.height] },
-    uSpeed:          { value: SPEED },
-    uInnerLines:     { value: INNER_LINE_COUNT },
-    uOuterLines:     { value: OUTER_LINE_COUNT },
-    uWarpIntensity:  { value: WARP_INTENSITY },
-    uRotation:       { value: (ROTATION_DEG * Math.PI) / 180 },
-    uEdgeFadeWidth:  { value: EDGE_FADE_WIDTH },
-    uColorCycleSpeed:{ value: COLOR_CYCLE_SPEED },
-    uBrightness:     { value: BRIGHTNESS },
-    uColor1:         { value: hexToRgbNormalized(COLOR1) },
-    uColor2:         { value: hexToRgbNormalized(COLOR2) },
-    uColor3:         { value: hexToRgbNormalized(COLOR3) },
-    uMouse:          { value: new Float32Array([0.5, 0.5]) },
-    uMouseInfluence: { value: MOUSE_INFLUENCE },
-  }
-  const program = new Program(gl, { vertex: vertexShader, fragment: fragmentShader, uniforms })
-  const mesh = new Mesh(gl, { geometry, program })
-
-  container.appendChild(gl.canvas)
-  gl.canvas.addEventListener('mousemove', handleMouseMove)
-  gl.canvas.addEventListener('mouseleave', handleMouseLeave)
+  canvas.addEventListener('mousemove', handleMouseMove)
+  canvas.addEventListener('mouseleave', handleMouseLeave)
 
   function resize() {
     renderer.setSize(container.offsetWidth, container.offsetHeight)
-    uniforms.uResolution.value = [gl.canvas.width, gl.canvas.height]
+    uniforms.uResolution.value = [canvas.width, canvas.height]
   }
 
   return {
-    canvas: gl.canvas,
-    isContextLost: () => gl.isContextLost(),
+    canvas,
+    isContextLost,
     resize,
     maxFps: 60,
     render(time: number) {
@@ -217,17 +208,16 @@ function setupNotFoundPasswordBg(container: HTMLElement): WebGLBackgroundContext
       currentMouse[1] += 0.05 * (targetMouse[1] - currentMouse[1])
       uniforms.uMouse.value[0] = currentMouse[0]
       uniforms.uMouse.value[1] = currentMouse[1]
-      renderer.render({ scene: mesh })
+      draw()
     },
     renderStatic() {
       uniforms.uTime.value = 0
-      renderer.render({ scene: mesh })
+      draw()
     },
     dispose() {
-      gl.canvas.removeEventListener('mousemove', handleMouseMove)
-      gl.canvas.removeEventListener('mouseleave', handleMouseLeave)
-      if (container.contains(gl.canvas)) container.removeChild(gl.canvas)
-      gl.getExtension('WEBGL_lose_context')?.loseContext()
+      canvas.removeEventListener('mousemove', handleMouseMove)
+      canvas.removeEventListener('mouseleave', handleMouseLeave)
+      release()
     },
   }
 }

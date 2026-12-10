@@ -265,6 +265,7 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 - **scroll.ts** — Motion-based smooth-scroll helper (`animate` from `motion/react`). Holds a module-level controller and stops any in-flight animation before starting a new one, so concurrent calls (rapid nav clicks, ToC + BackToTop overlap) don't fight for `window.scrollY`. Respects `prefers-reduced-motion`, and `scrollToElement` stops short by the target's `scroll-margin-top` (as a native `#hash` jump does)
 - **cal-embed-message.ts** — parses Cal.com embed `postMessage` payloads (`CAL::__closeIframe`, `CAL::__dimensionChanged`, plus legacy `type` names) for BookingButton
 - **studio.ts** — the embedded Studio's route: `STUDIO_PATH` (also `sanity.config.ts`'s `basePath`), `isStudioPath` (keeps the custom cursor out of it) and `dropStudioEvents` (the Analytics / Speed Insights `beforeSend` that drops Studio visits)
+- **shader-canvas.ts** — `createShaderCanvas(container, { renderer, vertex, fragment, uniforms })`: the GL plumbing the four WebGL backgrounds share (ogl renderer with DPR capped at `MAX_DPR` 1.5 by default, one full-screen triangle, the canvas appended, `draw()`, and `release()` that removes the canvas, frees the program and geometry and loses the context); each background keeps its own uniforms, resize and frame logic
 - **set-ref.ts** — `setRef(ref, el)` hands a node to a ref of either kind (callback or object); Button uses it to pass its node to a caller's ref and its spotlight at once
 
 ## Deployment

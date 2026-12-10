@@ -854,8 +854,11 @@ OGL-driven shader backgrounds (`HeroBg`, `ContactBg` inside the contact card,
 `opacity-35` behind the Contact section — and `NotFoundPasswordBg`) share
 `useWebGLBackground`: pauses
 RAF when off-screen, tab-hidden, or modal-occluded (via the framework-agnostic
-`modal-store`); honors reduced motion; rebuilds on GL context loss. Hero /
-Contact / NotFoundPassword cap DPR at 1.5; `TestimonialsVeil` hard-codes
+`modal-store`); honors reduced motion; rebuilds on GL context loss. Each
+builds its GL with `createShaderCanvas` (`lib/shader-canvas.ts`): the ogl
+renderer, one full-screen triangle with its shader, the canvas in the
+container, and the release (canvas out, program and geometry freed, context
+lost). DPR is capped at 1.5 (`MAX_DPR`) by default; `TestimonialsVeil` passes
 `dpr: 1` (expensive CPPN fragment). Colours come from the `tokens.ts` mirrors
 of their roles (`HERO_BG`, `CONTACT_BG`, `NOTFOUND_BG`, `BACKGROUND`) →
 `hexToRgbNormalized` (`lib/color.ts`), since CSS vars can't reach shader uniforms.

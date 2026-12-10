@@ -1,9 +1,9 @@
 'use client'
 
-import { Renderer, Program, Mesh, Triangle } from 'ogl'
 import { useRef } from 'react'
 import { hexToRgbNormalized } from '@/lib/color'
 import { useWebGLBackground, type WebGLBackgroundContext } from '@/hooks/useWebGLBackground'
+import { createShaderCanvas } from '@/lib/shader-canvas'
 
 const VERT = `#version 300 es
 in vec2 position;
@@ -134,35 +134,24 @@ export default function ContactBg({
 // Builds the ogl aurora renderer/program/mesh and returns the lifecycle contract
 // for useWebGLBackground.
 function setupContactBg(container: HTMLElement, settings: ContactBgProps): WebGLBackgroundContext {
-  // antialias:false + capped dpr — fragment-bound shader doesn't benefit from
-  // MSAA and full retina pixel work is wasted on a soft gradient effect.
-  const renderer = new Renderer({
-    alpha: true,
-    premultipliedAlpha: true,
-    antialias: false,
-    dpr: Math.min(window.devicePixelRatio || 1, 1.5),
+  // antialias:false + capped dpr (the default) — fragment-bound shader doesn't
+  // benefit from MSAA and full retina pixel work is wasted on a soft gradient.
+  const { renderer, gl, canvas, uniforms, draw, isContextLost, release } = createShaderCanvas(container, {
+    renderer: { alpha: true, premultipliedAlpha: true, antialias: false },
+    vertex: VERT,
+    fragment: FRAG,
+    uniforms: (gl) => ({
+      uTime:       { value: 0 },
+      uAmplitude:  { value: settings.amplitude },
+      uColorStops: { value: settings.colorStops.map(hexToRgbNormalized) },
+      uResolution: { value: [gl.drawingBufferWidth, gl.drawingBufferHeight] },
+      uBlend:      { value: settings.blend },
+    }),
+    noUv: true,
   })
-  const gl = renderer.gl
   gl.clearColor(0, 0, 0, 0)
   gl.enable(gl.BLEND)
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
-
-  const geometry = new Triangle(gl)
-  if (geometry.attributes.uv) delete geometry.attributes.uv
-
-  // Written through directly (ogl keeps this object as program.uniforms), so a
-  // misspelled or removed uniform fails typecheck instead of throwing per frame.
-  const uniforms = {
-    uTime:       { value: 0 },
-    uAmplitude:  { value: settings.amplitude },
-    uColorStops: { value: settings.colorStops.map(hexToRgbNormalized) },
-    uResolution: { value: [gl.drawingBufferWidth, gl.drawingBufferHeight] },
-    uBlend:      { value: settings.blend },
-  }
-  const program = new Program(gl, { vertex: VERT, fragment: FRAG, uniforms })
-
-  const mesh = new Mesh(gl, { geometry, program })
-  container.appendChild(gl.canvas)
 
   function resize() {
     const width = container.offsetWidth
@@ -174,20 +163,15 @@ function setupContactBg(container: HTMLElement, settings: ContactBgProps): WebGL
   }
 
   return {
-    canvas: gl.canvas,
-    isContextLost: () => gl.isContextLost(),
+    canvas,
+    isContextLost,
     resize,
     maxFps: 60,
     render(t: number) {
       uniforms.uTime.value = t * 0.001 * settings.speed
-      renderer.render({ scene: mesh })
+      draw()
     },
-    renderStatic() {
-      renderer.render({ scene: mesh })
-    },
-    dispose() {
-      if (gl.canvas.parentNode === container) container.removeChild(gl.canvas)
-      gl.getExtension('WEBGL_lose_context')?.loseContext()
-    },
+    renderStatic: draw,
+    dispose: release,
   }
 }

@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { Renderer, Program, Mesh, Triangle } from 'ogl'
 import { useWebGLBackground } from '@/hooks/useWebGLBackground'
+import { createShaderCanvas } from '@/lib/shader-canvas'
 import { hexToRgbNormalized } from '@/lib/color'
 
 // Shader source strings defined at module level — created once, never recreated.
@@ -132,38 +132,29 @@ const HeroBg = ({
   // returns the lifecycle contract; render() holds the mouse-damping /
   // auto-animate math. ──────────────────────────────────────────────────────
   useWebGLBackground(containerRef, (container) => {
-    const renderer = new Renderer({
-      // Cap at 1.5 — on a DPR-3 phone the shader otherwise renders at 3×
-      // (9× pixels), which saturates the GPU and destroys mobile INP.
-      dpr: Math.min(window.devicePixelRatio || 1, 1.5),
-      alpha: true,
-      antialias: false, // doubles pixel work on Retina for no visible gain in a shader effect
+    // Capped dpr (the default); no antialias: it doubles pixel work on Retina
+    // for no visible gain in a shader effect.
+    const { renderer, gl, canvas, uniforms, draw, isContextLost, release } = createShaderCanvas(container, {
+      renderer: { alpha: true, antialias: false },
+      vertex: VERTEX_SHADER,
+      fragment: FRAGMENT_SHADER,
+      uniforms: (gl) => ({
+        iResolution: { value: [gl.drawingBufferWidth, gl.drawingBufferHeight, 1] },
+        iMouse:            { value: [0, 0] },
+        iTime:             { value: 0 },
+        uAngle:            { value: (angle * Math.PI) / 180 },
+        uNoise:            { value: noise },
+        uBlindCount:       { value: Math.max(1, blindCount) },
+        uSpotlightRadius:  { value: spotlightRadius },
+        uSpotlightSoftness:{ value: spotlightSoftness },
+        uSpotlightOpacity: { value: spotlightOpacity },
+        uColor0:           { value: hexToRgbNormalized(gradientColors[0]) },
+        uColor1:           { value: hexToRgbNormalized(gradientColors[1]) },
+        uColor2:           { value: hexToRgbNormalized(gradientColors[2]) },
+        uColor3:           { value: hexToRgbNormalized(gradientColors[3]) },
+      }),
     })
-    const gl = renderer.gl
-    const canvas = gl.canvas
-
     canvas.className = 'w-full h-full block'
-    container.appendChild(canvas)
-
-    const uniforms = {
-      iResolution: { value: [gl.drawingBufferWidth, gl.drawingBufferHeight, 1] },
-      iMouse:            { value: [0, 0] },
-      iTime:             { value: 0 },
-      uAngle:            { value: (angle * Math.PI) / 180 },
-      uNoise:            { value: noise },
-      uBlindCount:       { value: Math.max(1, blindCount) },
-      uSpotlightRadius:  { value: spotlightRadius },
-      uSpotlightSoftness:{ value: spotlightSoftness },
-      uSpotlightOpacity: { value: spotlightOpacity },
-      uColor0:           { value: hexToRgbNormalized(gradientColors[0]) },
-      uColor1:           { value: hexToRgbNormalized(gradientColors[1]) },
-      uColor2:           { value: hexToRgbNormalized(gradientColors[2]) },
-      uColor3:           { value: hexToRgbNormalized(gradientColors[3]) },
-    }
-
-    const program = new Program(gl, { vertex: VERTEX_SHADER, fragment: FRAGMENT_SHADER, uniforms })
-    const geometry = new Triangle(gl)
-    const mesh = new Mesh(gl, { geometry, program })
 
     const resize = () => {
       const rect = container.getBoundingClientRect()
@@ -203,7 +194,7 @@ const HeroBg = ({
 
     const paintFrame = () => {
       try {
-        renderer.render({ scene: mesh })
+        draw()
         if (!didFirstFrameRef.current) {
           didFirstFrameRef.current = true
           try { onFirstFrameRef.current?.() } catch {}
@@ -213,7 +204,7 @@ const HeroBg = ({
 
     return {
       canvas,
-      isContextLost: () => gl.isContextLost(),
+      isContextLost,
       resize,
       render(t: number) {
         const tSec = t * 0.001
@@ -259,12 +250,7 @@ const HeroBg = ({
       dispose() {
         window.removeEventListener('pointermove', onPointerMove)
         window.removeEventListener('scroll', onScroll)
-        if (canvas.parentElement === container) container.removeChild(canvas)
-        program.remove()
-        geometry.remove()
-        // ogl's Renderer has no destroy(); release the context explicitly, as
-        // the other backgrounds do, instead of waiting for GC.
-        gl.getExtension('WEBGL_lose_context')?.loseContext()
+        release()
       },
     }
   })
