@@ -309,6 +309,12 @@ statement → buttons at every breakpoint.
 
 Page gutter: every section and page pads `px-4` (16px) below `tab`, then
 `tab:px-10 → desk:px-14 → xl:px-20` (the hero steps at `md:px-10 → lg:px-16`).
+`Section` (`sections/Section.tsx`) is that shell for Craft, Capabilities,
+Testimonials, Contact and the loading skeleton: the gutter, `py-7 → tab:py-8 →
+desk:py-10` (`clearNav`: `pb-31` instead, for the last section under the
+floating navbar), and the centred column at `gap-5 → tab:gap-8`.
+`SectionHeader` is its title (`heading-section`) over the description
+(`text-md text-secondary`) at `gap-2`.
 Grid cards (`GlassCard grid`: testimonials, capabilities) pad `p-5` on mobile, `tab:p-6` up; the
 contact card steps `p-6 → tab:p-10 → desk:p-14`.
 

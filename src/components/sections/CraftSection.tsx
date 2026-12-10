@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { m } from 'motion/react'
 import ProjectCard, { type ProjectCardData } from '@/components/sections/ProjectCard'
 import ViewAllProjectsButton from '@/components/buttons/ViewAllProjectsButton'
+import { Section, SectionHeader } from '@/components/sections/Section'
 import { CRAFT_DESCRIPTION } from '@/constants/site'
 import { SPRING_SNAP, STAGGER_PARENT, STAGGER_CHILD, VIEWPORT_ONCE } from '@/constants/animations'
 
@@ -24,55 +25,48 @@ interface CraftSectionProps {
 
 export default function CraftSection({
   projects,
-  headingAs: Tag = 'h2',
+  headingAs = 'h2',
   showViewAll = false,
   navOffset = false,
   priorityCount = 0,
 }: CraftSectionProps) {
   return (
-    <section
-      id="work"
-      tabIndex={-1}
-      className={`w-full flex justify-center px-4 py-7 tab:px-10 tab:py-8 desk:px-14 desk:py-10 xl:px-20 ${navOffset ? 'pt-15' : ''}`}
-    >
-      <div className="w-full max-w-column flex flex-col gap-5 tab:gap-8 tab:max-w-none xl:max-w-page">
-        <div className="flex flex-col gap-2">
-          <div className="flex justify-between items-baseline">
-            <Tag className="heading-section text-text-primary">Craft</Tag>
-            {showViewAll && (
-              <>
-                <div className="tab:hidden">
-                  <MotionLink
-                    href="/craft"
-                    className="inline-flex items-center h-9 px-1.5 link-label no-underline"
-                    animate={{ color: 'var(--color-text-primary)' }}
-                    whileHover={{ color: 'var(--color-brand)' }}
-                    whileTap={{ color: 'var(--color-brand)' }}
-                    transition={SPRING_SNAP}
-                  >View all projects</MotionLink>
-                </div>
-                <div className="hidden tab:block">
-                  <ViewAllProjectsButton />
-                </div>
-              </>
-            )}
-          </div>
-          <p className="text-md text-text-secondary">{CRAFT_DESCRIPTION}</p>
-        </div>
-        <m.div
-          className="grid grid-cols-1 gap-4 mobile:grid-cols-2"
-          variants={STAGGER_PARENT}
-          initial="hidden"
-          whileInView="show"
-          viewport={VIEWPORT_ONCE}
-        >
-          {projects.map((project, i) => (
-            <m.div key={project._id} variants={STAGGER_CHILD}>
-              <ProjectCard project={project} priority={i < priorityCount} />
-            </m.div>
-          ))}
-        </m.div>
-      </div>
-    </section>
+    <Section id="work" tabIndex={-1} className={navOffset ? 'pt-15' : undefined}>
+      <SectionHeader
+        title="Craft"
+        headingAs={headingAs}
+        description={CRAFT_DESCRIPTION}
+        action={showViewAll ? (
+          <>
+            <div className="tab:hidden">
+              <MotionLink
+                href="/craft"
+                className="inline-flex items-center h-9 px-1.5 link-label no-underline"
+                animate={{ color: 'var(--color-text-primary)' }}
+                whileHover={{ color: 'var(--color-brand)' }}
+                whileTap={{ color: 'var(--color-brand)' }}
+                transition={SPRING_SNAP}
+              >View all projects</MotionLink>
+            </div>
+            <div className="hidden tab:block">
+              <ViewAllProjectsButton />
+            </div>
+          </>
+        ) : null}
+      />
+      <m.div
+        className="grid grid-cols-1 gap-4 mobile:grid-cols-2"
+        variants={STAGGER_PARENT}
+        initial="hidden"
+        whileInView="show"
+        viewport={VIEWPORT_ONCE}
+      >
+        {projects.map((project, i) => (
+          <m.div key={project._id} variants={STAGGER_CHILD}>
+            <ProjectCard project={project} priority={i < priorityCount} />
+          </m.div>
+        ))}
+      </m.div>
+    </Section>
   )
 }

@@ -8,6 +8,7 @@ import SocialLinkButton from '@/components/buttons/SocialLinkButton'
 import CopyEmailButton from '@/components/buttons/CopyEmailButton'
 import TestimonialsBg from '@/components/backgrounds/TestimonialsBg'
 import { GlassCard } from '@/components/effects/Glass'
+import { Section, SectionHeader } from '@/components/sections/Section'
 import { fadeUp } from '@/constants/animations'
 import { CONTACT_BG } from '@/constants/tokens'
 import { EMAIL, GITHUB_HANDLE, GITHUB_URL, LINKEDIN_HANDLE, LINKEDIN_URL, X_HANDLE, X_URL } from '@/constants/site'
@@ -28,62 +29,65 @@ function DetailRow({ label, children, action }: { label: string; children: React
 
 export default function ContactSection() {
   return (
-    <section id="contact" tabIndex={-1} className="w-full relative overflow-hidden flex justify-center px-4 pt-7 pb-31 tab:px-10 tab:pt-8 desk:px-14 desk:pt-10 xl:px-20">
-      {/* ── WebGL background (shared with Testimonials) ── */}
-      <div className="absolute inset-0 opacity-35">
-        <TestimonialsBg />
-      </div>
+    <Section
+      id="contact"
+      tabIndex={-1}
+      clearNav
+      // The WebGL veil shared with Testimonials, dimmed.
+      background={(
+        <div className="absolute inset-0 opacity-35">
+          <TestimonialsBg />
+        </div>
+      )}
+    >
 
-      <div className="w-full max-w-column relative z-[1] flex flex-col gap-5 tab:gap-8 tab:max-w-none xl:max-w-page">
+      {/* ── Full-width header ── */}
+      <SectionHeader
+        as={m.div}
+        {...fadeUp(0)}
+        title="Contact"
+        description="Open to Design Engineer roles and contract work. Remote, worldwide."
+      />
 
-        {/* ── Full-width header ── */}
-        <m.div className="flex flex-col gap-2" {...fadeUp(0)}>
-          <h2 className="heading-section text-text-primary">Contact</h2>
-          <p className="text-md text-text-secondary">
-            Open to Design Engineer roles and contract work. Remote, worldwide.
-          </p>
-        </m.div>
+      {/* ── Contact card ── */}
+      <GlassCard
+        as={m.div}
+        className="relative flex flex-col gap-10 p-6 tab:p-10 desk:flex-row desk:items-center desk:justify-between desk:p-14 overflow-hidden"
+        {...fadeUp(0.1)}
+      >
+        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <ContactBg colorStops={CONTACT_BG}amplitude={1.2} blend={0.6} speed={0.5} />
+        </div>
 
-        {/* ── Contact card ── */}
-        <GlassCard
-          as={m.div}
-          className="relative flex flex-col gap-10 p-6 tab:p-10 desk:flex-row desk:items-center desk:justify-between desk:p-14 overflow-hidden"
-          {...fadeUp(0.1)}
-        >
-          <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-            <ContactBg colorStops={CONTACT_BG}amplitude={1.2} blend={0.6} speed={0.5} />
+        {/* Copy + CTAs: stacked full width until desk, side by side from there */}
+        <div className="relative flex flex-col gap-8 desk:max-w-155">
+          <p className="heading-page text-text-primary">Bring the problem everyone&apos;s avoiding.</p>
+          <div className="flex flex-col gap-3 desk:flex-row">
+            <BookingButton static className="w-full desk:w-auto" />
+            <CopyEmailButton email={EMAIL} className="w-full desk:w-auto" />
           </div>
+        </div>
 
-          {/* Copy + CTAs: stacked full width until desk, side by side from there */}
-          <div className="relative flex flex-col gap-8 desk:max-w-155">
-            <p className="heading-page text-text-primary">Bring the problem everyone&apos;s avoiding.</p>
-            <div className="flex flex-col gap-3 desk:flex-row">
-              <BookingButton static className="w-full desk:w-auto" />
-              <CopyEmailButton email={EMAIL} className="w-full desk:w-auto" />
-            </div>
-          </div>
+        {/* Details */}
+        <div className="relative flex flex-col gap-3 w-full desk:w-80 desk:shrink-0">
+          <DetailRow label="LinkedIn" action={<SocialLinkButton network="linkedin" />}>
+            <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="flex-1 self-stretch flex items-center text-body-strong text-text-primary">
+              {`@${LINKEDIN_HANDLE}`}
+            </a>
+          </DetailRow>
+          <DetailRow label="GitHub" action={<SocialLinkButton network="github" />}>
+            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="flex-1 self-stretch flex items-center text-body-strong text-text-primary">
+              {`@${GITHUB_HANDLE}`}
+            </a>
+          </DetailRow>
+          <DetailRow label="X" action={<SocialLinkButton network="x" />}>
+            <a href={X_URL} target="_blank" rel="noopener noreferrer" className="flex-1 self-stretch flex items-center text-body-strong text-text-primary">
+              {`@${X_HANDLE}`}
+            </a>
+          </DetailRow>
+        </div>
+      </GlassCard>
 
-          {/* Details */}
-          <div className="relative flex flex-col gap-3 w-full desk:w-80 desk:shrink-0">
-            <DetailRow label="LinkedIn" action={<SocialLinkButton network="linkedin" />}>
-              <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="flex-1 self-stretch flex items-center text-body-strong text-text-primary">
-                {`@${LINKEDIN_HANDLE}`}
-              </a>
-            </DetailRow>
-            <DetailRow label="GitHub" action={<SocialLinkButton network="github" />}>
-              <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="flex-1 self-stretch flex items-center text-body-strong text-text-primary">
-                {`@${GITHUB_HANDLE}`}
-              </a>
-            </DetailRow>
-            <DetailRow label="X" action={<SocialLinkButton network="x" />}>
-              <a href={X_URL} target="_blank" rel="noopener noreferrer" className="flex-1 self-stretch flex items-center text-body-strong text-text-primary">
-                {`@${X_HANDLE}`}
-              </a>
-            </DetailRow>
-          </div>
-        </GlassCard>
-
-      </div>
-    </section>
+    </Section>
   )
 }

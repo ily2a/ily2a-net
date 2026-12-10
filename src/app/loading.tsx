@@ -1,3 +1,5 @@
+import { Section } from '@/components/sections/Section'
+
 export default function Loading() {
   return (
     <main aria-busy="true" aria-label="Loading page content">
@@ -24,16 +26,14 @@ export default function Loading() {
       </section>
 
       {/* ── Craft section skeleton ── */}
-      <section className="w-full flex justify-center px-4 py-7 tab:px-10 tab:py-8 desk:px-14 desk:py-10 xl:px-20">
-        <div className="w-full max-w-column flex flex-col gap-5 tab:gap-8 tab:max-w-none xl:max-w-page">
-          <div className="skeleton h-6 w-24 rounded-skeleton" />
-          <div className="grid grid-cols-1 gap-4 mobile:grid-cols-2">
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="skeleton w-full rounded-card aspect-16/10" />
-            ))}
-          </div>
+      <Section>
+        <div className="skeleton h-6 w-24 rounded-skeleton" />
+        <div className="grid grid-cols-1 gap-4 mobile:grid-cols-2">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="skeleton w-full rounded-card aspect-16/10" />
+          ))}
         </div>
-      </section>
+      </Section>
     </main>
   )
 }

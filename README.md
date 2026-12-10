@@ -165,6 +165,7 @@ Each interactive component's states, size and anatomy are in [design.md › Comp
 - **BackToTop** — scroll-to-top utility
 
 **Home Page Sections**
+- **Section** / **SectionHeader** — every section's shell (page gutter, vertical padding, the centred column; `background` for a WebGL layer behind it, `clearNav` for the last section's room under the navbar) and its title over a one-line description; used by the four sections below and the loading skeleton
 - **HeroSection** — hero with entrance animations (played once per session)
 - **CraftSection** — project grid: the four featured projects on the home page, every project on `/craft`
 - **CapabilitiesSection** — services / capabilities list

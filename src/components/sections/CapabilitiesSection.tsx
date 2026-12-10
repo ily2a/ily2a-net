@@ -7,6 +7,7 @@ import { EASE_OUT, STAGGER_PARENT, STAGGER_CHILD, VIEWPORT_ONCE } from '@/consta
 import { useSpotlight } from '@/hooks/useSpotlight'
 import { GlassCard } from '@/components/effects/Glass'
 import { Tag } from '@/components/ui/Tag'
+import { Section, SectionHeader } from '@/components/sections/Section'
 
 const CARDS = [
   {
@@ -127,81 +128,77 @@ function CardHeader({ icon, title, divider }: { icon: string; title: string; div
 
 export default function CapabilitiesSection() {
   return (
-    <section id="capabilities" tabIndex={-1} className="w-full flex justify-center px-4 py-7 tab:px-10 tab:py-8 desk:px-14 desk:py-10 xl:px-20">
-      <div className="w-full max-w-column flex flex-col gap-5 tab:gap-8 tab:max-w-none xl:max-w-page">
+    <Section id="capabilities" tabIndex={-1}>
 
-        {/* ── Header ── */}
-        <div className="flex flex-col gap-2">
-          <h2 className="heading-section text-text-primary">Capabilities</h2>
-          <p className="text-md text-text-secondary">
-            End-to-end product design with the technical range to build what I design.
-          </p>
-        </div>
+      {/* ── Header ── */}
+      <SectionHeader
+        title="Capabilities"
+        description="End-to-end product design with the technical range to build what I design."
+      />
 
-        {/* ── Cards ── */}
-        <div className="flex flex-col gap-3">
+      {/* ── Cards ── */}
+      <div className="flex flex-col gap-3">
 
-          {/* ── Service cards ── */}
-          <m.div
-            className="grid grid-cols-1 gap-3 mobile:grid-cols-2"
-            variants={STAGGER_PARENT}
-            initial="hidden"
-            whileInView="show"
-            viewport={VIEWPORT_ONCE}
-          >
-            {CARDS.map((card) => (
-              <m.div key={card.title} variants={STAGGER_CHILD}>
-                <SpotlightCard>
-                  <CardHeader icon={card.icon} title={card.title} divider={card.divider} />
-                  <p className="text-body-card text-brand">{card.description}</p>
-                  <Tags items={card.tags} />
-                </SpotlightCard>
-              </m.div>
-            ))}
-          </m.div>
-
-          {/* ── Skills + Tools ── */}
-          <m.div
-            className="grid grid-cols-1 gap-3 mobile:grid-cols-[2fr_1fr]"
-            variants={STAGGER_PARENT}
-            initial="hidden"
-            whileInView="show"
-            viewport={VIEWPORT_ONCE}
-          >
-            <m.div variants={STAGGER_CHILD}>
+        {/* ── Service cards ── */}
+        <m.div
+          className="grid grid-cols-1 gap-3 mobile:grid-cols-2"
+          variants={STAGGER_PARENT}
+          initial="hidden"
+          whileInView="show"
+          viewport={VIEWPORT_ONCE}
+        >
+          {CARDS.map((card) => (
+            <m.div key={card.title} variants={STAGGER_CHILD}>
               <SpotlightCard>
-                <CardHeader icon="/capabilities-icons/arrow.png" title="Skills" divider="from-divider-light-1 via-divider-light-2" />
-                <div className="flex flex-col gap-3">
-                  {SKILL_GROUPS.map((group) => (
-                    <div key={group.label} className="flex flex-row items-start gap-4">
-                      <p className="inline-flex items-center w-13 shrink-0 px-3 py-1.25 text-skill-label text-brand">{group.label}</p>
-                      <Tags items={group.items} />
-                    </div>
-                  ))}
-                </div>
+                <CardHeader icon={card.icon} title={card.title} divider={card.divider} />
+                <p className="text-body-card text-brand">{card.description}</p>
+                <Tags items={card.tags} />
               </SpotlightCard>
             </m.div>
+          ))}
+        </m.div>
 
-            <m.div variants={STAGGER_CHILD}>
-              <SpotlightCard>
-                <CardHeader icon="/capabilities-icons/brain.png" title="Tools" divider="from-divider-mid-1 via-divider-mid-2" />
-                <p className="text-body-card text-brand">The stack I work in daily</p>
-                {/* role="list" re-declared: Safari+VoiceOver drops the implicit list role when list-style is removed. */}
-                {/* react-doctor-disable-next-line react-doctor/no-redundant-roles */}
-                <ul className="flex flex-wrap gap-2" role="list">
-                  {TOOLS.map((tool) => (
-                    <Tag as="li" key={tool.name} variant="outline" className="gap-1.5">
-                      <Image src={tool.logo} alt="" aria-hidden="true" width={16} height={16} sizes="16px" className="size-4 object-contain shrink-0" />
-                      {tool.name}
-                    </Tag>
-                  ))}
-                </ul>
-              </SpotlightCard>
-            </m.div>
+        {/* ── Skills + Tools ── */}
+        <m.div
+          className="grid grid-cols-1 gap-3 mobile:grid-cols-[2fr_1fr]"
+          variants={STAGGER_PARENT}
+          initial="hidden"
+          whileInView="show"
+          viewport={VIEWPORT_ONCE}
+        >
+          <m.div variants={STAGGER_CHILD}>
+            <SpotlightCard>
+              <CardHeader icon="/capabilities-icons/arrow.png" title="Skills" divider="from-divider-light-1 via-divider-light-2" />
+              <div className="flex flex-col gap-3">
+                {SKILL_GROUPS.map((group) => (
+                  <div key={group.label} className="flex flex-row items-start gap-4">
+                    <p className="inline-flex items-center w-13 shrink-0 px-3 py-1.25 text-skill-label text-brand">{group.label}</p>
+                    <Tags items={group.items} />
+                  </div>
+                ))}
+              </div>
+            </SpotlightCard>
           </m.div>
 
-        </div>
+          <m.div variants={STAGGER_CHILD}>
+            <SpotlightCard>
+              <CardHeader icon="/capabilities-icons/brain.png" title="Tools" divider="from-divider-mid-1 via-divider-mid-2" />
+              <p className="text-body-card text-brand">The stack I work in daily</p>
+              {/* role="list" re-declared: Safari+VoiceOver drops the implicit list role when list-style is removed. */}
+              {/* react-doctor-disable-next-line react-doctor/no-redundant-roles */}
+              <ul className="flex flex-wrap gap-2" role="list">
+                {TOOLS.map((tool) => (
+                  <Tag as="li" key={tool.name} variant="outline" className="gap-1.5">
+                    <Image src={tool.logo} alt="" aria-hidden="true" width={16} height={16} sizes="16px" className="size-4 object-contain shrink-0" />
+                    {tool.name}
+                  </Tag>
+                ))}
+              </ul>
+            </SpotlightCard>
+          </m.div>
+        </m.div>
+
       </div>
-    </section>
+    </Section>
   )
 }
