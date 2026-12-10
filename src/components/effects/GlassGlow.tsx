@@ -2,7 +2,7 @@
 
 import { useCallback, useState, type ElementType, type PointerEvent, type ReactNode, type TouchEvent } from 'react'
 import { m } from 'motion/react'
-import { EASE_OUT } from '@/constants/animations'
+import { GLOW_FADE } from '@/constants/animations'
 import { useSpotlight } from '@/hooks/useSpotlight'
 
 // GlassCard's `spotlight` (the capability cards): a brand glow under the
@@ -63,7 +63,7 @@ export default function GlassGlow({ as, className, children, ...rest }: {
         className="pointer-events-none absolute inset-0 rounded-card"
         initial={{ opacity: 0 }}
         animate={{ opacity }}
-        transition={{ duration: 0.3, ease: EASE_OUT }}
+        transition={GLOW_FADE}
         style={{ background: 'radial-gradient(circle at var(--mx, 50%) var(--my, 50%), var(--color-brand-glow), var(--color-clear) 80%)' }}
       />
       {children}

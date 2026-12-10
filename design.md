@@ -44,7 +44,7 @@ These three are hard rules. Audit every UI change against them before shipping:
    - `.sweep-button` — `background-position` sweep across a multi-stop
      gradient, plus the paired `color` change on the same hover/active. Pure CSS
      expresses the gradient interpolation cleaner than a JS driver.
-   - `Logo` state SVGs — `opacity` crossfade (`80ms`). Nesting `m.div` inside
+   - `Logo` state SVGs — `opacity` crossfade (`duration-logo`, 80ms). Nesting `m.div` inside
      the logo `m.button` breaks Motion gesture detection on mobile, so CSS stays.
    - Non-interactive loading chrome — `.skeleton` (`animate-pulse`) and
      `.booking-spinner` (`animate-spin`), both gated on `prefers-reduced-motion`.
@@ -107,12 +107,17 @@ Rules:
   `<part>-border` its outline, states add `-hover` / `-pressed`, and gradient
   stops are numbered in drawing order (`cta-1`, `cta-2`).
 - **Shadows** reference colour roles only.
+- **Single-layer roles.** Page layers (`z-<role>`, see Layering) and CSS
+  motion (`ease-out-strong`, `duration-<role>`) hold their value directly in
+  `@theme`: no primitive scale sits under them. Motion's own timing lives in
+  `constants/animations.ts` (see Motion).
 - **JS mirrors.** `constants/tokens.ts` copies only what CSS can't reach
   (WebGL colours, metadata, Motion geometry). Components import its semantic
   names, never `AMETHYST` or `INK`.
 
 `src/constants/__tests__/design-tokens.test.ts` enforces all of it. It flags:
-a primitive or raw colour in a component, a class that names no token, an
+a primitive or raw colour in a component, a class that names no token, a
+raw Motion timing or blur outside `animations.ts`, an
 unused token or primitive, a primitive whose name doesn't match its value, and
 a variable the built stylesheet leaves out. `tokens.test.ts` keeps the JS
 mirrors equal to the CSS.
@@ -200,9 +205,10 @@ Translucent steps are named `<colour>-<alpha %>`: `white-4`, `white-8`,
 The sweep button paints its five stops left to right at 0 / 20 / 40 / 70 /
 100%, mirrored back out to `sweep-button-1` at 200%, at
 `background-size: 200%`. On hover (mouse or trackpad only)
-`background-position` slides 0% → 100% over 220ms, bringing the mirrored half
-(dark on the left) into view, and the `on-brand` text turns `text-primary`
-over 160ms, both on the `EASE_OUT` curve.
+`background-position` slides 0% → 100% over 220ms (`--transition-duration-sweep`),
+bringing the mirrored half (dark on the left) into view, and the `on-brand`
+text turns `text-primary` over 160ms (`--transition-duration-sweep-label`),
+both on `--ease-out-strong`, the CSS copy of `EASE_OUT`.
 
 ---
 
@@ -462,8 +468,19 @@ it. It has been reverted once already.
 
 ## Motion
 
-Spring-first, Apple-flavored. Shared configs live in `constants/animations.ts` —
-reach for these before authoring a new transition.
+Spring-first, Apple-flavored. Every duration, ease, spring, delay and
+animated blur lives in `constants/animations.ts`, named by its job; components
+import the role, never a number. `design-tokens.test.ts` fails on a numeric
+`duration`/`delay`/`ease`/spring key or a `blur(Npx)` string anywhere else
+(`0` is allowed: it's "none" in any unit). Reach for an existing role before
+adding one; a new job gets a new role, even when its value matches another's.
+
+The few CSS transitions (the sanctioned exceptions above) read CSS roles in
+`globals.css` › Motion: `--ease-out-strong` (= `EASE_OUT`, a test keeps them
+equal) and `--transition-duration-sweep` / `-sweep-label` / `-logo`, used as
+`duration-<role>`. The test rejects arbitrary or bare `duration-*`, arbitrary
+`ease-*` (Tailwind's own `ease-in`/`-out`/`-in-out` are allowed), any CSS
+`delay-*`, and raw times or curves in a `transition`/`animation` declaration.
 
 **Springs**
 - `SPRING_SNAP` — `{ duration: 0.18, bounce: 0 }` — press feedback and text-link fades (control hover is `INSTANT`)
@@ -473,8 +490,7 @@ reach for these before authoring a new transition.
 
 **Easing**
 - `EASE_OUT` = `[0.23, 1, 0.32, 1]` — canonical UI-entrance curve (fast start,
-  smooth settle). The `.sweep-button` CSS transition reuses these exact
-  coefficients as `cubic-bezier`.
+  smooth settle). CSS reads it as `--ease-out-strong` (the `.sweep-button`).
 - `EASE_SCROLL` = `[0.32, 0.72, 0, 1]` over `SCROLL_DURATION` (0.8s) —
   programmatic page scroll (`lib/scroll.ts`: navbar, ToC, Back to top,
   `?scrollTo=` deep links). Longer and softer than UI feedback because it moves
@@ -509,7 +525,9 @@ reach for these before authoring a new transition.
   trigger. `fadeUp` uses it; grids pass it as `viewport={VIEWPORT_ONCE}`, never an
   inline copy.
 - `fadeUp(delay)` — scroll-triggered section entrance: `opacity 0→1`, `y 16→0`,
-  `VIEWPORT_ONCE`, spring `{ stiffness: 260, damping: 24 }`.
+  `VIEWPORT_ONCE`, `SPRING_RISE` (`{ stiffness: 260, damping: 24 }`).
+- `SPRING_RISE` also lifts the password card in (`GATE_RISE`, from 0.05s);
+  `SPRING_POP` (`{ stiffness: 300, damping: 20 }`) pops its success tick in.
 - **Never animate to `'transparent'`.** Motion can't interpolate the keyword, so
   the change snaps and logs a warning on every page. Use `var(--color-clear)` for
   see-through states, and animate `backgroundColor`, not the `background`
@@ -526,7 +544,23 @@ reach for these before authoring a new transition.
   (`pathLength` 1 → 0, 0.22s `EASE_IN` = `[0.55, 0, 1, 0.45]`), then the new one
   draws on (0 → 1, 0.32s `EASE_OUT`, from 0.2s). Each erased path drops to
   opacity 0 so its round cap leaves no dot.
-- **Hero entrance choreography** (seconds, timed to `TextReveal` at 0.06s/word):
+- **Tweens by job** (all `EASE_OUT`): `FIELD_MORPH` 0.2s (floating label +
+  notch), `GLOW_FADE` 0.3s (GlassGlow; ContactButton's edge layers, arc and
+  ripple), `HOVER_FADE` 0.2s / `HOVER_RISE` 0.2s from 0.1s /
+  `HOVER_IMAGE_FADE` 0.3s (project card hover), `POPOVER_IN` 0.2s /
+  `POPOVER_OUT` 0.12s (GitHub card), `COUNT_UP` 0.8s and `CELL_POP` 0.25s with
+  `CELL_WAVE` (first cell at 0.1s, the rest over 0.5s), `HERO_BG_FADE` 0.5s /
+  `HERO_BG_REVEAL` 0.24s, `FULLSCREEN_FADE` 0.2s / `DEVICE_SWITCH` 0.35s
+  (live demos).
+- **Password gate**: `GATE_SHAKE` 0.5s (wrong password), `GATE_TICK` 0.4s
+  (tick draws on), `GATE_SWAP` 0.2s on Motion's default ease (lock ⇄ error
+  lock and its colour), `GATE_HOLD_MS` 800 (the tick holds), then
+  `GATE_EXIT` 0.4s.
+- **Motion blur**: `BLUR_SOFT` 4px (the "Copied" label roll, the cursor tag),
+  `BLUR_REVEAL` 6px (a TextReveal word), `BLUR_CLEAR` 0px. Kept as px strings,
+  not the CSS blur roles: Motion interpolates the filter string itself.
+- **Hero entrance choreography** (seconds, timed to `TextReveal` at
+  `TEXT_REVEAL_STAGGER`, 0.06s/word):
   statement `0`, CTA buttons `2.0`, navbar `2.4`. Plays once per session, the
   first time the visitor reaches the hero (`useHeroIntroPlayed`; only
   `HeroSection` marks it, so arriving on a case study first doesn't use it up).

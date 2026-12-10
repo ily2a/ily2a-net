@@ -10,7 +10,7 @@ import type { GitHubActivity } from '@/lib/github'
 import { markHeroIntroPlayed, useHeroIntroPlayed } from '@/hooks/useHeroIntroPlayed'
 import { HERO_BG } from '@/constants/tokens'
 import HeroBg from '@/components/backgrounds/HeroBg'
-import { EASE_OUT } from '@/constants/animations'
+import { HERO_BG_FADE, HERO_BG_REVEAL } from '@/constants/animations'
 
 function HeroBackground() {
   const [bgReady, setBgReady] = useState(false)
@@ -20,7 +20,7 @@ function HeroBackground() {
       aria-hidden="true"
       initial={{ opacity: 0 }}
       animate={{ opacity: 0.5 }}
-      transition={{ duration: 0.5, ease: EASE_OUT }}
+      transition={HERO_BG_FADE}
       className="absolute inset-0"
     >
       <HeroBg
@@ -46,7 +46,7 @@ function HeroBackground() {
         className="absolute inset-0 pointer-events-none"
         initial={{ opacity: 1 }}
         animate={{ opacity: bgReady ? 0 : 1 }}
-        transition={{ duration: 0.24, ease: EASE_OUT }}
+        transition={HERO_BG_REVEAL}
         style={{
           background:
             'linear-gradient(135deg, var(--color-hero-bg-1) 0%, var(--color-hero-bg-2) 40%, var(--color-hero-bg-3) 75%, var(--color-hero-bg-4) 100%)',

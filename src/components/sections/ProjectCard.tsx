@@ -7,7 +7,7 @@ import { m, type Variants } from 'motion/react'
 import type { SanityImageObject } from '@sanity/image-url'
 import { urlFor } from '@/sanity/lib/image'
 import { useIsTouch } from '@/hooks/useIsTouch'
-import { EASE_OUT, SPRING_SNAP } from '@/constants/animations'
+import { HOVER_FADE, HOVER_IMAGE_FADE, HOVER_RISE, SPRING_SNAP } from '@/constants/animations'
 import { BREAKPOINTS } from '@/constants/tokens'
 import { Tag } from '@/components/ui/Tag'
 
@@ -53,17 +53,17 @@ const BLUR_LAYERS = [
 
 const overlayVariants: Variants = {
   rest:  { opacity: 0 },
-  hover: { opacity: 1, transition: { duration: 0.2, ease: EASE_OUT } },
+  hover: { opacity: 1, transition: HOVER_FADE },
 }
 
 const contentVariants: Variants = {
   rest:  { opacity: 0, y: 12 },
-  hover: { opacity: 1, y: 0, transition: { duration: 0.2, ease: EASE_OUT, delay: 0.1 } },
+  hover: { opacity: 1, y: 0, transition: HOVER_RISE },
 }
 
 const hoverImgVariants: Variants = {
   rest:  { opacity: 0 },
-  hover: { opacity: 1, transition: { duration: 0.3, ease: EASE_OUT } },
+  hover: { opacity: 1, transition: HOVER_IMAGE_FADE },
 }
 
 const imgUrl = (source: CardImage) => urlFor(source).url()

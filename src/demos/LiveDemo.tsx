@@ -7,7 +7,7 @@ import { DEMO_COMPONENTS } from '@/demos/registry'
 import { DeviceFrame } from '@/demos/DeviceFrames'
 import SilentErrorBoundary from '@/components/errors/SilentErrorBoundary'
 import Button from '@/components/buttons/Button'
-import { EASE_OUT, SPRING_SNAP } from '@/constants/animations'
+import { DEVICE_SWITCH, SPRING_SNAP } from '@/constants/animations'
 import { BREAKPOINTS, FINE_POINTER_QUERY } from '@/constants/tokens'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 
@@ -105,7 +105,7 @@ export default function LiveDemo({ demo, caption }: LiveDemoProps) {
   useLayoutEffect(() => {
     if (shown.current === device || !frameRef.current) return
     shown.current = device
-    animate(frameRef.current, { opacity: [0, 1], y: [8, 0] }, { duration: 0.35, ease: EASE_OUT })
+    animate(frameRef.current, { opacity: [0, 1], y: [8, 0] }, DEVICE_SWITCH)
   }, [device, animate, frameRef])
 
   const screen = device === 'phone' ? phone : browser

@@ -2,7 +2,7 @@
 
 import { useRef, useEffect, useState, type AriaAttributes, type MouseEvent } from 'react'
 import { m, animate, type AnimationPlaybackControls } from 'motion/react'
-import { SPRING_SNAP, EASE_OUT } from '@/constants/animations'
+import { SPRING_SNAP, GLOW_FADE } from '@/constants/animations'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import Button from '@/components/buttons/Button'
 
@@ -37,7 +37,6 @@ const GRADIENT    = `conic-gradient(from var(--ca, ${REST_ANGLE}deg), var(--colo
 // The conic edge four times: sharp + blurred glow, each mirrored by rotate-180.
 const GRADIENT_LAYERS = ['', 'blur', 'rotate-180', 'blur rotate-180']
 const LAYER_VARIANTS   = { rest: { opacity: 0 }, hover: { opacity: 1 } }
-const LAYER_TRANSITION = { duration: 0.3, ease: EASE_OUT }
 
 function EdgeContact({ onClick, 'aria-current': ariaCurrent }: LookProps) {
   const buttonRef      = useRef<HTMLButtonElement>(null)
@@ -55,8 +54,7 @@ function EdgeContact({ onClick, 'aria-current': ariaCurrent }: LookProps) {
     if (prefersReduced) return
     animRef.current?.stop()
     animRef.current = animate(angleRef.current, targetAngle, {
-      duration: 0.3,
-      ease: EASE_OUT,
+      ...GLOW_FADE,
       onUpdate: (v) => {
         angleRef.current = v
         // Write directly to a CSS variable — avoids React re-renders at 60fps
@@ -90,7 +88,7 @@ function EdgeContact({ onClick, 'aria-current': ariaCurrent }: LookProps) {
         <m.div
           key={extra || 'base'}
           variants={LAYER_VARIANTS}
-          transition={LAYER_TRANSITION}
+          transition={GLOW_FADE}
           className={extra ? `${LAYER_CLASS} ${extra}` : LAYER_CLASS}
           style={{ background: GRADIENT }}
         />
@@ -161,7 +159,7 @@ function RippleContact({ onClick, 'aria-current': ariaCurrent }: LookProps) {
             key={ripple.key}
             initial={{ scale: 0.4, opacity: 0.35 }}
             animate={{ scale: 4, opacity: 0 }}
-            transition={{ duration: 0.3, ease: EASE_OUT }}
+            transition={GLOW_FADE}
             onAnimationComplete={() => setRipples((prev) => prev.filter((r) => r.key !== ripple.key))}
             className="absolute rounded-full bg-ripple"
             style={{

@@ -5,7 +5,7 @@ import { m, useSpring, AnimatePresence } from 'motion/react'
 import { usePathname } from 'next/navigation'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
-import { SPRING_CURSOR, SPRING_SNAP } from '@/constants/animations'
+import { BLUR_CLEAR, BLUR_SOFT, SPRING_CURSOR, SPRING_SNAP } from '@/constants/animations'
 import { FINE_POINTER_QUERY, RADII } from '@/constants/tokens'
 import { isStudioPath } from '@/lib/studio'
 import { GLASS_BAR } from '@/components/effects/Glass'
@@ -177,9 +177,9 @@ export default function SmoothCursor() {
             {isHovering && (
               <m.span
                 className="text-cursor text-text-primary pointer-events-none select-none"
-                initial={{ opacity: 0, scale: 0.25, filter: 'blur(4px)' }}
-                animate={{ opacity: 1, scale: 1,   filter: 'blur(0px)' }}
-                exit={{    opacity: 0, scale: 0.25, filter: 'blur(4px)' }}
+                initial={{ opacity: 0, scale: 0.25, filter: BLUR_SOFT }}
+                animate={{ opacity: 1, scale: 1,   filter: BLUR_CLEAR }}
+                exit={{    opacity: 0, scale: 0.25, filter: BLUR_SOFT }}
                 transition={SPRING_SNAP}
               >
                 {hoverLabel}

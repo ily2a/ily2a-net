@@ -2,7 +2,7 @@
 
 import { useRef, useState, type FormEvent } from 'react'
 import { m, AnimatePresence } from 'motion/react'
-import { EASE_OUT, INSTANT } from '@/constants/animations'
+import { GATE_EXIT, GATE_HOLD_MS, GATE_RISE, GATE_SHAKE, GATE_SWAP, GATE_TICK, INSTANT, SPRING_POP } from '@/constants/animations'
 import { useInertOthers } from '@/hooks/useInertOthers'
 import NotFoundPasswordBg from '@/components/backgrounds/NotFoundPasswordBg'
 import FloatingNav from '@/components/nav/FloatingNav'
@@ -54,7 +54,7 @@ export default function PasswordGate() {
         succeeded = true
         sessionStorage.setItem(SESSION_KEY, '1')
         setStatus('success')
-        setTimeout(() => setUnlocked(true), 800)
+        setTimeout(() => setUnlocked(true), GATE_HOLD_MS)
       } else {
         setStatus('error')
         setPassword('')
@@ -74,7 +74,7 @@ export default function PasswordGate() {
           key="gate"
           ref={gateRef}
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.4, ease: EASE_OUT } }}
+          exit={{ opacity: 0, transition: GATE_EXIT }}
           className="fixed inset-0 z-gate overflow-hidden bg-background"
         >
           <NotFoundPasswordBg />
@@ -83,7 +83,7 @@ export default function PasswordGate() {
           <m.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 24, delay: 0.05 }}
+            transition={GATE_RISE}
             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center w-[calc(100vw-32px)] max-w-110 text-center"
           >
             {/* Lock icon */}
@@ -93,7 +93,7 @@ export default function PasswordGate() {
                   ? { x: [0, -8, 8, -6, 6, -3, 3, 0] }
                   : { x: 0 }
               }
-              transition={{ duration: 0.5, ease: EASE_OUT }}
+              transition={GATE_SHAKE}
             >
               <AnimatePresence mode="wait">
                 {status === 'success' ? (
@@ -103,7 +103,7 @@ export default function PasswordGate() {
                     initial={{ scale: 0.5, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0.8, opacity: 0 }}
-                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                    transition={SPRING_POP}
                     aria-hidden="true"
                   >
                     <m.path
@@ -111,7 +111,7 @@ export default function PasswordGate() {
                       stroke="var(--color-success)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
                       initial={{ pathLength: 0 }}
                       animate={{ pathLength: 1 }}
-                      transition={{ duration: 0.4, ease: EASE_OUT }}
+                      transition={GATE_TICK}
                     />
                   </m.svg>
                 ) : (
@@ -121,19 +121,19 @@ export default function PasswordGate() {
                     initial={{ scale: 0.8, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0.8, opacity: 0 }}
-                    transition={{ duration: 0.2 }}
+                    transition={GATE_SWAP}
                     aria-hidden="true"
                   >
                     <m.rect
                       x="3" y="11" width="18" height="11" rx="3"
                       animate={{ fill: status === 'error' ? 'var(--color-error)' : 'var(--color-text-secondary)' }}
-                      transition={{ duration: 0.2 }}
+                      transition={GATE_SWAP}
                     />
                     <m.path
                       d="M7 11V7a5 5 0 0 1 10 0v4"
                       fill="none" strokeWidth="2.5" strokeLinecap="round"
                       animate={{ stroke: status === 'error' ? 'var(--color-error)' : 'var(--color-text-secondary)' }}
-                      transition={{ duration: 0.2 }}
+                      transition={GATE_SWAP}
                     />
                     <circle cx="12" cy="16.5" r="1.5" fill="var(--color-background)" />
                   </m.svg>

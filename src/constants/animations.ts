@@ -17,10 +17,56 @@ export const INSTANT: Transition = { duration: 0 }
 // TextReveal word spring. Damping is looser when the word also scales in.
 export const textRevealSpring = (scaled: boolean, delay: number): Transition =>
   ({ type: 'spring', stiffness: 400, damping: scaled ? 30 : 40, mass: 1, delay })
+export const TEXT_REVEAL_STAGGER = 0.06 // seconds between words
+
+// A card or section rising into place (fadeUp, the password card), and a
+// small glyph popping in (the password gate's success tick).
+export const SPRING_RISE: Transition = { type: 'spring', stiffness: 260, damping: 24 }
+export const SPRING_POP: Transition  = { type: 'spring', stiffness: 300, damping: 20 }
 
 // Custom easing curve — stronger than the built-in CSS/Motion easings.
 // EASE_OUT is the canonical UI-entrance curve (starts fast, settles smoothly).
+// CSS mirrors it as --ease-out-strong (globals.css); a test keeps them equal.
 export const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1]
+
+// ─── Tweens, named by job (all EASE_OUT unless noted) ─────────
+// Form field: the floating label and the outline's notch move together.
+export const FIELD_MORPH      = { duration: 0.2,  ease: EASE_OUT }
+// Pointer glow: GlassGlow, and ContactButton's edge layers, sweep and ripple.
+export const GLOW_FADE        = { duration: 0.3,  ease: EASE_OUT }
+// Project card hover: the overlay, then the content rising after it, and
+// the hover image.
+export const HOVER_FADE       = { duration: 0.2,  ease: EASE_OUT }
+export const HOVER_RISE       = { duration: 0.2,  ease: EASE_OUT, delay: 0.1 }
+export const HOVER_IMAGE_FADE = { duration: 0.3,  ease: EASE_OUT }
+// GitHub preview card: opens, and closes a little faster.
+export const POPOVER_IN       = { duration: 0.2,  ease: EASE_OUT }
+export const POPOVER_OUT      = { duration: 0.12, ease: EASE_OUT }
+// GitHub contributions: the total counts up; each cell pops in, the first
+// at `start`, the rest spread over `span` seconds, a week at a time.
+export const COUNT_UP         = { duration: 0.8,  ease: EASE_OUT }
+export const CELL_POP         = { duration: 0.25, ease: EASE_OUT }
+export const CELL_WAVE        = { start: 0.1, span: 0.5 }
+// Hero background: fades up to its resting opacity; the gradient placeholder
+// gives way once the canvas draws its first frame.
+export const HERO_BG_FADE     = { duration: 0.5,  ease: EASE_OUT }
+export const HERO_BG_REVEAL   = { duration: 0.24, ease: EASE_OUT }
+// Live demos: the phone fading into full screen; the frame after a device switch.
+export const FULLSCREEN_FADE  = { duration: 0.2,  ease: EASE_OUT }
+export const DEVICE_SWITCH    = { duration: 0.35, ease: EASE_OUT }
+
+// ─── Password gate ────────────────────────────────────────────
+export const GATE_RISE   = { ...SPRING_RISE, delay: 0.05 }     // the card rises in
+export const GATE_SHAKE  = { duration: 0.5, ease: EASE_OUT }  // the lock shakes on a wrong password
+export const GATE_TICK   = { duration: 0.4, ease: EASE_OUT }  // the success tick draws on
+export const GATE_SWAP   = { duration: 0.2 }                  // lock ⇄ error lock, and its colour: Motion's default ease
+export const GATE_HOLD_MS = 800                               // the tick holds this long before the gate leaves
+export const GATE_EXIT   = { duration: 0.4, ease: EASE_OUT }  // the gate fades out
+
+// ─── Motion blur (filter keyframes; px, since Motion interpolates the string) ──
+export const BLUR_SOFT   = 'blur(4px)' // a label or cursor tag swapping in/out
+export const BLUR_REVEAL = 'blur(6px)' // a TextReveal word before it lands
+export const BLUR_CLEAR  = 'blur(0px)'
 
 // Confirmation after a press ("Email me" → "Copied"): a state change, not press
 // feedback, so it runs slower than SPRING_SNAP, long enough to be read. The
@@ -73,5 +119,5 @@ export const fadeUp = (delay = 0): MotionProps => ({
   initial:     { opacity: 0, y: 16 },
   whileInView: { opacity: 1, y: 0 },
   viewport:    VIEWPORT_ONCE,
-  transition:  { type: 'spring', stiffness: 260, damping: 24, delay },
+  transition:  { ...SPRING_RISE, delay },
 })

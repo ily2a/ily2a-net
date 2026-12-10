@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { createPortal } from 'react-dom'
 import Image from 'next/image'
 import { AnimatePresence, animate, m, useMotionValue, useTransform } from 'motion/react'
-import { EASE_OUT } from '@/constants/animations'
+import { CELL_POP, CELL_WAVE, COUNT_UP, POPOVER_IN, POPOVER_OUT } from '@/constants/animations'
 import { GITHUB_AVATAR_URL, GITHUB_HANDLE, GITHUB_URL } from '@/constants/site'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import type { GitHubActivity } from '@/lib/github'
@@ -172,7 +172,7 @@ function ActivityCard({ ref, link, above, activity, onPointerEnter, onPointerLea
 
   useEffect(() => {
     if (reduced) return
-    const controls = animate(count, activity.total, { duration: 0.8, ease: EASE_OUT })
+    const controls = animate(count, activity.total, COUNT_UP)
     return () => controls.stop()
   }, [count, activity.total, reduced])
 
@@ -189,8 +189,8 @@ function ActivityCard({ ref, link, above, activity, onPointerEnter, onPointerLea
       <m.div
         ref={innerRef}
         initial={from}
-        animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: 0.2, ease: EASE_OUT } }}
-        exit={{ ...from, transition: { duration: 0.12, ease: EASE_OUT } }}
+        animate={{ opacity: 1, scale: 1, y: 0, transition: POPOVER_IN }}
+        exit={{ ...from, transition: POPOVER_OUT }}
       >
         {/* The link's own label says where it goes; the card is a preview
             for sighted mouse and keyboard users, clickable but out of the
@@ -243,8 +243,8 @@ function ActivityCard({ ref, link, above, activity, onPointerEnter, onPointerLea
                     initial={{ opacity: 0, scale: 0.6 }}
                     animate={{ opacity: 1, scale: 1 }}
                     // One by one, a week (column) at a time, left to right,
-                    // over 0.5s however many weeks there are.
-                    transition={{ duration: 0.25, ease: EASE_OUT, delay: 0.1 + (cell / (activity.weeks.length * 7)) * 0.5 }}
+                    // over CELL_WAVE.span seconds however many weeks there are.
+                    transition={{ ...CELL_POP, delay: CELL_WAVE.start + (cell / (activity.weeks.length * 7)) * CELL_WAVE.span }}
                   />
                 )
             }))}

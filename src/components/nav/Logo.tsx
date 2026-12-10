@@ -27,7 +27,7 @@ export default function Logo({ onClick }: { onClick: () => void }) {
           aria-hidden="true"
           width={64}
           height={32}
-          className={`block inset-0 pointer-events-none transition-opacity duration-[80ms] ease-out ${s === 'default' ? 'relative' : 'absolute'} ${state === s ? 'opacity-100' : 'opacity-0'}`}
+          className={`block inset-0 pointer-events-none transition-opacity duration-logo ease-out ${s === 'default' ? 'relative' : 'absolute'} ${state === s ? 'opacity-100' : 'opacity-0'}`}
         />
       ))}
     </m.button>

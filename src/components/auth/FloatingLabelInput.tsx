@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, type ChangeEventHandler, type ReactNode, type RefObject } from 'react'
 import { m } from 'motion/react'
-import { EASE_OUT } from '@/constants/animations'
+import { FIELD_MORPH } from '@/constants/animations'
 import { RADII } from '@/constants/tokens'
 
 const GAP_PAD  = 4
@@ -58,7 +58,7 @@ function NotchedBorder({ floated, hasError, focused, labelWidth, width, height }
         d={path} fill="none" strokeWidth="1" strokeLinecap="round"
         initial={{ stroke }}
         animate={{ stroke }}
-        transition={{ duration: 0.2, ease: EASE_OUT }}
+        transition={FIELD_MORPH}
       />
     </svg>
   )
@@ -92,7 +92,7 @@ function FloatingLabel({ htmlFor, labelRef, floated, hasError, focused, children
         scale: floated ? 0.8 : 1,
         color: hasError ? 'var(--color-error)' : focused ? 'var(--color-brand)' : 'var(--color-text-secondary)',
       }}
-      transition={{ duration: 0.2, ease: EASE_OUT }}
+      transition={FIELD_MORPH}
     >
       <span ref={labelRef}>{children}</span>
     </m.label>

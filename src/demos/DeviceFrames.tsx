@@ -6,7 +6,7 @@ import type { DemoDevice, DemoScreen } from '@/demos/catalog'
 import { DemoDeviceContext } from '@/demos/device'
 import CloseButton from '@/components/buttons/CloseButton'
 import { pushModalOpen, popModalOpen } from '@/lib/modal-store'
-import { EASE_OUT } from '@/constants/animations'
+import { FULLSCREEN_FADE } from '@/constants/animations'
 
 // Demos are built at their exact design size (e.g. phone 375×812, web
 // 1440×1024). The frame scales that fixed screen to whatever width the
@@ -135,7 +135,7 @@ export function DeviceFrame({ device, screen, url, fullscreen, onFullscreenChang
     if (fullscreen && !open) {
       holder.style.height = `${holder.getBoundingClientRect().height}px`
       el.showPopover()
-      animate(el, { opacity: [0, 1] }, { duration: 0.2, ease: EASE_OUT })
+      animate(el, { opacity: [0, 1] }, FULLSCREEN_FADE)
     } else if (!fullscreen) {
       if (open) el.hidePopover()
       holder.style.height = ''

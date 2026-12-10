@@ -7,6 +7,7 @@ import postcss from 'postcss'
 import tailwindcss from '@tailwindcss/postcss'
 import { __unstable__loadDesignSystem } from 'tailwindcss'
 import { GLOBALS_CSS, GLOBALS_PATH, PRIMITIVES, RULES_CSS, THEME, VAR_ONLY, tokenNames } from './globals-css'
+import { EASE_OUT } from '@/constants/animations'
 
 // The token rules in design.md › Tokens, checked against the real sources:
 // primitives hold raw values, semantic tokens point at them, and the site
@@ -44,6 +45,9 @@ const COLOR_ROLES = new Set(tokenNames(THEME, '--color-'))
 const RADIUS_ROLES = new Set(tokenNames(THEME, '--radius-'))
 const SHADOWS = new Set(tokenNames(THEME, '--shadow-'))
 const BLUR_ROLES = new Set(tokenNames(THEME, '--blur-'))
+const DURATION_ROLES = new Set(tokenNames(THEME, '--transition-duration-'))
+// Ease roles, plus Tailwind's own named curves.
+const EASE_ROLES = new Set([...tokenNames(THEME, '--ease-'), 'in', 'out', 'in-out'])
 
 // ─── Reading the sources ─────────────────────────────────────────
 
@@ -73,13 +77,25 @@ interface Source {
   strings: string[]
   cutNames: string[]
   primitiveImports: string[]
+  /** Motion timing written as a number (`duration: 0.3`) instead of a role. */
+  rawTimings: string[]
 }
+
+// Motion's timing keys. Their values live in constants/animations.ts.
+const TIMING_KEYS = new Set([
+  'duration', 'delay', 'ease', 'stiffness', 'damping', 'mass', 'bounce',
+  'restDelta', 'staggerChildren', 'delayChildren', 'repeatDelay',
+])
+const MOTION_TOKENS_FILE = 'constants/animations.ts'
+const isNumberish = (node: ts.Expression): boolean =>
+  ts.isNumericLiteral(node) ||
+  (ts.isArrayLiteralExpression(node) && node.elements.length > 0 && node.elements.every((el) => ts.isNumericLiteral(el)))
 
 function readSource(file: string): Source {
   const text = readFileSync(path.join(SRC, file), 'utf8')
   const kind = /x$/.test(file) ? ts.ScriptKind.TSX : ts.ScriptKind.TS
   const root = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, kind)
-  const source: Source = { file, strings: [], cutNames: [], primitiveImports: [] }
+  const source: Source = { file, strings: [], cutNames: [], primitiveImports: [], rawTimings: [] }
   const visit = (node: ts.Node): void => {
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
       source.strings.push(node.text)
@@ -87,6 +103,16 @@ function readSource(file: string): Source {
       const pieces = [node.head.text, ...node.templateSpans.map((span) => span.literal.text)]
       source.strings.push(...pieces)
       source.cutNames.push(...pieces.slice(0, -1).filter((piece) => CUT_NAME.test(piece)))
+    } else if (
+      file !== MOTION_TOKENS_FILE &&
+      ts.isPropertyAssignment(node) &&
+      ts.isIdentifier(node.name) &&
+      TIMING_KEYS.has(node.name.text) &&
+      isNumberish(node.initializer) &&
+      // 0 is "none", the same in any unit.
+      node.initializer.getText() !== '0'
+    ) {
+      source.rawTimings.push(`${node.name.text}: ${node.initializer.getText()}`)
     } else if (
       ts.isImportDeclaration(node) &&
       ts.isStringLiteral(node.moduleSpecifier) &&
@@ -261,6 +287,20 @@ function checkClass(token: string): ClassCheck {
       if (arbitrary) result.problem = 'arbitrary z-index: use a layer role or a step'
       else if (named && /^\d+$/.test(named) && Number(named) > 10) result.problem = 'a page layer: use a z-index role'
     }
+    // CSS transitions name a duration role and an ease role (or one of
+    // Tailwind's curves); delays stay in Motion.
+    if (candidate.kind === 'functional' && candidate.value && candidate.root === 'duration') {
+      if (arbitrary) result.problem = 'arbitrary duration: name a duration role'
+      else if (named && DURATION_ROLES.has(named)) result.uses.push(`--transition-duration-${named}`)
+      else result.problem = 'not a duration role'
+    }
+    if (candidate.kind === 'functional' && candidate.value && candidate.root === 'ease') {
+      if (arbitrary) result.problem = 'arbitrary ease: name an ease role'
+      else if (!named || !EASE_ROLES.has(named)) result.problem = 'not an ease role'
+    }
+    if (candidate.kind === 'functional' && candidate.value && candidate.root === 'delay') {
+      result.problem = 'a CSS delay: time it in Motion (constants/animations.ts)'
+    }
     // A blur with a value: the bare word (an animated filter's name in a string) isn't a class.
     if (candidate.kind === 'functional' && candidate.value && BLUR_ROOT.test(candidate.root)) {
       if (arbitrary) result.problem = 'arbitrary blur: name a blur role'
@@ -367,6 +407,10 @@ describe('semantic tokens: the @theme block', () => {
     expect(wrong).toEqual([])
   })
 
+  it('the CSS ease role mirrors EASE_OUT', () => {
+    expect(THEME.get('--ease-out-strong')).toBe(`cubic-bezier(${EASE_OUT.join(', ')})`)
+  })
+
   it('clear is the one colour keyword: see-through, in a form Motion can animate', () => {
     expect(THEME.get('--color-clear')).toBe('rgba(0, 0, 0, 0)')
   })
@@ -438,8 +482,25 @@ describe('site code reads semantic tokens only', () => {
     expect(SOURCES.flatMap(({ file, cutNames }) => cutNames.map((piece) => `${file}: ${piece}\${…}`))).toEqual([])
   })
 
-  it('uses Tailwind colour, radius and shadow classes that name tokens', () => {
+  it('uses Tailwind classes that name tokens', () => {
     expect(classProblems).toEqual([])
+  })
+
+  it('times Motion through constants/animations.ts', () => {
+    const found = [
+      ...SOURCES.flatMap(({ file, rawTimings }) => rawTimings.map((timing) => `${file}: ${timing}`)),
+      // An animated filter's blur amount: BLUR_SOFT, BLUR_REVEAL, BLUR_CLEAR.
+      ...SOURCES.filter(({ file }) => file !== MOTION_TOKENS_FILE).flatMap(({ file, strings }) =>
+        strings.filter((text) => /\bblur\(\s*\d/.test(text)).map((text) => `${file}: ${text}`)),
+    ]
+    expect(found).toEqual([])
+  })
+
+  it('times CSS transitions through motion roles', () => {
+    const wrong = CSS_DECLARATIONS.filter(({ property, value }) =>
+      /^(?:transition|animation)(?:-[a-z-]+)?$/.test(property) &&
+      /\d(?:m?s)\b|cubic-bezier\(|\bsteps\(/.test(value))
+    expect(wrong).toEqual([])
   })
 
   it('rounds corners in CSS through radius roles', () => {

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { m, AnimatePresence } from 'motion/react'
-import { CONFIRM_SWAP, CONFIRM_RING, STROKE_ERASE, STROKE_DRAW } from '@/constants/animations'
+import { BLUR_CLEAR, BLUR_SOFT, CONFIRM_SWAP, CONFIRM_RING, INSTANT, STROKE_ERASE, STROKE_DRAW } from '@/constants/animations'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import Button from '@/components/buttons/Button'
 
@@ -117,17 +117,17 @@ export default function CopyEmailButton({ email, className = '' }: { email: stri
   const swap = reduced
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
     : {
-        initial: { opacity: 0, y: 14, filter: 'blur(4px)' },
-        animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
-        exit:    { opacity: 0, y: -14, filter: 'blur(4px)' },
+        initial: { opacity: 0, y: 14, filter: BLUR_SOFT },
+        animate: { opacity: 1, y: 0, filter: BLUR_CLEAR },
+        exit:    { opacity: 0, y: -14, filter: BLUR_SOFT },
       }
   // The outgoing glyph erases along its outline; the incoming one draws on
   // as the erase ends. Each path drops to opacity 0 once erased, so a round
   // cap doesn't leave a dot behind.
   const shown = { pathLength: 1, opacity: 1 }
   const gone = { pathLength: reduced ? 1 : 0, opacity: 0 }
-  const erase = reduced ? CONFIRM_SWAP : { pathLength: STROKE_ERASE, opacity: { duration: 0, delay: STROKE_ERASE.duration } }
-  const draw = reduced ? CONFIRM_SWAP : { pathLength: STROKE_DRAW, opacity: { duration: 0, delay: STROKE_DRAW.delay } }
+  const erase = reduced ? CONFIRM_SWAP : { pathLength: STROKE_ERASE, opacity: { ...INSTANT, delay: STROKE_ERASE.duration } }
+  const draw = reduced ? CONFIRM_SWAP : { pathLength: STROKE_DRAW, opacity: { ...INSTANT, delay: STROKE_DRAW.delay } }
 
   return (
     <>
