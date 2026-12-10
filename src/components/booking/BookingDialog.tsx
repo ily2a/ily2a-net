@@ -5,6 +5,7 @@ import { m, AnimatePresence } from 'motion/react'
 import CloseButton from '@/components/buttons/CloseButton'
 import { SPRING_SNAP } from '@/constants/animations'
 import { CAL_BOOKING_URL, SITE_NAME } from '@/constants/site'
+import { TextLink } from '@/components/ui/TextLink'
 
 // The iframe loads the embed view of the booking page; the error fallback
 // links to the full page.
@@ -111,14 +112,9 @@ export default function BookingDialog({
             {iframeError && (
               <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center text-text-primary">
                 <p className="text-notice">The calendar couldn&apos;t load.</p>
-                <a
-                  href={CAL_BOOKING_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-label underline text-brand"
-                >
+                <TextLink href={CAL_BOOKING_URL} target="_blank" rel="noopener noreferrer" variant="action">
                   Open it in a new tab
-                </a>
+                </TextLink>
               </div>
             )}
 

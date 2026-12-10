@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import Link from 'next/link'
 import FloatingNav from '@/components/nav/FloatingNav'
 import SilentErrorBoundary from '@/components/errors/SilentErrorBoundary'
+import { TextLink } from '@/components/ui/TextLink'
 
 // `retry` (stable since Next 16.3) re-fetches the failed segment before
 // re-rendering it. `reset` only re-renders, which can't recover from a
@@ -28,19 +29,12 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
           Try refreshing or head back home.
         </h1>
         <div className="flex gap-3">
-          <button
-            type="button"
-            onClick={retry}
-            className="btn-label text-brand underline"
-          >
+          <TextLink as="button" type="button" onClick={retry} variant="action">
             Try again
-          </button>
-          <Link
-            href="/"
-            className="btn-label text-brand underline"
-          >
+          </TextLink>
+          <TextLink as={Link} href="/" variant="action">
             Back home
-          </Link>
+          </TextLink>
         </div>
       </div>
     </main>

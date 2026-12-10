@@ -2,7 +2,7 @@
 
 import { m } from 'motion/react'
 import type { ReactNode } from 'react'
-import { SPRING_SNAP } from '@/constants/animations'
+import { TextLink } from '@/components/ui/TextLink'
 
 // External-link icon — visible cue alongside the SR-only "(opens in new tab)"
 // announcement, so sighted and AT users both get the warning.
@@ -27,17 +27,10 @@ function ExternalIcon() {
 
 export default function PortableTextLink({ href, children }: { href: string; children?: ReactNode }) {
   return (
-    <m.a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="text-brand underline underline-offset-4 wrap-anywhere"
-      whileHover={{ opacity: 0.75 }}
-      transition={SPRING_SNAP}
-    >
+    <TextLink as={m.a} href={href} target="_blank" rel="noopener noreferrer" variant="content">
       {children}
       <ExternalIcon />
       <span className="sr-only">, opens in new tab</span>
-    </m.a>
+    </TextLink>
   )
 }

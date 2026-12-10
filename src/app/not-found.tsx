@@ -4,6 +4,7 @@ import FloatingNav from '@/components/nav/FloatingNav'
 import SilentErrorBoundary from '@/components/errors/SilentErrorBoundary'
 import NotFoundPasswordBg from '@/components/backgrounds/NotFoundPasswordBg'
 import { SITE_NAME } from '@/constants/site'
+import { TextLink } from '@/components/ui/TextLink'
 
 export const metadata: Metadata = {
   title: `404 — Page not found | ${SITE_NAME}`,
@@ -25,12 +26,9 @@ export default function NotFound() {
           This page faded into the digital ether.<br />
           Hit the homepage and keep exploring.
         </h1>
-        <Link
-          href="/"
-          className="btn-label text-brand underline"
-        >
+        <TextLink as={Link} href="/" variant="action">
           Back home
-        </Link>
+        </TextLink>
       </div>
     </main>
   )

@@ -6,8 +6,9 @@ import { m } from 'motion/react'
 import ProjectCard, { type ProjectCardData } from '@/components/sections/ProjectCard'
 import ViewAllProjectsButton from '@/components/buttons/ViewAllProjectsButton'
 import { Section, SectionHeader } from '@/components/sections/Section'
+import { TextLink } from '@/components/ui/TextLink'
 import { CRAFT_DESCRIPTION } from '@/constants/site'
-import { SPRING_SNAP, STAGGER_PARENT, STAGGER_CHILD, VIEWPORT_ONCE } from '@/constants/animations'
+import { STAGGER_PARENT, STAGGER_CHILD, VIEWPORT_ONCE } from '@/constants/animations'
 
 const MotionLink = m.create(Link)
 
@@ -39,14 +40,7 @@ export default function CraftSection({
         action={showViewAll ? (
           <>
             <div className="tab:hidden">
-              <MotionLink
-                href="/craft"
-                className="inline-flex items-center h-9 px-1.5 link-label no-underline"
-                animate={{ color: 'var(--color-text-primary)' }}
-                whileHover={{ color: 'var(--color-brand)' }}
-                whileTap={{ color: 'var(--color-brand)' }}
-                transition={SPRING_SNAP}
-              >View all projects</MotionLink>
+              <TextLink as={MotionLink} href="/craft" variant="nav">View all projects</TextLink>
             </div>
             <div className="hidden tab:block">
               <ViewAllProjectsButton />
