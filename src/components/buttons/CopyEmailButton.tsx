@@ -139,8 +139,6 @@ export default function CopyEmailButton({ email, className = '' }: { email: stri
         // status below says when it's copied.
         aria-label={`Email me: copy ${email}`}
         press="lift"
-        // Scales on a mouse press too, keeping the lift.
-        whileTap={{ scale: 0.97 }}
         variant="glass"
         className={`relative gap-2 ${className}`}
       >

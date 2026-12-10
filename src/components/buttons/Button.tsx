@@ -123,7 +123,7 @@ const STATES: Partial<Record<ButtonVariant, Record<ButtonState, StateStyle>>> = 
 //   lift   rises 1px on hover (and a glass edge brightens), instant in and
 //          out; a press drops it back with a mouse, or scales on touch, which
 //          has no lift. Pass `whileTap` for another pressed look (Book a call
-//          drops its glow, Email me scales); it gets the same snap.
+//          drops its glow); it gets the same snap.
 export type ButtonPress = 'scale' | 'lift'
 
 const SCALE_TAP = { scale: 0.97 }
