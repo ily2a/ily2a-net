@@ -1,6 +1,5 @@
 import { cache, type ElementType } from 'react'
 import type { Metadata } from 'next'
-import SanityImage from '@/sanity/lib/SanityImage'
 import { notFound } from 'next/navigation'
 import HomeButton from '@/components/buttons/HomeButton'
 import ViewAllProjectsButton from '@/components/buttons/ViewAllProjectsButton'
@@ -11,6 +10,7 @@ import BackToTop from '@/components/buttons/BackToTop'
 import ContactSection from '@/components/sections/ContactSection'
 import { GlassCard } from '@/components/effects/Glass'
 import { Tag } from '@/components/ui/Tag'
+import { ArticleImage } from '@/components/ui/ArticleImage'
 import SilentErrorBoundary from '@/components/errors/SilentErrorBoundary'
 import { sanityFetch, fetchSanityListStatic } from '@/sanity/lib/live'
 import { CASE_STUDY_BY_SLUG_QUERY, CASE_STUDY_SLUGS_QUERY } from '@/sanity/lib/queries'
@@ -22,7 +22,6 @@ import TableOfContents, { type TocItem } from '@/components/nav/TableOfContents'
 import PasswordGate from '@/components/auth/PasswordGate'
 import { blockText, toId, dedupeIds } from '@/lib/portable-text'
 import { makePtBody, ptSection } from '@/components/portable-text/PortableTextComponents'
-import { ARTICLE_IMAGE_SIZES } from '@/constants/layout'
 
 type CoverImage = SanityImageObject & { url?: string; lqip?: string; alt?: string; dimensions?: SanityImageDimensions }
 
@@ -247,16 +246,13 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
 
             {/* Cover image */}
             {coverUrl && (
-              <SanityImage
+              <ArticleImage
                 src={coverUrl}
                 alt={data.coverImage?.alt || data.title}
                 width={1400}
                 height={coverHeight}
+                lqip={data.coverImage?.lqip}
                 preload
-                sizes={ARTICLE_IMAGE_SIZES}
-                className="w-full h-auto rounded-image block img-outline"
-                placeholder={data.coverImage?.lqip ? 'blur' : 'empty'}
-                blurDataURL={data.coverImage?.lqip}
               />
             )}
 

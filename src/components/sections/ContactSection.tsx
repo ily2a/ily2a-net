@@ -15,6 +15,14 @@ import { EMAIL, GITHUB_HANDLE, GITHUB_URL, LINKEDIN_HANDLE, LINKEDIN_URL, X_HAND
 
 const ContactBg = dynamic(() => import('@/components/backgrounds/ContactBg'), { ssr: false })
 
+// The card's detail rows, top to bottom: the handle links to the profile, and
+// so does the icon button beside it.
+const PROFILES = [
+  { network: 'linkedin', label: 'LinkedIn', href: LINKEDIN_URL, handle: LINKEDIN_HANDLE },
+  { network: 'github',   label: 'GitHub',   href: GITHUB_URL,   handle: GITHUB_HANDLE },
+  { network: 'x',        label: 'X',        href: X_URL,        handle: X_HANDLE },
+] as const
+
 function DetailRow({ label, children, action }: { label: string; children: ReactNode; action: ReactNode }) {
   return (
     <div className="flex flex-col pb-1 border-b border-glass-border last:border-b-0">
@@ -70,21 +78,13 @@ export default function ContactSection() {
 
         {/* Details */}
         <div className="relative flex flex-col gap-3 w-full desk:w-80 desk:shrink-0">
-          <DetailRow label="LinkedIn" action={<SocialLinkButton network="linkedin" />}>
-            <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="flex-1 self-stretch flex items-center text-body-strong text-text-primary">
-              {`@${LINKEDIN_HANDLE}`}
-            </a>
-          </DetailRow>
-          <DetailRow label="GitHub" action={<SocialLinkButton network="github" />}>
-            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="flex-1 self-stretch flex items-center text-body-strong text-text-primary">
-              {`@${GITHUB_HANDLE}`}
-            </a>
-          </DetailRow>
-          <DetailRow label="X" action={<SocialLinkButton network="x" />}>
-            <a href={X_URL} target="_blank" rel="noopener noreferrer" className="flex-1 self-stretch flex items-center text-body-strong text-text-primary">
-              {`@${X_HANDLE}`}
-            </a>
-          </DetailRow>
+          {PROFILES.map(({ network, label, href, handle }) => (
+            <DetailRow key={network} label={label} action={<SocialLinkButton network={network} />}>
+              <a href={href} target="_blank" rel="noopener noreferrer" className="flex-1 self-stretch flex items-center text-body-strong text-text-primary">
+                {`@${handle}`}
+              </a>
+            </DetailRow>
+          ))}
         </div>
       </GlassCard>
 

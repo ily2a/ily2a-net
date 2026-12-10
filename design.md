@@ -403,9 +403,10 @@ Compare breakpoints with `<`, like a CSS min-width variant:
 `REDUCED_MOTION_QUERY`) are JS-only; every other token stays CSS-only.
 `src/constants/__tests__/tokens.test.ts` fails on any drift.
 
-Case-study images (cover and body) share one `sizes` string,
-`ARTICLE_IMAGE_SIZES` in `constants/layout.ts`. It mirrors the article
-column's width at each breakpoint; change it with the page's gutter or sidebar.
+Case-study images (cover and body) are one component, `ArticleImage`
+(`ui/ArticleImage.tsx`), and share one `sizes` string, `ARTICLE_IMAGE_SIZES`
+in `constants/layout.ts`. It mirrors the article column's width at each
+breakpoint; change it with the page's gutter or sidebar.
 
 ---
 
@@ -902,7 +903,7 @@ refuses arbitrary z-indexes and bare steps above 10.
 
 | Layer | z | Where |
 |---|---|---|
-| Background behind page content | `-z-10` | `NotFoundPasswordBg`. Its parent must be a stacking context (`isolate` on the 404 `<main>`, the gate's own `z-gate`), or the body background paints over it |
+| Background behind page content | `-z-10` | `NotFoundPasswordBg`. Its parent must be a stacking context (`MessagePage` adds `isolate` to its `<main>` when given a `background`, as the 404 is; the gate has its own `z-gate`), or the body background paints over it |
 | In-flow stacking inside a component | `z-1`–`z-10` | text over spotlights, card overlays |
 | Floating nav, Back to top, hover card | `z-float` (50) | `FloatingNav`, `BackToTop`, the hero's GitHub card (portalled to `body`) |
 | Password gate | `z-gate` (200) | `PasswordGate` |

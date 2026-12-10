@@ -178,6 +178,7 @@ Each interactive component's states, size and anatomy are in [design.md › Comp
 **UI** (`components/ui/`)
 - **TextLink** — the text link in three kinds: `action` (404, error page, the booking dialog's fallback), `content` (links in case-study copy, via PortableTextLink) and `nav` (Craft's "View all projects" below `tab`); `as` picks the element (`Link`, `button`, a Motion link)
 - **Tag** — a short label on a `rounded-chip`: `variant="outline"` (capability cards' skills and tools) or `"brand"` (project cards, the case-study sidebar); `as="li"` in a list
+- **ArticleImage** — a case-study image, the cover and every image in the body: `SanityImage` across the article column at the image's own ratio (`ARTICLE_IMAGE_SIZES`), `rounded-image` and `img-outline`, with Sanity's LQIP blurred until it loads; `preload` for the cover
 
 **Forms**
 - **FloatingLabelInput** — text input with floating label animation, used by the password gate
@@ -216,6 +217,7 @@ Each interactive component's states, size and anatomy are in [design.md › Comp
 - **ScrollToSection** — handles `?scrollTo=<section>` deep links on the home page with a smooth scroll (respects `prefers-reduced-motion`)
 - **CloseButton** — reusable modal/overlay close button
 - **SilentErrorBoundary** — renders nothing when a decorative subtree throws (cursor, nav, analytics, live preview, contact). Page errors go to `src/app/error.tsx`, whose "Try again" calls Next's `retry()` to re-fetch the failed segment
+- **MessagePage** — the 404's and the error page's shell: the navbar, then a `heading-error` title centred over the page's links; `background` draws a layer behind it (the 404's WebGL) and gives the page its own stacking layer
 
 ## Design
 

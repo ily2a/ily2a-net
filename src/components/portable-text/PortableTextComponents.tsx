@@ -1,4 +1,3 @@
-import SanityImage from '@/sanity/lib/SanityImage'
 import type { ReactNode } from 'react'
 import type {
   PortableTextComponents,
@@ -13,7 +12,7 @@ import { urlFor, displayHeightFor, type SanityImageDimensions } from '@/sanity/l
 import { blockText, toId } from '@/lib/portable-text'
 import PortableTextLink from '@/components/portable-text/PortableTextLink'
 import LiveDemo from '@/demos/LiveDemo'
-import { ARTICLE_IMAGE_SIZES } from '@/constants/layout'
+import { ArticleImage } from '@/components/ui/ArticleImage'
 
 // Portable Text component overrides used by case-study pages.
 //
@@ -121,15 +120,12 @@ export function makePtBody(headingIdMap: Record<string, string>): PortableTextCo
         const height = displayHeightFor(value, value.dimensions, 1200, 675)
         return (
           <figure className="flex flex-col gap-2.5 w-full">
-            <SanityImage
+            <ArticleImage
               src={url}
               alt={value.alt || value.caption || ''}
               width={1200}
               height={height}
-              sizes={ARTICLE_IMAGE_SIZES}
-              className="w-full h-auto rounded-image block img-outline"
-              placeholder={value.lqip ? 'blur' : 'empty'}
-              blurDataURL={value.lqip}
+              lqip={value.lqip}
             />
             {value.caption && (
               <figcaption className="text-caption text-text-secondary text-center">
