@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { m, AnimatePresence } from 'motion/react'
-import { BLUR_CLEAR, BLUR_SOFT, CONFIRM_SWAP, CONFIRM_RING, CONFIRM_RING_OPACITY, INSTANT, SHIFT_12, STROKE_ERASE, STROKE_DRAW } from '@/constants/animations'
+import { BLUR_CLEAR, BLUR_SOFT, CONFIRM_LABEL, CONFIRM_SWAP, CONFIRM_RING, CONFIRM_RING_OPACITY, INSTANT, SHIFT_12, STROKE_ERASE, STROKE_DRAW } from '@/constants/animations'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import Button from '@/components/buttons/Button'
 
@@ -82,8 +82,8 @@ async function copyText(text: string): Promise<boolean> {
  * the next press so it can be read (on a phone it can't be selected, so a 2s
  * flash would lose it). A frosted pill like the hero's "Echoes about me":
  * label and glyph centred, 16px in from both sides. The press snaps
- * (SPRING_SNAP); the confirmation after it runs at CONFIRM_SWAP so it can be
- * read.
+ * (SPRING_SNAP); the confirmation after it runs slower so it can be read: the
+ * label rolls at CONFIRM_LABEL, the edge fades at CONFIRM_SWAP.
  */
 export default function CopyEmailButton({ email, className = '' }: { email: string; className?: string }) {
   const reduced = usePrefersReducedMotion()
@@ -177,7 +177,7 @@ export default function CopyEmailButton({ email, className = '' }: { email: stri
             <m.span
               key={state}
               {...swap}
-              transition={CONFIRM_SWAP}
+              transition={CONFIRM_LABEL}
               className="btn-label col-start-1 row-start-1 text-center"
             >
               {state === 'failed' ? email : LABEL[state]}

@@ -101,9 +101,17 @@ export const BLUR_CLEAR  = 'blur(0px)'
 
 // Confirmation after a press ("Email me" → "Copied"): a state change, not press
 // feedback, so it runs slower than SPRING_SNAP, long enough to be read. The
-// press itself still snaps. CONFIRM_RING is the ring that runs out after it.
+// press itself still snaps. CONFIRM_SWAP fades the brand edge in;
+// CONFIRM_RING is the ring that runs out after it.
 export const CONFIRM_SWAP: Transition = { duration: 0.45, ease: EASE_OUT }
 export const CONFIRM_RING: Transition = { duration: 0.9,  ease: EASE_OUT }
+
+// The label rolling to "Copied" and back: longer, and on a softer curve.
+// EASE_OUT front-loads so hard that 90% of the roll landed in the first
+// 160ms and it read as a blink; EASE_OUT_SOFT (the plain cubic ease-out)
+// gets there at about 330ms.
+export const EASE_OUT_SOFT: [number, number, number, number] = [0.33, 1, 0.68, 1]
+export const CONFIRM_LABEL: Transition = { duration: 0.6, ease: EASE_OUT_SOFT }
 
 // Swapping one stroked glyph for another (CopyEmailButton's copy → tick):
 // the old one erases along its outline (pathLength 1 → 0, easing in), then
