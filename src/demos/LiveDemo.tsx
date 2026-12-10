@@ -26,9 +26,10 @@ const NARROW = `(max-width: ${BREAKPOINTS.TAB - 1}px)`
 // the page.
 const SUPPORTS_POPOVER = typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype
 
-/** Four corner arrows pointing out. */
+/** Four corner arrows pointing out. 20px at a 1.5 stroke, like the other
+ *  glyphs in pills (Back to top, Email me). */
 const EXPAND_ICON = (
-  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
     <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
   </svg>
 )
@@ -144,8 +145,8 @@ export default function LiveDemo({ demo, caption }: LiveDemoProps) {
           onClick={() => setFullscreen(true)}
           whileTap={{ scale: 0.97 }}
           transition={SPRING_SNAP}
-          variant="glass-flat"
-          className="self-center gap-2 text-caption whitespace-nowrap"
+          variant="glass"
+          className="self-center gap-2 btn-label"
         >
           {EXPAND_ICON}
           View full screen

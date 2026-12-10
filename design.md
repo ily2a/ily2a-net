@@ -400,7 +400,7 @@ card and craft sidebar via the same tokens):
   bottom, no drop); the custom cursor pill reuses it
 - Fixed `h-16` + `rounded-card` (`12px`); the caller sizes it via `className`
 
-**Frosted pill** (`TestimonialsButton`, the hero's "Echoes about me"; `CopyEmailButton`, the contact card's email):
+**Frosted pill** (`Button`'s `glass` variant: `TestimonialsButton`, the hero's "Echoes about me"; `CopyEmailButton`, the contact card's email; the live demo's "View full screen"):
 `bg-surface-blur` + `backdrop-blur-md` (12px) behind a `border-glass-border` edge.
 
 **Booking dialog**: the backdrop is `bg-surface-blur` + `backdrop-blur-xs` (4px);
@@ -511,7 +511,7 @@ Every button renders `Button` (`buttons/Button.tsx`), the one base: `size` and
   width follows the label), `icon` (44 × 44), `nav` (104 × 44, the desktop
   navbar), `full` (full width × 44).
 - **`variant`**: `cta` (Book a call), `brand` / `dark` (Spotlight CTAs),
-  `glass` (Echoes about me, Email me), `glass-flat` (View full screen),
+  `glass` (Echoes about me, Email me, View full screen),
   `surface` (compact navbar Contact), `back-to-top`, `sweep` (Unlock case
   study), `ghost` (Craft, Skills, the socials), `close`. Left out when a button
   draws its own fill (`ContactButton`'s layers).
@@ -634,7 +634,7 @@ h-11`), `full` (`w-full h-11`, a centred label) and `icon` (`size-11`).
 | ToC item | default `text-secondary`, `glass-border` rule; hover `text-primary`, `border-hover` rule; current `text-primary`, `brand` rule | `py-1.25`, `pl-3` (h2) / `pl-6` (h3), `border-l` | `nav/TableOfContents.tsx` |
 | `FloatingLabelInput` | empty; focused; filled; error ([below](#floating-label-input)) | `px-3.5 py-3`, `pr-11` for the right slot, `rounded-field` | `auth/FloatingLabelInput.tsx` |
 | Live-demo Web / Mobile switch | Web; Mobile | `p-0.5` track with a 1px `glass-border` edge; two equal columns (`grid-cols-2`), so both options take the wider label's width (71px at `xl`); `min-w-16 px-3 py-1` options, `rounded-thumb` thumb with `shadow-thumb` | `demos/LiveDemo.tsx` |
-| Live-demo "View full screen" | touch phones only; press `scale 0.97` | `btn-pill`, `gap-2`, glass pill (`border-glass-border`, `bg-glass-bg`), 16px expand icon, `text-caption` | `demos/LiveDemo.tsx` |
+| Live-demo "View full screen" | touch phones only; press `scale 0.97` | `btn-pill`, `gap-2`, frosted pill (`glass`), 20px expand icon (stroke 1.5), `btn-label` | `demos/LiveDemo.tsx` |
 | `ProjectCard` | mouse or trackpad from `tab`: rest shows the image only; hover or keyboard focus swaps in the hover image and fades in the blur, scrim, tags, title and description. Touch: tags inside the image, title and description below, press `scale 0.97` | `aspect-16/10`, `rounded-card`; overlay `p-6 gap-3`; touch text `pt-2.5 px-1` | `sections/ProjectCard.tsx` |
 | Text links | content: `text-brand`, underlined, external-link icon, hover 75% opacity. Action (404 and error page): `btn-label text-brand`, underlined, no hover. Nav ("View all projects" below `tab`): `link-label text-primary`, hover and press `brand` | inline; nav `h-9 px-1.5` | `portable-text/PortableTextLink.tsx`, `app/not-found.tsx`, `sections/CraftSection.tsx` |
 | `GitHubLink` (hero "dark side") | `text-primary`, bold on the light statement, no underline or icon. Mouse or trackpad hover (after 40ms) or keyboard focus opens a card; it closes 120ms after the pointer leaves both, or on Escape, a press elsewhere, scroll or resize. On touch (phones, tablets) the first tap opens the card instead, a tap outside closes it, and a tap on the card or the link again opens GitHub. Card: `bg-surface-blur` glass with `shadow-glass-card`, avatar, handle, contributions counting up over 0.8s, the weeks with commits (up to 26; empty weeks dropped) as squares that share the card's width, fading in one by one (`contribution-0…4`). Enters `opacity 0, scale 0.97, y ∓6` over 0.2s `EASE_OUT`, leaves in 0.12s. Below the link, above it when there's no room, 16px clear of the viewport | card `p-4 gap-3`; 40px avatar; square cells at `gap-0.75`; 8px bridge to the link | `sections/GitHubLink.tsx` |

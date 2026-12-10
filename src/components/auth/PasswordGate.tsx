@@ -169,7 +169,11 @@ export default function PasswordGate() {
                       // A toggle keeps one name; aria-pressed says whether it's on.
                       aria-label="Show password"
                       aria-pressed={showPass}
-                      className="text-text-secondary"
+                      // An 18px icon with a 44px tap area: the ::after reaches
+                      // 13px past each side ((44 - 18) / 2), into the 44px the
+                      // field keeps clear for it (pr-11). The icon and its focus
+                      // ring stay where they were.
+                      className="relative text-text-secondary after:absolute after:-inset-[13px]"
                       whileHover={{ color: 'var(--color-text-primary)' }}
                       // Hover is instant, like the other icon buttons (hover restraint, design.md).
                       transition={INSTANT}
