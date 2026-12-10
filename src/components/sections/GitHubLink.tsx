@@ -215,7 +215,7 @@ function ActivityCard({ ref, link, above, activity, onPointerEnter, onPointerLea
               className="size-10 rounded-full shrink-0 img-outline"
             />
             <span className="flex flex-col gap-0.5">
-              <span className="text-tag text-text-primary">@{GITHUB_HANDLE}</span>
+              <span className="text-handle text-text-primary">@{GITHUB_HANDLE}</span>
               <span className="text-caption text-text-secondary">
                 {/* The final number, hidden, holds the width so the words
                     after it don't shift while it counts up. */}

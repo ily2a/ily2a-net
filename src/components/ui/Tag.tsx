@@ -1,17 +1,20 @@
 import type { ComponentPropsWithRef, ElementType } from 'react'
 
-// The site's tag: a short label on a rounded-chip.
+// The site's tag: a short label on a rounded-chip, 12px each side and 5px top
+// and bottom inside a 1px edge, in text-tag (13px, 14px from xl). Both
+// variants share that box and type, so they're the same size; only the
+// colours differ.
 //
-//   outline  the capability cards' skills and tools: a 1px tag-border edge,
-//            text-tag. A tool tag puts its 16px logo first, with `gap-1.5`.
+//   outline  the capability cards' skills and tools: a tag-border edge.
+//            A tool tag puts its 16px logo first, with `gap-1.5`.
 //   brand    the project cards' and the case-study sidebar's tags: brand fill,
-//            text-caption, at least 28px tall.
+//            its edge clear so the fill runs under it.
 //
 // Tags sit in a list, so callers usually pass `as="li"`.
 
 const VARIANTS = {
-  outline: 'px-3 py-1.25 border border-tag-border text-tag text-text-primary',
-  brand:   'min-h-7 px-2.5 bg-brand text-on-brand text-caption',
+  outline: 'border-tag-border text-text-primary',
+  brand:   'border-clear bg-brand text-on-brand',
 } as const
 
 export type TagVariant = keyof typeof VARIANTS
@@ -24,6 +27,6 @@ type TagProps<C extends ElementType> = {
 
 export function Tag<C extends ElementType = 'span'>({ as, variant, className, ...rest }: TagProps<C>) {
   const Component: ElementType = as ?? 'span'
-  const classes = ['inline-flex items-center rounded-chip', VARIANTS[variant], className].filter(Boolean).join(' ')
+  const classes = ['inline-flex items-center rounded-chip px-3 py-1.25 border text-tag', VARIANTS[variant], className].filter(Boolean).join(' ')
   return <Component {...rest} className={classes} />
 }

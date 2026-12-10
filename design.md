@@ -248,7 +248,9 @@ Not every class steps at every breakpoint — check `globals.css` for the exact 
 - `.text-caption` — 12 → 13 → 14px, medium
 - `.text-eyebrow` — 11px uppercase, `0.07em` tracking
 - `.text-overline` — 11px uppercase, bold, `0.10em` tracking
-- `.text-tag`, `.text-skill-label`, `.text-meta`, `.text-toc`, `.text-cursor`
+- `.text-tag` — 13 → 14px (xl), medium (both `Tag` variants)
+- `.text-handle` — 13px, medium (the GitHub card's handle)
+- `.text-skill-label`, `.text-meta`, `.text-toc`, `.text-cursor`
 - `.text-inline-code` — mono, `0.85em`, glass chip (portable-text `<code>`)
 
 **UI / component**
@@ -667,7 +669,7 @@ h-11`), `full` (`w-full h-11`, a centred label) and `icon` (`size-11`).
 | `BookingDialog` | loading (spinner); error (open in a new tab); loaded | up to `max-w-215` × `max-h-200` | `booking/BookingDialog.tsx` |
 | `.booking-spinner` | spinning; still at 50% opacity under reduced motion | `size-8`, `border-2` | `app/globals.css` |
 | `SmoothCursor` | dot; label pill; press `scale 0.96` | dot 16; pill 120×36 | `effects/SmoothCursor.tsx` |
-| `Tag` | one state. `outline` (capability cards' skills and tools); `brand` (project cards, the case-study sidebar) | `rounded-chip`. `outline`: `px-3 py-1.25`, 1px `tag-border` edge, `text-tag`; tool tags add a 16px logo at `gap-1.5`. `brand`: `bg-brand`, `text-on-brand`, `text-caption`, `px-2.5`, at least 28px (`min-h-7`) | `ui/Tag.tsx` |
+| `Tag` | one state. `outline` (capability cards' skills and tools); `brand` (project cards, the case-study sidebar) | `rounded-chip`, `px-3 py-1.25`, a 1px edge, `text-tag` (13px, 14px from `xl`): both variants are the same size, about 30px tall (32 from `xl`). `outline`: `tag-border` edge, `text-primary`; tool tags add a 16px logo at `gap-1.5`. `brand`: `bg-brand` under a `clear` edge, `text-on-brand` | `ui/Tag.tsx` |
 
 ### State tables
 
