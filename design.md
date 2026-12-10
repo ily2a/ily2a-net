@@ -260,7 +260,7 @@ Not every class steps at every breakpoint — check `globals.css` for the exact 
 
 Rule of thumb: if you're reaching for raw `text-[NNpx]` in a component, check
 whether a semantic class already exists. Component classes in `globals.css`
-(e.g. `.project-card__tag`, `.project-card__subtitle`) carry layout and colour
+(e.g. `.project-card__subtitle`) carry layout and colour
 only; their type comes from a semantic class applied alongside in the JSX
 (`text-caption`, `text-md`). Add one to `globals.css` rather than
 inlining a one-off scale.
@@ -658,7 +658,7 @@ h-11`), `full` (`w-full h-11`, a centred label) and `icon` (`size-11`).
 | `BookingDialog` | loading (spinner); error (open in a new tab); loaded | up to `max-w-215` × `max-h-200` | `booking/BookingDialog.tsx` |
 | `.booking-spinner` | spinning; still at 50% opacity under reduced motion | `size-8`, `border-2` | `app/globals.css` |
 | `SmoothCursor` | dot; label pill; press `scale 0.96` | dot 16; pill 120×36 | `effects/SmoothCursor.tsx` |
-| Tag pill | one state | `px-3 py-1.25`, 1px `tag-border` edge, `rounded-chip`, `text-tag`; tool tags add a 16px logo at `gap-1.5` | `sections/CapabilitiesSection.tsx` |
+| `Tag` | one state. `outline` (capability cards' skills and tools); `brand` (project cards, the case-study sidebar) | `rounded-chip`. `outline`: `px-3 py-1.25`, 1px `tag-border` edge, `text-tag`; tool tags add a 16px logo at `gap-1.5`. `brand`: `bg-brand`, `text-on-brand`, `text-caption`, `px-2.5`, at least 28px (`min-h-7`) | `ui/Tag.tsx` |
 
 ### State tables
 

@@ -9,6 +9,7 @@ import { urlFor } from '@/sanity/lib/image'
 import { useIsTouch } from '@/hooks/useIsTouch'
 import { EASE_OUT, SPRING_SNAP } from '@/constants/animations'
 import { BREAKPOINTS } from '@/constants/tokens'
+import { Tag } from '@/components/ui/Tag'
 
 const MotionLink = m.create(Link)
 
@@ -146,7 +147,7 @@ const ProjectCard = memo(function ProjectCard({ project, priority }: { project: 
             {/* react-doctor-disable-next-line react-doctor/no-redundant-roles */}
             <ul className="project-card__tags" role="list">
               {project.tags?.map((tag) => (
-                <li key={tag} className="project-card__tag text-caption">{tag}</li>
+                <Tag as="li" key={tag} variant="brand">{tag}</Tag>
               ))}
             </ul>
             <div className="project-card__text">
@@ -161,7 +162,7 @@ const ProjectCard = memo(function ProjectCard({ project, priority }: { project: 
         {/* react-doctor-disable-next-line react-doctor/no-redundant-roles */}
         <ul className="project-card__tags tab:mouse:hidden absolute bottom-3 left-3 right-3 z-[2]" role="list">
           {project.tags?.map((tag) => (
-            <li key={tag} className="project-card__tag text-caption">{tag}</li>
+            <Tag as="li" key={tag} variant="brand">{tag}</Tag>
           ))}
         </ul>
 

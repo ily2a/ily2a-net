@@ -174,6 +174,9 @@ Each interactive component's states, size and anatomy are in [design.md › Comp
 **Project Cards**
 - **ProjectCard** — with a mouse or trackpad from 730px up, a hover card with blur overlay and image swap; phones and touch tablets get the phone layout (tags in the image, title and description below)
 
+**UI** (`components/ui/`)
+- **Tag** — a short label on a `rounded-chip`: `variant="outline"` (capability cards' skills and tools) or `"brand"` (project cards, the case-study sidebar); `as="li"` in a list
+
 **Forms**
 - **FloatingLabelInput** — text input with floating label animation, used by the password gate
 

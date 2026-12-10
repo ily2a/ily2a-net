@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { EASE_OUT, STAGGER_PARENT, STAGGER_CHILD, VIEWPORT_ONCE } from '@/constants/animations'
 import { useSpotlight } from '@/hooks/useSpotlight'
 import { GlassCard } from '@/components/effects/Glass'
+import { Tag } from '@/components/ui/Tag'
 
 const CARDS = [
   {
@@ -97,18 +98,15 @@ const TOOLS = [
   { name: 'Rive',   logo: '/logos/rive.svg'   },
 ]
 
-// Outlined tag shared by the card tags, skills and tools.
-const TAG_PILL = 'inline-flex items-center px-3 py-1.25 border border-tag-border rounded-chip text-tag text-text-primary'
-
 function Tags({ items }: { items: string[] }) {
   return (
     // role="list" re-declared: Safari+VoiceOver drops the implicit list role when list-style is removed.
     // react-doctor-disable-next-line react-doctor/no-redundant-roles
     <ul className="flex flex-wrap gap-2" role="list">
       {items.map((item) => (
-        <li key={item} className={TAG_PILL}>
+        <Tag as="li" key={item} variant="outline">
           {item}
-        </li>
+        </Tag>
       ))}
     </ul>
   )
@@ -192,10 +190,10 @@ export default function CapabilitiesSection() {
                 {/* react-doctor-disable-next-line react-doctor/no-redundant-roles */}
                 <ul className="flex flex-wrap gap-2" role="list">
                   {TOOLS.map((tool) => (
-                    <li key={tool.name} className={`${TAG_PILL} gap-1.5`}>
+                    <Tag as="li" key={tool.name} variant="outline" className="gap-1.5">
                       <Image src={tool.logo} alt="" aria-hidden="true" width={16} height={16} sizes="16px" className="size-4 object-contain shrink-0" />
                       {tool.name}
-                    </li>
+                    </Tag>
                   ))}
                 </ul>
               </SpotlightCard>

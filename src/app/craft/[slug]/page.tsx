@@ -10,6 +10,7 @@ import FloatingNav from '@/components/nav/FloatingNav'
 import BackToTop from '@/components/buttons/BackToTop'
 import ContactSection from '@/components/sections/ContactSection'
 import { GlassCard } from '@/components/effects/Glass'
+import { Tag } from '@/components/ui/Tag'
 import SilentErrorBoundary from '@/components/errors/SilentErrorBoundary'
 import { sanityFetch, fetchSanityListStatic } from '@/sanity/lib/live'
 import { CASE_STUDY_BY_SLUG_QUERY, CASE_STUDY_SLUGS_QUERY } from '@/sanity/lib/queries'
@@ -345,7 +346,7 @@ function SidebarContent({ metaFields, tags, headingAs: Heading = 'h3' }: { metaF
         // react-doctor-disable-next-line react-doctor/no-redundant-roles
         <ul className="project-card__tags mt-3" role="list">
           {tags.map((tag) => (
-            <li key={tag} className="project-card__tag text-caption">{tag}</li>
+            <Tag as="li" key={tag} variant="brand">{tag}</Tag>
           ))}
         </ul>
       )}

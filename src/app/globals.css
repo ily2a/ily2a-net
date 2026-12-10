@@ -512,11 +512,6 @@ section:focus-visible {
     @apply flex gap-1.5 flex-wrap;
   }
 
-  .project-card__tag {
-    /* Type comes from .text-caption in the JSX. */
-    @apply inline-flex items-center min-h-7 px-2.5 text-on-brand bg-brand rounded-chip;
-  }
-
   .project-card__text {
     @apply flex flex-col gap-2;
   }
