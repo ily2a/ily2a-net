@@ -228,13 +228,17 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 - **Text** — `text-primary` → `ink-50` `#F3F5F6`, `text-secondary` → `ink-400`
 - **Shadows** — `shadow-glass-card` (glass cards), `shadow-glass-edge` (navbar glass, cursor), `shadow-elevated` (prototype embed, demo device frames), `shadow-thumb` (demo Web / Mobile switch), `--shadow-cta-glow` / `--shadow-cta-pressed` (Book a call CTA), `--shadow-icon-pressed` / `--shadow-close-pressed` (icon and close button press states; all four read by Motion)
 - **Radius** — roles over the `radius-4/6/7/8/10/12` primitives: `rounded-control` 8px (buttons, switch track, skip link), `rounded-chip` 8px (tags, chips), `rounded-skeleton` 8px, `rounded-dialog` 8px, `rounded-field` 10px, `rounded-control-inset` 7px, `rounded-card` 12px (cards, panels), `rounded-image` 12px (covers, figures), `rounded-thumb` 6px (demo switch thumb), `rounded-focus` 4px (focus ring on unrounded elements), `rounded-device` / `rounded-device-screen` (demo phone frame, iPhone 18 Pro Max corners scaled to the rendered phone), `rounded-full` for circles/capsules, `rounded-none` only for a live demo in full screen; no other steps
-- **Containers** — `max-w-column` 600px (section content below `tab`), `max-w-page` 1440px (at `xl`)
+- **Containers** — `max-w-column` 600px (section content below `tab`), `max-w-page` 1440px (at `xl`), `max-w-lede` 60ch (case-study description), `w-floating` (the viewport less a 16px gutter each side: compact navbar, password card)
+- **Type scale** — `text-11` … `text-48` (px), `leading-115` … `leading-170` (%), `tracking-1` … `tracking-10` (em/100, `-tracking-N` for negative); only the type classes read it
+- **Blur** — roles over the `blur-4/8/12/16/20/32` primitives: `backdrop-blur-glass` 32px, `-glass-grid` 16px, `-bar` 20px, `-frosted` 12px, `-dialog` 8px, `-backdrop` 4px, and `--blur-ladder` (the project card's hover ladder)
+- **Layers** — `z-float` 50 (navbar, Back to top, GitHub card), `z-gate` 200, `z-dialog` 9999, `z-cursor` 10000; inside a component, steps `z-1` … `z-10`
+- **CSS motion** — `ease-out-strong` (= `EASE_OUT`), `duration-sweep` / `-sweep-label` / `-logo`, for the few CSS transitions; everything else is Motion
 - **Breakpoints** — `mobile: 600px`, `tab: 730px`, `md: 810px`, `desk: 1088px`, `lg: 1200px`, `xl: 1440px`, the complete set: Tailwind's default `sm` and `2xl` are switched off (all mirrored in JS via `BREAKPOINTS` in [tokens.ts](src/constants/tokens.ts))
 - **Page gutter** — 16px (`px-4`) on every page and section below `tab`
 
 ## Constants
 
-- **animations.ts** — shared Motion animation configs (`SPRING_SNAP`, `SPRING_CURSOR`, `SPRING_ENTRANCE`, `SPRING_NAV`, …)
+- **animations.ts** — every Motion value, named by job: springs (`SPRING_SNAP`, `SPRING_CURSOR`, `SPRING_RISE`, …), tweens (`FIELD_MORPH`, `GLOW_FADE`, `POPOVER_IN`, …), delays, distances on a 4px scale (`SHIFT_8/12/16/20`), sizes (`PRESS_SCALE`, …), opacities and motion blurs. Components import these, never a number
 - **tokens.ts** — JS mirrors of the `globals.css` tokens, for contexts where CSS variables can't be used: the `AMETHYST` and `INK` primitive ramps (never imported by components), then the semantic `BACKGROUND` (Next.js metadata and manifest) and `HERO_BG` / `CONTACT_BG` / `NOTFOUND_BG` (WebGL shader stops); `RADII` (`CHIP`, `FIELD`, and `FULL` standing in for the `full` keyword) for SVG / Motion geometry; every `--breakpoint-*` token (`BREAKPOINTS`) for layout decisions made in JS; and the JS-only `*_QUERY` media queries: `FINE_POINTER_QUERY` (mouse or trackpad present: the custom cursor, the `mouse:` variant, live-demo full screen) and `REDUCED_MOTION_QUERY` (`usePrefersReducedMotion`)
 - **layout.ts** — `ARTICLE_IMAGE_SIZES`, the `sizes` string for case-study cover and body images, mirroring the article column's width at each breakpoint
 - **site.ts** — `SITE_URL`, `SITE_NAME`, `SITE_BRAND` (Google site name `ily2a` / `applicationName`), `EMAIL`, `LINKEDIN_HANDLE` / `LINKEDIN_URL`, `X_HANDLE` / `X_URL`, `GITHUB_HANDLE` / `GITHUB_URL`, `GITHUB_AVATAR_URL` (the hero GitHub card's avatar), `CAL_BOOKING_URL`, `OG_IMAGE` (default share image and its size), `SEARCH_THUMBNAIL` (square crop of it for Google's result thumbnail), `SITE_DESCRIPTION`, `CRAFT_DESCRIPTION`. Components read these instead of typing the name, email, handles or URLs
@@ -317,7 +321,7 @@ Vitest is configured with the `node` environment by default ([vitest.config.mts]
 - `src/lib/__tests__/cal-embed-message.test.ts`
 - `src/sanity/lib/__tests__/image.test.ts`
 - `src/constants/__tests__/tokens.test.ts`
-- `src/constants/__tests__/design-tokens.test.ts` (the token system: components use semantic tokens only; both read `globals.css` through `globals-css.ts`)
+- `src/constants/__tests__/design-tokens.test.ts` (the token system: components use semantic tokens only, the type scale only inside type classes, Motion values only from `animations.ts`, no raw px in a `[value]`; both read `globals.css` through `globals-css.ts`)
 - `src/data/__tests__/testimonials.test.ts`
 - `src/hooks/__tests__/useMediaQuery.test.ts`
 - `src/hooks/__tests__/useWebGLBackground.test.tsx` (a section survives a WebGL setup that throws)
