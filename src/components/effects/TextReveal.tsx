@@ -2,7 +2,7 @@
 
 import { Fragment, memo, useMemo, type ReactNode } from 'react'
 import { m } from 'motion/react'
-import { BLUR_CLEAR, BLUR_REVEAL, TEXT_REVEAL_STAGGER, textRevealSpring } from '@/constants/animations'
+import { BLUR_CLEAR, BLUR_REVEAL, SHIFT_8, TEXT_REVEAL_STAGGER, textRevealSpring } from '@/constants/animations'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 
 /** A phrase of the text rendered by the caller (a link, say) and revealed as one word. */
@@ -63,7 +63,7 @@ const TextReveal = memo(function TextReveal({ text, className, scale = 1, initia
           {ui > 0 && ' '}
           <m.span
             className={unit.className ? `inline-block ${unit.className}` : 'inline-block'}
-            initial={skip ? false : { opacity: 0, filter: BLUR_REVEAL, y: 8, scale }}
+            initial={skip ? false : { opacity: 0, filter: BLUR_REVEAL, y: SHIFT_8, scale }}
             animate={{ opacity: 1, filter: BLUR_CLEAR, y: 0, scale: 1 }}
             transition={textRevealSpring(scale !== 1, skip ? 0 : initialDelay + unit.index * TEXT_REVEAL_STAGGER)}
           >

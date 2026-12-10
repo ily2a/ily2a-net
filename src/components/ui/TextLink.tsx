@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef, ElementType } from 'react'
-import { SPRING_SNAP } from '@/constants/animations'
+import { LINK_HOVER_OPACITY, SPRING_SNAP } from '@/constants/animations'
 
 // The site's text link, in three kinds:
 //
@@ -23,7 +23,7 @@ const VARIANTS = {
 } as const
 
 const MOTION: Partial<Record<TextLinkVariant, Record<string, unknown>>> = {
-  content: { whileHover: { opacity: 0.75 }, transition: SPRING_SNAP },
+  content: { whileHover: { opacity: LINK_HOVER_OPACITY }, transition: SPRING_SNAP },
   nav: {
     animate:    { color: 'var(--color-text-primary)' },
     whileHover: { color: 'var(--color-brand)' },

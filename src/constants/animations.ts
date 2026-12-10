@@ -63,6 +63,37 @@ export const GATE_SWAP   = { duration: 0.2 }                  // lock ⇄ error 
 export const GATE_HOLD_MS = 800                               // the tick holds this long before the gate leaves
 export const GATE_EXIT   = { duration: 0.4, ease: EASE_OUT }  // the gate fades out
 
+// ─── Motion distances (px): a 4px scale, like spacing ─────────
+// How far an entrance starts from where it lands.
+export const SHIFT_8  = 8  // a TextReveal word, the live-demo frame, the GitHub card's nudge
+export const SHIFT_12 = 12 // cards (grid stagger, project card hover), Back to top, the "Copied" label roll
+export const SHIFT_16 = 16 // fadeUp sections
+export const SHIFT_20 = 20 // the password card
+// Off the scale on purpose: the navbar starts below the screen's bottom edge,
+// and the lock's shake is one decaying pattern.
+export const NAV_HIDDEN_Y = 150
+export const SHAKE_X = [0, -8, 8, -6, 6, -3, 3, 0]
+
+// ─── Motion sizes (scale), named by job ───────────────────────
+export const PRESS_SCALE        = 0.97 // a pressed button or touch card
+export const CURSOR_PRESS_SCALE = 0.96 // the custom cursor while clicking
+export const POPOVER_SCALE      = 0.97 // the GitHub card opens from here
+export const DIALOG_SCALE       = 0.98 // the booking dialog opens from and closes to here
+export const HERO_CTA_SCALE     = 0.5  // the hero buttons grow in from half size
+export const CURSOR_LABEL_SCALE = 0.25 // the cursor's label pops from a quarter
+export const CELL_SCALE         = 0.6  // each contribution cell pops in from here
+export const FIELD_LABEL_SCALE  = 0.8  // a floated field label; the outline's notch measures it too
+export const GATE_TICK_SCALE    = 0.5  // the success tick pops in from half
+export const GATE_SWAP_SCALE    = 0.8  // lock ⇄ error lock ⇄ tick swap through this size
+// ContactButton's tap ripple: grows from 0.4× to 4× while it fades out.
+export const RIPPLE_FROM = { scale: 0.4, opacity: 0.35 }
+export const RIPPLE_TO   = { scale: 4,   opacity: 0 }
+
+// ─── Motion opacities, named by job ───────────────────────────
+export const LINK_HOVER_OPACITY   = 0.75 // a text link's label under the pointer
+export const HERO_BG_OPACITY      = 0.5  // the hero canvas at rest
+export const CONFIRM_RING_OPACITY = 0.7  // the "Copied" ring as it starts to run out
+
 // ─── Motion blur (filter keyframes; px, since Motion interpolates the string) ──
 export const BLUR_SOFT   = 'blur(4px)' // a label or cursor tag swapping in/out
 export const BLUR_REVEAL = 'blur(6px)' // a TextReveal word before it lands
@@ -110,13 +141,13 @@ export const STAGGER_PARENT: Variants = {
   show:   { opacity: 1, transition: { staggerChildren: 0.05, delayChildren: 0.05 } },
 }
 export const STAGGER_CHILD: Variants = {
-  hidden: { opacity: 0, y: 12 },
+  hidden: { opacity: 0, y: SHIFT_12 },
   show:   { opacity: 1, y: 0, transition: { duration: 0.3, ease: EASE_OUT } },
 }
 
 // Scroll-triggered section entrance — pass a delay (seconds) for staggered children.
 export const fadeUp = (delay = 0): MotionProps => ({
-  initial:     { opacity: 0, y: 16 },
+  initial:     { opacity: 0, y: SHIFT_16 },
   whileInView: { opacity: 1, y: 0 },
   viewport:    VIEWPORT_ONCE,
   transition:  { ...SPRING_RISE, delay },

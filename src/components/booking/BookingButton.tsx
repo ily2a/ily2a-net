@@ -9,7 +9,7 @@ import { useWindowWidth } from '@/hooks/useWindowWidth'
 import { isCalCloseAction, readCalEmbedMessage } from '@/lib/cal-embed-message'
 import { useInertOthers } from '@/hooks/useInertOthers'
 import { pushModalOpen, popModalOpen } from '@/lib/modal-store'
-import { SPRING_ENTRANCE, HERO_BUTTON_DELAY } from '@/constants/animations'
+import { SPRING_ENTRANCE, HERO_BUTTON_DELAY, HERO_CTA_SCALE } from '@/constants/animations'
 import { BREAKPOINTS } from '@/constants/tokens'
 import { CAL_BOOKING_URL } from '@/constants/site'
 
@@ -217,7 +217,7 @@ export default function BookingButton({ static: isStatic = false, className = ''
         as={m.a}
         href={CAL_BOOKING_URL}
         aria-haspopup="dialog"
-        initial={isStatic ? false : { opacity: 0, scale: 0.5 }}
+        initial={isStatic ? false : { opacity: 0, scale: HERO_CTA_SCALE }}
         animate={{
           opacity: 1,
           scale: 1,

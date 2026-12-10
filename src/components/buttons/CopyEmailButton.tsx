@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { m, AnimatePresence } from 'motion/react'
-import { BLUR_CLEAR, BLUR_SOFT, CONFIRM_SWAP, CONFIRM_RING, INSTANT, STROKE_ERASE, STROKE_DRAW } from '@/constants/animations'
+import { BLUR_CLEAR, BLUR_SOFT, CONFIRM_SWAP, CONFIRM_RING, CONFIRM_RING_OPACITY, INSTANT, SHIFT_12, STROKE_ERASE, STROKE_DRAW } from '@/constants/animations'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import Button from '@/components/buttons/Button'
 
@@ -117,9 +117,9 @@ export default function CopyEmailButton({ email, className = '' }: { email: stri
   const swap = reduced
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
     : {
-        initial: { opacity: 0, y: 14, filter: BLUR_SOFT },
+        initial: { opacity: 0, y: SHIFT_12, filter: BLUR_SOFT },
         animate: { opacity: 1, y: 0, filter: BLUR_CLEAR },
-        exit:    { opacity: 0, y: -14, filter: BLUR_SOFT },
+        exit:    { opacity: 0, y: -SHIFT_12, filter: BLUR_SOFT },
       }
   // The outgoing glyph erases along its outline; the incoming one draws on
   // as the erase ends. Each path drops to opacity 0 once erased, so a round
@@ -162,7 +162,7 @@ export default function CopyEmailButton({ email, className = '' }: { email: stri
             key={ring.key}
             aria-hidden="true"
             className={`absolute -inset-px rounded-control border-2 pointer-events-none ${EDGE[state]}`}
-            initial={{ opacity: 0.7, scaleX: 1, scaleY: 1 }}
+            initial={{ opacity: CONFIRM_RING_OPACITY, scaleX: 1, scaleY: 1 }}
             animate={{ opacity: 0, scaleX: ring.sx, scaleY: ring.sy }}
             transition={CONFIRM_RING}
           />

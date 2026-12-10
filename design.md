@@ -490,11 +490,12 @@ it. It has been reverted once already.
 
 ## Motion
 
-Spring-first, Apple-flavored. Every duration, ease, spring, delay and
-animated blur lives in `constants/animations.ts`, named by its job; components
-import the role, never a number. `design-tokens.test.ts` fails on a numeric
-`duration`/`delay`/`ease`/spring key or a `blur(Npx)` string anywhere else
-(`0` is allowed: it's "none" in any unit). Reach for an existing role before
+Spring-first, Apple-flavored. Every duration, ease, spring, delay, distance,
+size, opacity and animated blur lives in `constants/animations.ts`, named by
+its job (distances by their step); components import the role, never a
+number. `design-tokens.test.ts` fails on a numeric `duration`/`delay`/`ease`/
+spring key, an `x`/`y`/`scale`/`opacity`/`rotate`/`pathLength` other than 0
+or 1, or a `blur(Npx)` string anywhere else (`0` and `1` are rest and none). Reach for an existing role before
 adding one; a new job gets a new role, even when its value matches another's.
 
 The few CSS transitions (the sanctioned exceptions above) read CSS roles in
@@ -578,6 +579,20 @@ equal) and `--transition-duration-sweep` / `-sweep-label` / `-logo`, used as
   (tick draws on), `GATE_SWAP` 0.2s on Motion's default ease (lock ⇄ error
   lock and its colour), `GATE_HOLD_MS` 800 (the tick holds), then
   `GATE_EXIT` 0.4s.
+- **Distances** sit on a 4px scale, like spacing: `SHIFT_8` (a TextReveal
+  word, the live-demo frame, the GitHub card's nudge), `SHIFT_12` (card grids,
+  the project card's hover text, Back to top, the "Copied" label roll),
+  `SHIFT_16` (`fadeUp`), `SHIFT_20` (the password card). Two stay off it on
+  purpose: `NAV_HIDDEN_Y` (150, the navbar starts below the screen) and
+  `SHAKE_X` (the lock's decaying shake, −8 → 3).
+- **Sizes** are named by job: `PRESS_SCALE` 0.97 (a pressed button or touch
+  card), `CURSOR_PRESS_SCALE` 0.96, `POPOVER_SCALE` 0.97 (the GitHub card),
+  `DIALOG_SCALE` 0.98, `HERO_CTA_SCALE` 0.5, `CURSOR_LABEL_SCALE` 0.25,
+  `CELL_SCALE` 0.6, `FIELD_LABEL_SCALE` 0.8 (the notch measures it too),
+  `GATE_TICK_SCALE` 0.5, `GATE_SWAP_SCALE` 0.8, and the Contact ripple's
+  `RIPPLE_FROM` / `RIPPLE_TO`.
+- **Opacities** too: `LINK_HOVER_OPACITY` 0.75, `HERO_BG_OPACITY` 0.5,
+  `CONFIRM_RING_OPACITY` 0.7.
 - **Motion blur**: `BLUR_SOFT` 4px (the "Copied" label roll, the cursor tag),
   `BLUR_REVEAL` 6px (a TextReveal word), `BLUR_CLEAR` 0px. Kept as px strings,
   not the CSS blur roles: Motion interpolates the filter string itself.
@@ -729,7 +744,7 @@ h-11`), `full` (`w-full h-11`, a centred label) and `icon` (`size-11`).
 | `ContactButton compact` (compact navbar) | rest; press ripple; press `scale 0.97` | full width, `h-11` | `buttons/ContactButton.tsx` |
 | `NavbarButton` | icon-button table; label or icon-only layout | `w-26` with label (`gap-2`), `size-11` icon-only; 24px glyph | `buttons/NavbarButton.tsx` |
 | `SocialLinkButton` | icon-button table | `size-11`; glyph 22 (LinkedIn), 24 (GitHub), 20 (X) | `buttons/SocialLinkButton.tsx` |
-| `CopyEmailButton` ("Email me", beside Book a call) | frosted pill, label then a copy glyph (Hugeicons copy-01, stroke 1.5, no fill). Hover lift + `border-hover` edge; a press drops the lift with a mouse and scales to 0.97 on touch, at `SPRING_SNAP` (like "Echoes about me"). A press copies the address (no `mailto:`; `execCommand` fallback); the confirmation runs at `CONFIRM_SWAP` (0.45s `EASE_OUT`): the label rolls to "Copied" (y 14 → 0, blur 4px), the copy glyph erases along its outline (`STROKE_ERASE`) and a `text-primary` tick-02, zoomed a third so it's as wide as the copy glyph, draws on (`STROKE_DRAW`); the other way round on reset, a `brand` edge fades in, and a 2px ring scales 7px out over `CONFIRM_RING` (0.9s); a polite status confirms. Back after 2s. Clipboard blocked both ways: `error` edge, ring and alert-02 glyph (drawn on the same way), and the label shows the address until the next press (no timer: on a phone it can't be selected, so a 2s flash would lose it). Reduced motion: crossfades only, no erase or draw, no ring | `btn-pill`, `gap-2`, 20px glyph; label and glyph centred, full width below `desk` | `buttons/CopyEmailButton.tsx` |
+| `CopyEmailButton` ("Email me", beside Book a call) | frosted pill, label then a copy glyph (Hugeicons copy-01, stroke 1.5, no fill). Hover lift + `border-hover` edge; a press drops the lift with a mouse and scales to 0.97 on touch, at `SPRING_SNAP` (like "Echoes about me"). A press copies the address (no `mailto:`; `execCommand` fallback); the confirmation runs at `CONFIRM_SWAP` (0.45s `EASE_OUT`): the label rolls to "Copied" (y 12 → 0, blur 4px), the copy glyph erases along its outline (`STROKE_ERASE`) and a `text-primary` tick-02, zoomed a third so it's as wide as the copy glyph, draws on (`STROKE_DRAW`); the other way round on reset, a `brand` edge fades in, and a 2px ring scales 7px out over `CONFIRM_RING` (0.9s); a polite status confirms. Back after 2s. Clipboard blocked both ways: `error` edge, ring and alert-02 glyph (drawn on the same way), and the label shows the address until the next press (no timer: on a phone it can't be selected, so a 2s flash would lose it). Reduced motion: crossfades only, no erase or draw, no ring | `btn-pill`, `gap-2`, 20px glyph; label and glyph centred, full width below `desk` | `buttons/CopyEmailButton.tsx` |
 | `CloseButton` | close table | `size-11`, `border-2`, 20px glyph | `buttons/CloseButton.tsx` |
 | `BackToTop` | hidden until 400px of scroll; cursor glow; press `scale 0.97` | `size-11` (44) icon-only; `lg:btn-pill` with label | `buttons/BackToTop.tsx` |
 | `Logo` | default / hover / pressed SVGs, 80ms crossfade | `w-16 h-8` (64×32) | `nav/Logo.tsx` |
@@ -740,7 +755,7 @@ h-11`), `full` (`w-full h-11`, a centred label) and `icon` (`size-11`).
 | Live-demo "View full screen" | touch phones only; press `scale 0.97` | `btn-pill`, `gap-2`, frosted pill (`glass`), 20px expand icon (stroke 1.5), `btn-label` | `demos/LiveDemo.tsx` |
 | `ProjectCard` | mouse or trackpad from `tab`: rest shows the image only; hover or keyboard focus swaps in the hover image and fades in the blur, scrim, tags, title and description. Touch: tags inside the image, title and description below, press `scale 0.97` | `aspect-16/10`, `rounded-card`; overlay `p-6 gap-3`; touch text `pt-2.5 px-1` | `sections/ProjectCard.tsx` |
 | `TextLink` | `content`: `text-brand`, underlined 4px below, breaks anywhere, hover 75% opacity (`PortableTextLink` adds the external-link icon). `action` (404, error page, the booking dialog's fallback): `btn-label text-brand`, underlined, no hover. `nav` ("View all projects" below `tab`): `link-label text-primary`, hover and press `brand` | inline; nav `h-9 px-1.5` | `ui/TextLink.tsx` |
-| `GitHubLink` (hero "dark side") | `text-primary`, bold on the light statement, no underline or icon. Mouse or trackpad hover (after 40ms) or keyboard focus opens a card; it closes 120ms after the pointer leaves both, or on Escape, a press elsewhere, scroll or resize. On touch (phones, tablets) the first tap opens the card instead, a tap outside closes it, and a tap on the card or the link again opens GitHub. Card: `bg-surface-blur` glass with `shadow-glass-card`, avatar, handle, contributions counting up over 0.8s, the weeks with commits (up to 26; empty weeks dropped) as squares that share the card's width, fading in one by one (`contribution-0…4`). Enters `opacity 0, scale 0.97, y ∓6` over 0.2s `EASE_OUT`, leaves in 0.12s. Below the link, above it when there's no room, 16px clear of the viewport | card `p-4 gap-3`; 40px avatar; square cells at `gap-0.75`; 8px bridge to the link | `sections/GitHubLink.tsx` |
+| `GitHubLink` (hero "dark side") | `text-primary`, bold on the light statement, no underline or icon. Mouse or trackpad hover (after 40ms) or keyboard focus opens a card; it closes 120ms after the pointer leaves both, or on Escape, a press elsewhere, scroll or resize. On touch (phones, tablets) the first tap opens the card instead, a tap outside closes it, and a tap on the card or the link again opens GitHub. Card: `bg-surface-blur` glass with `shadow-glass-card`, avatar, handle, contributions counting up over 0.8s, the weeks with commits (up to 26; empty weeks dropped) as squares that share the card's width, fading in one by one (`contribution-0…4`). Enters `opacity 0, scale 0.97, y ∓8` over 0.2s `EASE_OUT`, leaves in 0.12s. Below the link, above it when there's no room, 16px clear of the viewport | card `p-4 gap-3`; 40px avatar; square cells at `gap-0.75`; 8px bridge to the link | `sections/GitHubLink.tsx` |
 | Skip link | hidden until keyboard focus, then fixed at `top-4 left-4` | `px-4 py-2`, `rounded-control`, `bg-background`, `btn-label text-brand` | `app/layout.tsx` |
 | `BookingDialog` | loading (spinner); error (open in a new tab); loaded | up to `max-w-215` × `max-h-200` | `booking/BookingDialog.tsx` |
 | `.booking-spinner` | spinning; still at 50% opacity under reduced motion | `size-8`, `border-2` | `app/globals.css` |

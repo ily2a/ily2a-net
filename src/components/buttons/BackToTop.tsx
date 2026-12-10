@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { AnimatePresence } from 'motion/react'
-import { SPRING_SNAP } from '@/constants/animations'
+import { SHIFT_12, SPRING_SNAP } from '@/constants/animations'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { scrollToY } from '@/lib/scroll'
 import Button from '@/components/buttons/Button'
@@ -27,9 +27,9 @@ export default function BackToTop() {
           onClick={() => scrollToY(0, prefersReduced)}
           spotlight
           press="scale"
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: SHIFT_12 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 12 }}
+          exit={{ opacity: 0, y: SHIFT_12 }}
           transition={SPRING_SNAP}
           aria-label="Back to top"
           size="icon"

@@ -10,7 +10,7 @@ import type { GitHubActivity } from '@/lib/github'
 import { markHeroIntroPlayed, useHeroIntroPlayed } from '@/hooks/useHeroIntroPlayed'
 import { HERO_BG } from '@/constants/tokens'
 import HeroBg from '@/components/backgrounds/HeroBg'
-import { HERO_BG_FADE, HERO_BG_REVEAL } from '@/constants/animations'
+import { HERO_BG_FADE, HERO_BG_OPACITY, HERO_BG_REVEAL } from '@/constants/animations'
 
 function HeroBackground() {
   const [bgReady, setBgReady] = useState(false)
@@ -19,7 +19,7 @@ function HeroBackground() {
     <m.div
       aria-hidden="true"
       initial={{ opacity: 0 }}
-      animate={{ opacity: 0.5 }}
+      animate={{ opacity: HERO_BG_OPACITY }}
       transition={HERO_BG_FADE}
       className="absolute inset-0"
     >

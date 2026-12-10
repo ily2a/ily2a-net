@@ -2,7 +2,7 @@
 
 import { m, type Transition } from 'motion/react'
 import { useCallback, type ComponentPropsWithRef, type ElementType, type ReactNode, type Ref } from 'react'
-import { SPRING_SNAP, INSTANT, HOVER_LIFT } from '@/constants/animations'
+import { SPRING_SNAP, INSTANT, HOVER_LIFT, PRESS_SCALE } from '@/constants/animations'
 import { useButtonState, type ButtonState } from '@/hooks/useButtonState'
 import { useIsTouch } from '@/hooks/useIsTouch'
 import { useSpotlight } from '@/hooks/useSpotlight'
@@ -126,7 +126,7 @@ const STATES: Partial<Record<ButtonVariant, Record<ButtonState, StateStyle>>> = 
 //          drops its glow); it gets the same snap.
 export type ButtonPress = 'scale' | 'lift'
 
-const SCALE_TAP = { scale: 0.97 }
+const SCALE_TAP = { scale: PRESS_SCALE }
 // `out: true`: leaving the hover or press uses these too, not the caller's
 // `transition` (often a delayed entrance).
 const HOVER_OUT: Transition = { ...INSTANT, out: true }

@@ -2,7 +2,7 @@
 
 import { useRef, useEffect, useState, type AriaAttributes, type MouseEvent } from 'react'
 import { m, animate, type AnimationPlaybackControls } from 'motion/react'
-import { SPRING_SNAP, GLOW_FADE } from '@/constants/animations'
+import { SPRING_SNAP, GLOW_FADE, RIPPLE_FROM, RIPPLE_TO } from '@/constants/animations'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import Button from '@/components/buttons/Button'
 
@@ -157,8 +157,8 @@ function RippleContact({ onClick, 'aria-current': ariaCurrent }: LookProps) {
         {!prefersReduced && ripples.map((ripple) => (
           <m.span
             key={ripple.key}
-            initial={{ scale: 0.4, opacity: 0.35 }}
-            animate={{ scale: 4, opacity: 0 }}
+            initial={RIPPLE_FROM}
+            animate={RIPPLE_TO}
             transition={GLOW_FADE}
             onAnimationComplete={() => setRipples((prev) => prev.filter((r) => r.key !== ripple.key))}
             className="absolute rounded-full bg-ripple"

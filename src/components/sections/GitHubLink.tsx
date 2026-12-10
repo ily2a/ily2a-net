@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { createPortal } from 'react-dom'
 import Image from 'next/image'
 import { AnimatePresence, animate, m, useMotionValue, useTransform } from 'motion/react'
-import { CELL_POP, CELL_WAVE, COUNT_UP, POPOVER_IN, POPOVER_OUT } from '@/constants/animations'
+import { CELL_POP, CELL_SCALE, CELL_WAVE, COUNT_UP, POPOVER_IN, POPOVER_OUT, POPOVER_SCALE, SHIFT_8 } from '@/constants/animations'
 import { GITHUB_AVATAR_URL, GITHUB_HANDLE, GITHUB_URL } from '@/constants/site'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import type { GitHubActivity } from '@/lib/github'
@@ -176,7 +176,7 @@ function ActivityCard({ ref, link, above, activity, onPointerEnter, onPointerLea
     return () => controls.stop()
   }, [count, activity.total, reduced])
 
-  const from = { opacity: 0, scale: 0.97, y: above ? 6 : -6 }
+  const from = { opacity: 0, scale: POPOVER_SCALE, y: above ? SHIFT_8 : -SHIFT_8 }
   return (
     // The padding bridges the 8px gap, so the pointer can cross from the link
     // into the card without closing it.
@@ -240,7 +240,7 @@ function ActivityCard({ ref, link, above, activity, onPointerEnter, onPointerLea
                   <m.span
                     key={cell}
                     className={`aspect-square rounded-contribution ${CELL[level]}`}
-                    initial={{ opacity: 0, scale: 0.6 }}
+                    initial={{ opacity: 0, scale: CELL_SCALE }}
                     animate={{ opacity: 1, scale: 1 }}
                     // One by one, a week (column) at a time, left to right,
                     // over CELL_WAVE.span seconds however many weeks there are.

@@ -95,6 +95,17 @@ const MOTION_TOKENS_FILE = 'constants/animations.ts'
 const isNumberish = (node: ts.Expression): boolean =>
   ts.isNumericLiteral(node) ||
   (ts.isArrayLiteralExpression(node) && node.elements.length > 0 && node.elements.every((el) => ts.isNumericLiteral(el)))
+// Motion's values: a distance, size or opacity other than 0 and 1 (rest and
+// none) names a role or a SHIFT_* step in constants/animations.ts.
+const MOTION_VALUE_KEYS = new Set(['x', 'y', 'scale', 'scaleX', 'scaleY', 'opacity', 'rotate', 'pathLength'])
+const rawMotionNumbers = (node: ts.Expression): string[] => {
+  if (ts.isParenthesizedExpression(node)) return rawMotionNumbers(node.expression)
+  if (ts.isNumericLiteral(node)) return node.text === '0' || node.text === '1' ? [] : [node.text]
+  if (ts.isPrefixUnaryExpression(node) && ts.isNumericLiteral(node.operand)) return node.operand.text === '0' ? [] : [`-${node.operand.text}`]
+  if (ts.isArrayLiteralExpression(node)) return node.elements.flatMap((el) => rawMotionNumbers(el as ts.Expression))
+  if (ts.isConditionalExpression(node)) return [...rawMotionNumbers(node.whenTrue), ...rawMotionNumbers(node.whenFalse)]
+  return []
+}
 
 function readSource(file: string): Source {
   const text = readFileSync(path.join(SRC, file), 'utf8')
@@ -116,6 +127,14 @@ function readSource(file: string): Source {
       isNumberish(node.initializer) &&
       // 0 is "none", the same in any unit.
       node.initializer.getText() !== '0'
+    ) {
+      source.rawTimings.push(`${node.name.text}: ${node.initializer.getText()}`)
+    } else if (
+      file !== MOTION_TOKENS_FILE &&
+      ts.isPropertyAssignment(node) &&
+      ts.isIdentifier(node.name) &&
+      MOTION_VALUE_KEYS.has(node.name.text) &&
+      rawMotionNumbers(node.initializer).length > 0
     ) {
       source.rawTimings.push(`${node.name.text}: ${node.initializer.getText()}`)
     } else if (

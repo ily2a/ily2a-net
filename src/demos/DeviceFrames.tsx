@@ -60,9 +60,9 @@ const FULLSCREEN_CLEARANCE = 68
 // What each frame adds around its screen, in px. The phone bezel: 10px of
 // padding and a 1px border on each side. The browser window: a 1px border
 // and its 40px address bar.
-const CHROME: Record<DemoDevice, { x: number; y: number }> = {
-  phone: { x: 22, y: 22 },
-  browser: { x: 2, y: 42 },
+const CHROME: Record<DemoDevice, { w: number; h: number }> = {
+  phone: { w: 22, h: 22 },
+  browser: { w: 2, h: 42 },
 }
 
 /**
@@ -72,9 +72,9 @@ const CHROME: Record<DemoDevice, { x: number; y: number }> = {
  * doesn't rescale as mobile browser bars come and go.
  */
 function frameMaxWidth(device: DemoDevice, { width, height }: DemoScreen) {
-  const { x, y } = CHROME[device]
-  const fit = `calc((100svh - ${CLEARANCE + y}px) * ${width / height} + ${x}px)`
-  return device === 'phone' ? `max(220px, min(${width + x}px, ${fit}))` : `max(360px, ${fit})`
+  const { w, h } = CHROME[device]
+  const fit = `calc((100svh - ${CLEARANCE + h}px) * ${width / height} + ${w}px)`
+  return device === 'phone' ? `max(220px, min(${width + w}px, ${fit}))` : `max(360px, ${fit})`
 }
 
 /**

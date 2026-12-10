@@ -3,7 +3,7 @@
 import type { RefObject } from 'react'
 import { m, AnimatePresence } from 'motion/react'
 import CloseButton from '@/components/buttons/CloseButton'
-import { SPRING_SNAP } from '@/constants/animations'
+import { DIALOG_SCALE, SPRING_SNAP } from '@/constants/animations'
 import { CAL_BOOKING_URL, SITE_NAME } from '@/constants/site'
 import { TextLink } from '@/components/ui/TextLink'
 
@@ -82,9 +82,9 @@ export default function BookingDialog({
             aria-modal="true"
             aria-labelledby="booking-dialog-title"
             onClick={(e) => e.stopPropagation()}
-            initial={{ opacity: 0, scale: 0.98 }}
+            initial={{ opacity: 0, scale: DIALOG_SCALE }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.98 }}
+            exit={{ opacity: 0, scale: DIALOG_SCALE }}
             transition={SPRING_SNAP}
             className={`${FRAME_CLASS} ${frameGeometry}`}
           >

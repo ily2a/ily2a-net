@@ -2,7 +2,7 @@
 
 import { useRef, useState, type FormEvent } from 'react'
 import { m, AnimatePresence } from 'motion/react'
-import { GATE_EXIT, GATE_HOLD_MS, GATE_RISE, GATE_SHAKE, GATE_SWAP, GATE_TICK, INSTANT, SPRING_POP } from '@/constants/animations'
+import { GATE_EXIT, GATE_HOLD_MS, GATE_RISE, GATE_SHAKE, GATE_SWAP, GATE_SWAP_SCALE, GATE_TICK, GATE_TICK_SCALE, INSTANT, SHAKE_X, SHIFT_20, SPRING_POP } from '@/constants/animations'
 import { useInertOthers } from '@/hooks/useInertOthers'
 import NotFoundPasswordBg from '@/components/backgrounds/NotFoundPasswordBg'
 import FloatingNav from '@/components/nav/FloatingNav'
@@ -81,7 +81,7 @@ export default function PasswordGate() {
           <SilentErrorBoundary><FloatingNav /></SilentErrorBoundary>
 
           <m.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: SHIFT_20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={GATE_RISE}
             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center w-floating max-w-110 text-center"
@@ -90,7 +90,7 @@ export default function PasswordGate() {
             <m.div
               animate={
                 status === 'error'
-                  ? { x: [0, -8, 8, -6, 6, -3, 3, 0] }
+                  ? { x: SHAKE_X }
                   : { x: 0 }
               }
               transition={GATE_SHAKE}
@@ -100,9 +100,9 @@ export default function PasswordGate() {
                   <m.svg
                     key="check"
                     width="32" height="32" viewBox="0 0 24 24" fill="none"
-                    initial={{ scale: 0.5, opacity: 0 }}
+                    initial={{ scale: GATE_TICK_SCALE, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
-                    exit={{ scale: 0.8, opacity: 0 }}
+                    exit={{ scale: GATE_SWAP_SCALE, opacity: 0 }}
                     transition={SPRING_POP}
                     aria-hidden="true"
                   >
@@ -118,9 +118,9 @@ export default function PasswordGate() {
                   <m.svg
                     key={status === 'error' ? 'lock-error' : 'lock'}
                     width="32" height="32" viewBox="0 0 24 24"
-                    initial={{ scale: 0.8, opacity: 0 }}
+                    initial={{ scale: GATE_SWAP_SCALE, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
-                    exit={{ scale: 0.8, opacity: 0 }}
+                    exit={{ scale: GATE_SWAP_SCALE, opacity: 0 }}
                     transition={GATE_SWAP}
                     aria-hidden="true"
                   >

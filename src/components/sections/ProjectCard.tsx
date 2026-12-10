@@ -7,7 +7,7 @@ import { m, type Variants } from 'motion/react'
 import type { SanityImageObject } from '@sanity/image-url'
 import { urlFor } from '@/sanity/lib/image'
 import { useIsTouch } from '@/hooks/useIsTouch'
-import { HOVER_FADE, HOVER_IMAGE_FADE, HOVER_RISE, SPRING_SNAP } from '@/constants/animations'
+import { HOVER_FADE, HOVER_IMAGE_FADE, HOVER_RISE, PRESS_SCALE, SHIFT_12, SPRING_SNAP } from '@/constants/animations'
 import { BREAKPOINTS } from '@/constants/tokens'
 import { Tag } from '@/components/ui/Tag'
 
@@ -57,7 +57,7 @@ const overlayVariants: Variants = {
 }
 
 const contentVariants: Variants = {
-  rest:  { opacity: 0, y: 12 },
+  rest:  { opacity: 0, y: SHIFT_12 },
   hover: { opacity: 1, y: 0, transition: HOVER_RISE },
 }
 
@@ -89,7 +89,7 @@ const ProjectCard = memo(function ProjectCard({ project, priority }: { project: 
       // Keyboard focus reveals the same overlay as hover, so sighted keyboard
       // users get the title/description that mouse users see on hover.
       whileFocus="hover"
-      whileTap={isTouch ? { scale: 0.97 } : undefined}
+      whileTap={isTouch ? { scale: PRESS_SCALE } : undefined}
       transition={SPRING_SNAP}
       className="block no-underline touch-manipulation"
       data-cursor-label="View project"

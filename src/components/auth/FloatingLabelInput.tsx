@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, type ChangeEventHandler, type ReactNode, type RefObject } from 'react'
 import { m } from 'motion/react'
-import { FIELD_MORPH } from '@/constants/animations'
+import { FIELD_LABEL_SCALE, FIELD_MORPH } from '@/constants/animations'
 import { RADII } from '@/constants/tokens'
 
 const GAP_PAD  = 4
@@ -45,7 +45,7 @@ function NotchedBorder({ floated, hasError, focused, labelWidth, width, height }
   if (!width || !height) return null
 
   const gapStart = LBL_LEFT - GAP_PAD
-  const gapEnd   = LBL_LEFT + (floated ? labelWidth * 0.8 : 0) + GAP_PAD
+  const gapEnd   = LBL_LEFT + (floated ? labelWidth * FIELD_LABEL_SCALE : 0) + GAP_PAD
   const stroke   = hasError ? 'var(--color-error)' : focused ? 'var(--color-field-border-focus)' : 'var(--color-field-border)'
 
   const path = floated
@@ -89,7 +89,7 @@ function FloatingLabel({ htmlFor, labelRef, floated, hasError, focused, children
       className="text-field-label absolute left-3.5 pointer-events-none select-none origin-top-left -translate-y-1/2"
       animate={{
         top:   floated ? 0 : '50%',
-        scale: floated ? 0.8 : 1,
+        scale: floated ? FIELD_LABEL_SCALE : 1,
         color: hasError ? 'var(--color-error)' : focused ? 'var(--color-brand)' : 'var(--color-text-secondary)',
       }}
       transition={FIELD_MORPH}

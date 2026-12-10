@@ -1,6 +1,6 @@
 'use client'
 
-import { SPRING_ENTRANCE, HERO_BUTTON_DELAY } from '@/constants/animations'
+import { SPRING_ENTRANCE, HERO_BUTTON_DELAY, HERO_CTA_SCALE } from '@/constants/animations'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { scrollToElement } from '@/lib/scroll'
 import Button from '@/components/buttons/Button'
@@ -10,7 +10,7 @@ export default function TestimonialsButton({ instant }: { instant: boolean }) {
 
   return (
     <Button
-      initial={instant ? false : { opacity: 0, scale: 0.5 }}
+      initial={instant ? false : { opacity: 0, scale: HERO_CTA_SCALE }}
       animate={{ opacity: 1, scale: 1 }}
       // With a mouse, a press drops the hover lift; touch has no lift, so it scales.
       press="lift"

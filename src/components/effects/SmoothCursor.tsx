@@ -5,7 +5,7 @@ import { m, useSpring, AnimatePresence } from 'motion/react'
 import { usePathname } from 'next/navigation'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
-import { BLUR_CLEAR, BLUR_SOFT, SPRING_CURSOR, SPRING_SNAP } from '@/constants/animations'
+import { BLUR_CLEAR, BLUR_SOFT, CURSOR_LABEL_SCALE, CURSOR_PRESS_SCALE, SPRING_CURSOR, SPRING_SNAP } from '@/constants/animations'
 import { FINE_POINTER_QUERY, RADII } from '@/constants/tokens'
 import { isStudioPath } from '@/lib/studio'
 import { GLASS_BAR } from '@/components/effects/Glass'
@@ -168,7 +168,7 @@ export default function SmoothCursor() {
           animate={{
             width:        isHovering ? 120 : 16,
             height:       isHovering ? 36  : 16,
-            scale:        isClicking ? 0.96 : 1,
+            scale:        isClicking ? CURSOR_PRESS_SCALE : 1,
             borderRadius: isHovering ? RADII.CHIP : RADII.FULL,
           }}
           transition={SPRING_SNAP}
@@ -177,9 +177,9 @@ export default function SmoothCursor() {
             {isHovering && (
               <m.span
                 className="text-cursor text-text-primary pointer-events-none select-none"
-                initial={{ opacity: 0, scale: 0.25, filter: BLUR_SOFT }}
+                initial={{ opacity: 0, scale: CURSOR_LABEL_SCALE, filter: BLUR_SOFT }}
                 animate={{ opacity: 1, scale: 1,   filter: BLUR_CLEAR }}
-                exit={{    opacity: 0, scale: 0.25, filter: BLUR_SOFT }}
+                exit={{    opacity: 0, scale: CURSOR_LABEL_SCALE, filter: BLUR_SOFT }}
                 transition={SPRING_SNAP}
               >
                 {hoverLabel}
