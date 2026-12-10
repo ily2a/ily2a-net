@@ -31,19 +31,21 @@ export interface ProjectCardData {
 // Mask stops: K shows the layer, O hides it.
 const K = 'var(--color-mask)'
 const O = 'var(--color-clear)'
+// The hover blur ladder: seven layers, each twice as blurred as the one above,
+// up to blur-ladder (32px) at the bottom: 32 / 64 = 0.5px at the top.
 const BLUR_LAYERS = [
-  { blur: 0.5, mask: `linear-gradient(${O} 0%,${K} 12.5%,${K} 25%,${O} 37.5%)` },
-  { blur: 1,   mask: `linear-gradient(${O} 12.5%,${K} 25%,${K} 37.5%,${O} 50%)` },
-  { blur: 2,   mask: `linear-gradient(${O} 25%,${K} 37.5%,${K} 50%,${O} 62.5%)` },
-  { blur: 4,   mask: `linear-gradient(${O} 37.5%,${K} 50%,${K} 62.5%,${O} 75%)` },
-  { blur: 8,   mask: `linear-gradient(${O} 50%,${K} 62.5%,${K} 75%,${O} 87.5%)` },
-  { blur: 16,  mask: `linear-gradient(${O} 62.5%,${K} 75%,${K} 87.5%,${K} 100%)` },
-  { blur: 32,  mask: `linear-gradient(${O} 75%,${K} 87.5%,${K} 100%)` },
+  { blur: 64, mask: `linear-gradient(${O} 0%,${K} 12.5%,${K} 25%,${O} 37.5%)` },
+  { blur: 32, mask: `linear-gradient(${O} 12.5%,${K} 25%,${K} 37.5%,${O} 50%)` },
+  { blur: 16, mask: `linear-gradient(${O} 25%,${K} 37.5%,${K} 50%,${O} 62.5%)` },
+  { blur: 8,  mask: `linear-gradient(${O} 37.5%,${K} 50%,${K} 62.5%,${O} 75%)` },
+  { blur: 4,  mask: `linear-gradient(${O} 50%,${K} 62.5%,${K} 75%,${O} 87.5%)` },
+  { blur: 2,  mask: `linear-gradient(${O} 62.5%,${K} 75%,${K} 87.5%,${K} 100%)` },
+  { blur: 1,  mask: `linear-gradient(${O} 75%,${K} 87.5%,${K} 100%)` },
 ].map(({ blur, mask }) => ({
   blur,
   style: {
-    backdropFilter:       `blur(${blur}px)`,
-    WebkitBackdropFilter: `blur(${blur}px)`,
+    backdropFilter:       `blur(calc(var(--blur-ladder) / ${blur}))`,
+    WebkitBackdropFilter: `blur(calc(var(--blur-ladder) / ${blur}))`,
     maskImage:            mask,
     WebkitMaskImage:      mask,
   },

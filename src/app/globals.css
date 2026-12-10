@@ -249,6 +249,7 @@
   --blur-frosted:    var(--blur-12); /* frosted pills (Button's glass variant) */
   --blur-dialog:     var(--blur-8);  /* the booking dialog's frame */
   --blur-backdrop:   var(--blur-4);  /* the page behind the booking dialog */
+  --blur-ladder:     var(--blur-32); /* the project card's hover ladder: its deepest layer; the six above halve it */
 
   /* ─── Containers (max-w-*) ────────────────────────────────── */
   --container-column: 600px;  /* section content below tab, lifted with tab:max-w-none */

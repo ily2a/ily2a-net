@@ -398,6 +398,7 @@ surfaces, and stay in the animation.
 | `frosted` | `blur-12` | Frosted pills (`Button`'s `glass` variant) |
 | `dialog` | `blur-8` | The booking dialog's frame |
 | `backdrop` | `blur-4` | The page behind the booking dialog |
+| `ladder` | `blur-32` | `ProjectCard`'s hover ladder: the deepest of its seven layers; each layer above halves it, down to 0.5px (`calc(var(--blur-ladder) / n)`) |
 
 Saturation has no token group in Tailwind; it uses the plain steps
 `backdrop-saturate-180` (card glass) and `backdrop-saturate-300` (bar glass).
@@ -793,6 +794,10 @@ variables use the code's token names, so a value has the same name in both:
   (`radius-11`: a control's 8px plus the 3px ring offset, which the browser
   works out on the site) and `radius-doc-bar` (the spacing page's bars). The
   phone's two radii change with the breakpoint, like the phone.
+- **Blur:** the primitives and roles of each `--blur-*`, bound on every
+  background blur (the layer's blur radius). One file-only role:
+  `blur-ladder-flat` (`blur-16`), because Pencil has no progressive blur, so
+  one 16px layer stands in for the project card's seven-step hover ladder.
 - **Components:** pages are built from component instances, with a variant for
   each state in the tables above.
 - **Pages:** drawn at 1440, 730 and 390 wide, and 900, 1024 and 844 tall. The
