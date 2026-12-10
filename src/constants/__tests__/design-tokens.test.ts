@@ -255,6 +255,12 @@ function checkClass(token: string): ClassCheck {
       if (candidate.root === 'shadow' && named && SHADOWS.has(named)) result.uses.push(`--shadow-${named}`)
       else if (named !== 'none') result.problem = 'not a shadow token or none'
     }
+    // Page layers name a role (z-float, z-gate, z-dialog, z-cursor); a
+    // component's own stacking order uses the steps 0 to 10.
+    if (candidate.kind === 'functional' && candidate.root === 'z' && candidate.value) {
+      if (arbitrary) result.problem = 'arbitrary z-index: use a layer role or a step'
+      else if (named && /^\d+$/.test(named) && Number(named) > 10) result.problem = 'a page layer: use a z-index role'
+    }
     // A blur with a value: the bare word (an animated filter's name in a string) isn't a class.
     if (candidate.kind === 'functional' && candidate.value && BLUR_ROOT.test(candidate.root)) {
       if (arbitrary) result.problem = 'arbitrary blur: name a blur role'

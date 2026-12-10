@@ -182,7 +182,7 @@ function ActivityCard({ ref, link, above, activity, onPointerEnter, onPointerLea
     // into the card without closing it.
     <div
       ref={ref}
-      className={`fixed left-0 top-0 z-50 ${above ? 'pb-2' : 'pt-2'}`}
+      className={`fixed left-0 top-0 z-float ${above ? 'pb-2' : 'pt-2'}`}
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
     >

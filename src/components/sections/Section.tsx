@@ -28,7 +28,7 @@ export function Section({ background, clearNav = false, className, children, ...
   ].filter(Boolean).join(' ')
   const column = [
     'w-full max-w-column',
-    layered && 'relative z-[1]',
+    layered && 'relative z-1',
     'flex flex-col gap-5 tab:gap-8 tab:max-w-none xl:max-w-page',
   ].filter(Boolean).join(' ')
   return (

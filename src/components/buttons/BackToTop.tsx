@@ -34,7 +34,7 @@ export default function BackToTop() {
           aria-label="Back to top"
           size="icon"
           variant="back-to-top"
-          className="fixed bottom-30 right-4 lg:bottom-6 lg:right-6 z-50 gap-2 lg:w-auto lg:btn-pill btn-label overflow-hidden select-none"
+          className="fixed bottom-30 right-4 lg:bottom-6 lg:right-6 z-float gap-2 lg:w-auto lg:btn-pill btn-label overflow-hidden select-none"
         >
           <svg className="relative z-10" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M12 19V5M5 12l7-7 7 7"/>

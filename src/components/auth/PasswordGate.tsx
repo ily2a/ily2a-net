@@ -75,7 +75,7 @@ export default function PasswordGate() {
           ref={gateRef}
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.4, ease: EASE_OUT } }}
-          className="fixed inset-0 z-[200] overflow-hidden bg-background"
+          className="fixed inset-0 z-gate overflow-hidden bg-background"
         >
           <NotFoundPasswordBg />
           <SilentErrorBoundary><FloatingNav /></SilentErrorBoundary>

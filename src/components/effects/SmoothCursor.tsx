@@ -154,7 +154,7 @@ export default function SmoothCursor() {
 
   return (
     <m.div
-      className="fixed top-0 left-0 z-[10000] pointer-events-none"
+      className="fixed top-0 left-0 z-cursor pointer-events-none"
       style={{ x: cursorX, y: cursorY }}
       animate={{ opacity: isVisible ? 1 : 0 }}
       transition={SPRING_SNAP}

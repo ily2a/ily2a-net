@@ -96,7 +96,7 @@ function EdgeContact({ onClick, 'aria-current': ariaCurrent }: LookProps) {
         />
       ))}
       <div className="absolute inset-px rounded-control-inset bg-linear-to-b from-surface to-background" />
-      <span className="btn-label relative z-[1] pointer-events-none text-text-primary">
+      <span className="btn-label relative z-1 pointer-events-none text-text-primary">
         Contact
       </span>
     </Button>
@@ -152,7 +152,7 @@ function RippleContact({ onClick, 'aria-current': ariaCurrent }: LookProps) {
       variant="surface"
       className="relative overflow-hidden select-none"
     >
-      <span className="btn-label relative z-[1] text-text-primary pointer-events-none">
+      <span className="btn-label relative z-1 text-text-primary pointer-events-none">
         Contact
       </span>
       <span className="absolute inset-0 pointer-events-none">

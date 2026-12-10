@@ -30,7 +30,7 @@ export default function FloatingNav({ afterHeroIntro = false }: { afterHeroIntro
   useEffect(() => { navEntered = true }, [])
 
   return (
-    <div className="fixed bottom-6 left-0 right-0 z-50 flex justify-center pointer-events-none">
+    <div className="fixed bottom-6 left-0 right-0 z-float flex justify-center pointer-events-none">
       <m.div
         className="pointer-events-auto"
         initial={skip ? false : { y: 150 }}

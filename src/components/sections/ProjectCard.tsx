@@ -162,7 +162,7 @@ const ProjectCard = memo(function ProjectCard({ project, priority }: { project: 
         {/* Touch / narrow: tags pinned inside image at bottom — hidden with a mouse from tab up */}
         {/* role="list" re-declared: Safari+VoiceOver drops the implicit list role when list-style is removed. */}
         {/* react-doctor-disable-next-line react-doctor/no-redundant-roles */}
-        <ul className="project-card__tags tab:mouse:hidden absolute bottom-3 left-3 right-3 z-[2]" role="list">
+        <ul className="project-card__tags tab:mouse:hidden absolute bottom-3 left-3 right-3 z-2" role="list">
           {project.tags?.map((tag) => (
             <Tag as="li" key={tag} variant="brand">{tag}</Tag>
           ))}
@@ -171,7 +171,7 @@ const ProjectCard = memo(function ProjectCard({ project, priority }: { project: 
         {/* Edge ring — top sibling so the 1px outline paints above the image.
             (An outline on the image wrapper sits under the absolutely-positioned
             <Image> fills and never shows.) Traces the same rounded-card edge. */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-card img-outline z-[4]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-card img-outline z-4" />
 
       </div>
 

@@ -251,6 +251,14 @@
   --blur-backdrop:   var(--blur-4);  /* the page behind the booking dialog */
   --blur-ladder:     var(--blur-32); /* the project card's hover ladder: its deepest layer; the six above halve it */
 
+  /* ─── Layers: z-index roles (z-<role>) ────────────────────── */
+  /* Page-level layers only; a component's own stacking order uses steps
+     (z-1 … z-10). design.md › Layering. */
+  --z-index-float:  50;    /* FloatingNav, Back to top, the GitHub hover card */
+  --z-index-gate:   200;   /* the password gate */
+  --z-index-dialog: 9999;  /* the booking dialog; the skip link when focused */
+  --z-index-cursor: 10000; /* the custom cursor, above the dialog */
+
   /* ─── Containers (max-w-*) ────────────────────────────────── */
   --container-column: 600px;  /* section content below tab, lifted with tab:max-w-none */
   --container-page:   1440px; /* section content at xl */
@@ -523,7 +531,7 @@ section:focus-visible {
   }
 
   .project-card__content {
-    @apply absolute inset-0 flex flex-col justify-end gap-3 p-6 z-[3];
+    @apply absolute inset-0 flex flex-col justify-end gap-3 p-6 z-3;
   }
 
   .project-card__tags {

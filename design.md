@@ -815,16 +815,19 @@ frames are top-aligned, like phones on the site).
 ---
 
 ## Layering (z-index)
-Fixed overlays stack in this order, lowest first. Keep new layers on these steps:
+Fixed overlays stack in this order, lowest first. Page layers are tokens
+(`--z-index-*` in `globals.css`, used as `z-<role>`); a component's own
+stacking order uses the plain steps `z-0` to `z-10`. The design-token test
+refuses arbitrary z-indexes and bare steps above 10.
 
 | Layer | z | Where |
 |---|---|---|
-| Background behind page content | `-z-10` | `NotFoundPasswordBg`. Its parent must be a stacking context (`isolate` on the 404 `<main>`, the gate's own `z-[200]`), or the body background paints over it |
-| In-flow stacking inside a component | `z-[1]`–`z-10` | text over spotlights, card overlays |
-| Floating nav, Back to top, hover card | `z-50` | `FloatingNav`, `BackToTop`, the hero's GitHub card (portalled to `body`) |
-| Password gate | `z-[200]` | `PasswordGate` |
-| Booking dialog, skip link | `z-[9999]` | `BookingDialog`, `layout.tsx` |
-| Custom cursor | `z-[10000]` | `SmoothCursor` — always on top, so it stays visible over the dialog |
+| Background behind page content | `-z-10` | `NotFoundPasswordBg`. Its parent must be a stacking context (`isolate` on the 404 `<main>`, the gate's own `z-gate`), or the body background paints over it |
+| In-flow stacking inside a component | `z-1`–`z-10` | text over spotlights, card overlays |
+| Floating nav, Back to top, hover card | `z-float` (50) | `FloatingNav`, `BackToTop`, the hero's GitHub card (portalled to `body`) |
+| Password gate | `z-gate` (200) | `PasswordGate` |
+| Booking dialog, skip link | `z-dialog` (9999) | `BookingDialog`, `layout.tsx` |
+| Custom cursor | `z-cursor` (10000) | `SmoothCursor` — always on top, so it stays visible over the dialog |
 | Live demo in full screen | top layer | `DeviceFrame` as an open `popover`, above every z-index. Touch phones only, where there's no custom cursor to cover |
 
 ## Accessibility
