@@ -1,9 +1,9 @@
 'use client'
 
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { m, AnimatePresence } from 'motion/react'
 import { EASE_OUT, INSTANT } from '@/constants/animations'
-import { inertOthers } from '@/lib/inert-others'
+import { useInertOthers } from '@/hooks/useInertOthers'
 import NotFoundPasswordBg from '@/components/backgrounds/NotFoundPasswordBg'
 import FloatingNav from '@/components/nav/FloatingNav'
 import SilentErrorBoundary from '@/components/errors/SilentErrorBoundary'
@@ -31,10 +31,7 @@ export default function PasswordGate() {
   // While locked, everything outside the gate is inert, so Tab and screen
   // readers can't reach the case study behind it. Unlocking releases it as
   // the gate starts to fade out.
-  useEffect(() => {
-    if (unlocked || !gateRef.current) return
-    return inertOthers(gateRef.current)
-  }, [unlocked])
+  useInertOthers(gateRef, !unlocked)
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()

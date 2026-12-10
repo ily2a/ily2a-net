@@ -7,7 +7,7 @@ import BookingDialog from '@/components/booking/BookingDialog'
 import Button from '@/components/buttons/Button'
 import { useWindowWidth } from '@/hooks/useWindowWidth'
 import { isCalCloseAction, readCalEmbedMessage } from '@/lib/cal-embed-message'
-import { inertOthers } from '@/lib/inert-others'
+import { useInertOthers } from '@/hooks/useInertOthers'
 import { pushModalOpen, popModalOpen } from '@/lib/modal-store'
 import { SPRING_ENTRANCE, HERO_BUTTON_DELAY } from '@/constants/animations'
 import { BREAKPOINTS } from '@/constants/tokens'
@@ -56,7 +56,6 @@ export default function BookingButton({ static: isStatic = false, className = ''
   const frameRef        = useRef<HTMLDivElement>(null)    // the dialog — everything outside it is inert while open
   const iframeRef       = useRef<HTMLIFrameElement>(null) // iframe element — used to validate postMessage source
   const triggerRef      = useRef<HTMLElement | null>(null) // element that opened the modal — restored on close
-  const releaseInertRef = useRef<(() => void) | null>(null) // undoes that inert — handleClose calls it before restoring focus
   const isOpeningRef    = useRef(false)                   // synchronous open guard — blocks double-click before state settles
   // Tracks whether this component currently contributes to the global modal
   // counter (modal-store's pushModalOpen/popModalOpen). Set sync in
@@ -82,16 +81,8 @@ export default function BookingButton({ static: isStatic = false, className = ''
   // (aria-modal alone has inconsistent support in NVDA+Chrome and older JAWS).
   // That is the whole trap: Tab goes from the close button into the Cal.com
   // iframe, out to the browser's own controls and back, as with a native
-  // modal dialog.
-  useEffect(() => {
-    if (!open || !frameRef.current) return
-    const release = inertOthers(frameRef.current)
-    releaseInertRef.current = release
-    return () => {
-      release()
-      releaseInertRef.current = null
-    }
-  }, [open])
+  // modal dialog. handleClose releases it early, before restoring focus.
+  const releaseInert = useInertOthers(frameRef, open)
 
   const handleClose = useCallback(() => {
     // Cancel a pending open-rAF so it can't apply the body lock after we've closed
@@ -109,10 +100,10 @@ export default function BookingButton({ static: isStatic = false, className = ''
     isOpeningRef.current = false
     // The page must be released first: a browser ignores focus() on an inert
     // element, so the trigger wouldn't get focus back.
-    releaseInertRef.current?.()
+    releaseInert()
     triggerRef.current?.focus({ preventScroll: true })
     triggerRef.current = null
-  }, [])
+  }, [releaseInert])
 
   // Focus management + Escape handler when modal is open.
   // Deps are intentional (handleClose is stable; listeners read live state).
