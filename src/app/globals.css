@@ -26,11 +26,11 @@
    DESIGN TOKENS: two layers (design.md › Tokens)
    ══════════════════════════════════════════════════════════════
    1. Primitives (this :root block): raw values, named by what they are
-      (amethyst-400, ink-900, white-10, radius-8). They are not Tailwind
+      (amethyst-400, ink-900, white-10, radius-8, blur-16). They are not Tailwind
       theme values, so no utility class exists for them: only semantic
       tokens point at them.
    2. Semantic tokens (@theme below): named by the job they do (surface,
-      on-brand, close-button-hover, radius-chip). Each points at exactly one
+      on-brand, close-button-hover, radius-chip, blur-glass). Each points at exactly one
       primitive. Components and the Pencil file use these and nothing else.
    Keywords sit outside both layers: `clear` (see-through, in a form Motion
    can animate) and the radius keywords `none` and `full`.
@@ -93,6 +93,14 @@
   --radius-8:  8px;
   --radius-10: 10px;
   --radius-12: 12px;
+
+  /* ─── Blur primitives, named by px ────────────────────────── */
+  --blur-4:  4px;
+  --blur-8:  8px;
+  --blur-12: 12px;
+  --blur-16: 16px;
+  --blur-20: 20px;
+  --blur-32: 32px;
 }
 
 @theme inline {
@@ -233,6 +241,14 @@
      are the only roles without a primitive. */
   --radius-device:        calc(var(--device-screen-width) * 62 / 440 + 11px);
   --radius-device-screen: calc(var(--device-screen-width) * 62 / 440);
+
+  /* ─── Blur: roles (backdrop-blur-*) ───────────────────────── */
+  --blur-glass:      var(--blur-32); /* glass cards and panels (GlassCard) */
+  --blur-glass-grid: var(--blur-16); /* grid glass cards below tab, where several are on screen */
+  --blur-bar:        var(--blur-20); /* the navbar and the cursor label (GLASS_BAR) */
+  --blur-frosted:    var(--blur-12); /* frosted pills (Button's glass variant) */
+  --blur-dialog:     var(--blur-8);  /* the booking dialog's frame */
+  --blur-backdrop:   var(--blur-4);  /* the page behind the booking dialog */
 
   /* ─── Containers (max-w-*) ────────────────────────────────── */
   --container-column: 600px;  /* section content below tab, lifted with tab:max-w-none */

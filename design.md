@@ -80,13 +80,13 @@ The app wraps everything in `<LazyMotion features={domAnimation}>`
 
 ## Tokens
 
-Colour and radius come in two layers, both in `globals.css`:
+Colour, radius and blur come in two layers, all in `globals.css`:
 
 1. **Primitives** (the plain `:root` block): raw values, named by what they
-   are: `amethyst-400`, `ink-900`, `white-10`, `radius-8`. They aren't Tailwind
+   are: `amethyst-400`, `ink-900`, `white-10`, `radius-8`, `blur-16`. They aren't Tailwind
    theme values, so no utility class exists for them.
 2. **Semantic tokens** (`@theme inline`): named by the job they do:
-   `surface`, `on-brand`, `close-button-hover`, `radius-chip`. Each points at
+   `surface`, `on-brand`, `close-button-hover`, `radius-chip`, `blur-glass`. Each points at
    exactly one primitive. Components, and the design file, use only these.
 
 Keywords sit outside both layers: `clear` (see-through, in a form Motion can
@@ -383,18 +383,37 @@ column's width at each breakpoint; change it with the page's gutter or sidebar.
 
 ## Glass Surfaces
 
+Backdrop blur follows the same two layers as colour and radius
+([Tokens](#tokens)): primitives `blur-4`, `-8`, `-12`, `-16`, `-20`, `-32`,
+and these roles (`backdrop-blur-<role>`). Tailwind's own blur sizes (`xs`,
+`sm`, `md`…) and arbitrary blurs are refused by the design-token test. The
+`blur(…)` values Motion animates (label swaps, the cursor) are motion, not
+surfaces, and stay in the animation.
+
+| Role | Primitive | Use |
+|---|---|---|
+| `glass` | `blur-32` | Card and panel glass (`GlassCard`) |
+| `glass-grid` | `blur-16` | Grid glass cards below `tab`, where several are on screen |
+| `bar` | `blur-20` | The navbar and the cursor label (`GLASS_BAR`) |
+| `frosted` | `blur-12` | Frosted pills (`Button`'s `glass` variant) |
+| `dialog` | `blur-8` | The booking dialog's frame |
+| `backdrop` | `blur-4` | The page behind the booking dialog |
+
+Saturation has no token group in Tailwind; it uses the plain steps
+`backdrop-saturate-180` (card glass) and `backdrop-saturate-300` (bar glass).
+
 Three recipes — do not conflate them. The first two live in
 `effects/Glass.tsx`; never rebuild them from utilities by hand.
 
 **Card / panel glass** (`GlassCard`: the testimonial and capability cards, the
 contact card, the craft sidebar, the GitHub hover card):
 
-- `rounded-card`, edge `border-glass-border`, `backdrop-blur-[32px]
-  backdrop-saturate-[180%]`, `shadow-glass-card`
+- `rounded-card`, edge `border-glass-border`, `backdrop-blur-glass
+  backdrop-saturate-180`, `shadow-glass-card`
 - Fill `bg-glass-bg`; `overlay` (the GitHub hover card, which floats over any
   section) takes `bg-surface-blur` instead
-- `grid` (testimonials, capabilities): `backdrop-blur-[16px]` on mobile,
-  stepping to `tab:backdrop-blur-[32px]`, plus the grid cards' padding and gap
+- `grid` (testimonials, capabilities): `backdrop-blur-glass-grid` below `tab`,
+  stepping to `tab:backdrop-blur-glass`, plus the grid cards' padding and gap
 - Always blur through these utilities. A hand-written `backdrop-filter` +
   `-webkit-backdrop-filter` pair gets collapsed by the CSS pipeline to the
   `-webkit-` one, which only Safari reads.
@@ -407,17 +426,17 @@ contact card, the craft sidebar, the GitHub hover card):
 
 **Bar glass** (`GLASS_BAR`) is a separate, denser recipe — not the card glass above:
 
-- `backdrop-blur-[20px] backdrop-saturate-300` with inset edge highlights via
+- `backdrop-blur-bar backdrop-saturate-300` with inset edge highlights via
   `shadow-glass-edge` (glass-border top / glass-bg bottom, no drop)
 - The navbar's `GlassBar`: fill `bg-surface-glass` (surface at 35%), fixed
   `h-16` + `rounded-card` (`12px`); the caller sizes it via `className`
 - The custom cursor pill: its own `bg-cursor` fill and `cursor-border` edge
 
 **Frosted pill** (`Button`'s `glass` variant: `TestimonialsButton`, the hero's "Echoes about me"; `CopyEmailButton`, the contact card's email; the live demo's "View full screen"):
-`bg-surface-blur` + `backdrop-blur-md` (12px) behind a `border-glass-border` edge.
+`bg-surface-blur` + `backdrop-blur-frosted` (12px) behind a `border-glass-border` edge.
 
-**Booking dialog**: the backdrop is `bg-surface-blur` + `backdrop-blur-xs` (4px);
-the frame adds `backdrop-blur-sm` (8px) inside a `border-brand` edge.
+**Booking dialog**: the backdrop is `bg-surface-blur` + `backdrop-blur-backdrop` (4px);
+the frame adds `backdrop-blur-dialog` (8px) inside a `border-brand` edge.
 
 **Elevated frame** (`shadow-elevated`, `0 8px 32px var(--color-shadow-strong)`):
 a plain lifted drop with no glass edges, for the craft prototype embed and the

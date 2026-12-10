@@ -13,7 +13,7 @@ const CAL_EMBED_URL = `${CAL_BOOKING_URL}?embed=true`
 const DIALOG_TITLE  = `Book a call with ${SITE_NAME}`
 
 const FRAME_CLASS =
-  'border border-brand rounded-dialog overflow-hidden backdrop-blur-sm'
+  'border border-brand rounded-dialog overflow-hidden backdrop-blur-dialog'
 
 interface BookingDialogProps {
   open: boolean
@@ -71,7 +71,7 @@ export default function BookingDialog({
           transition={SPRING_SNAP}
           // Keep a space after every class: a class written right against ${
           // isn't seen by Tailwind's scanner, so it would never be generated.
-          className={`fixed inset-0 z-[9999] bg-surface-blur backdrop-blur-xs overscroll-none ${
+          className={`fixed inset-0 z-[9999] bg-surface-blur backdrop-blur-backdrop overscroll-none ${
             isNarrowLayout ? `flex items-center justify-center ${isMobile ? 'p-5' : 'p-10'}` : ''
           }`}
         >

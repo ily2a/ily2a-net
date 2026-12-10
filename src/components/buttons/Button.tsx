@@ -51,7 +51,7 @@ const VARIANTS = {
   /** Spotlight CTA (View all projects) */
   dark:          'bg-spotlight-button-dark text-on-spotlight-button-dark',
   /** Frosted: Echoes about me, Email me, View full screen */
-  glass:         'border border-glass-border bg-surface-blur text-text-primary backdrop-blur-md',
+  glass:         'border border-glass-border bg-surface-blur text-text-primary backdrop-blur-frosted',
   /** Contact in the compact navbar */
   surface:       'border border-glass-border bg-surface',
   'back-to-top': 'bg-back-to-top text-on-back-to-top',

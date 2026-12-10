@@ -43,6 +43,7 @@ const MIRRORED = /^--color-(?:background|(?:hero|contact|notfound)-bg-\d+)$/
 const COLOR_ROLES = new Set(tokenNames(THEME, '--color-'))
 const RADIUS_ROLES = new Set(tokenNames(THEME, '--radius-'))
 const SHADOWS = new Set(tokenNames(THEME, '--shadow-'))
+const BLUR_ROLES = new Set(tokenNames(THEME, '--blur-'))
 
 // ─── Reading the sources ─────────────────────────────────────────
 
@@ -167,11 +168,12 @@ interface CssNode {
 const COLOR_PROPERTY = /^(?:color|fill|stroke|accent-color|caret-color|outline-color|text-decoration-color|background-color|border(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?-color|--tw-(?:gradient-(?:from|via|to)|(?:inset-)?shadow-color|(?:inset-)?ring-color|ring-offset-color|drop-shadow-color|text-shadow-color))$/
 const RADIUS_PROPERTY = /^border(?:-[a-z]+)*-radius$/
 const SHADOW_ROOT = /^(?:inset-|drop-|text-)?shadow$/
+const BLUR_ROOT = /^(?:backdrop-)?blur$/
 const COLOR_KEYWORDS = new Set(['inherit', 'current', 'none'])
-// Utility roots that take colour, radius or shadow tokens. A class on one of
+// Utility roots that take colour, radius, shadow or blur tokens. A class on one of
 // them that builds no CSS names a token that doesn't exist (a typo, a
 // primitive, or a removed name), and would silently do nothing.
-const TOKEN_ROOT = /^(?:bg|text|border(?:-[a-z]{1,2})?|outline|ring|ring-offset|inset-ring|divide|fill|stroke|from|via|to|decoration|caret|accent|placeholder|(?:inset-|drop-|text-)?shadow|rounded(?:-[a-z]{1,2})?)$/
+const TOKEN_ROOT = /^(?:bg|text|border(?:-[a-z]{1,2})?|outline|ring|ring-offset|inset-ring|divide|fill|stroke|from|via|to|decoration|caret|accent|placeholder|(?:inset-|drop-|text-)?shadow|rounded(?:-[a-z]{1,2})?|(?:backdrop-)?blur)$/
 
 let designSystem: DesignSystem
 
@@ -253,6 +255,12 @@ function checkClass(token: string): ClassCheck {
       if (candidate.root === 'shadow' && named && SHADOWS.has(named)) result.uses.push(`--shadow-${named}`)
       else if (named !== 'none') result.problem = 'not a shadow token or none'
     }
+    // A blur with a value: the bare word (an animated filter's name in a string) isn't a class.
+    if (candidate.kind === 'functional' && candidate.value && BLUR_ROOT.test(candidate.root)) {
+      if (arbitrary) result.problem = 'arbitrary blur: name a blur role'
+      else if (named && BLUR_ROLES.has(named)) result.uses.push(`--blur-${named}`)
+      else if (named !== 'none') result.problem = 'not a blur role or none'
+    }
   }
 
   classChecks.set(token, result)
@@ -292,10 +300,10 @@ beforeAll(async () => {
 // ─── The rules ───────────────────────────────────────────────────
 
 describe('primitives: the :root block', () => {
-  it('hold raw colours and radii only', () => {
+  it('hold raw colours, radii and blurs only', () => {
     const wrong = [...PRIMITIVES].filter(([name, value]) => {
       if (name.startsWith('--color-')) return !/^#[0-9a-f]{6}$|^rgba\(\d{1,3}, \d{1,3}, \d{1,3}, 0\.\d{2}\)$/.test(value)
-      if (name.startsWith('--radius-')) return !/^\d+px$/.test(value)
+      if (name.startsWith('--radius-') || name.startsWith('--blur-')) return !/^\d+px$/.test(value)
       return true
     })
     expect(wrong).toEqual([])
@@ -307,7 +315,8 @@ describe('primitives: the :root block', () => {
   // opaque, so its steps are measured against #ffffff.
   it('are named for the value they hold', () => {
     const wrong = [...PRIMITIVES].filter(([name, value]) => {
-      if (name.startsWith('--radius-')) return value !== `${name.slice('--radius-'.length)}px`
+      const px = /^--(radius|blur)-/.exec(name)?.[1]
+      if (px) return value !== `${name.slice(`--${px}-`.length)}px`
       const rgba = /^rgba\((\d+), (\d+), (\d+), (0\.\d+)\)$/.exec(value)
       if (!rgba) return !/^--color-[a-z]+(?:-\d+)?$/.test(name)
       const [, baseName = '', step = ''] = /^(--color-.+)-(\d+)$/.exec(name) ?? []
@@ -323,7 +332,8 @@ describe('primitives: the :root block', () => {
     const seen = new Map<string, string>()
     const twice: string[] = []
     for (const [name, value] of PRIMITIVES) {
-      const key = value.toLowerCase().replace(/\s/g, '')
+      // Per kind: radius-8 and blur-8 are both 8px, and that's fine.
+      const key = `${/^--([a-z]+)-/.exec(name)?.[1]}:${value.toLowerCase().replace(/\s/g, '')}`
       const first = seen.get(key)
       if (first) twice.push(`${first} = ${name}`)
       seen.set(key, name)
@@ -341,9 +351,9 @@ describe('semantic tokens: the @theme block', () => {
   // Worked out from the phone's rendered width, so no fixed primitive.
   const COMPUTED = ['--radius-device', '--radius-device-screen']
 
-  it('each colour and radius token points at one primitive of its kind', () => {
+  it('each colour, radius and blur token points at one primitive of its kind', () => {
     const wrong = [...THEME].filter(([name, value]) => {
-      const kind = /^--(color|radius)-/.exec(name)?.[1]
+      const kind = /^--(color|radius|blur)-/.exec(name)?.[1]
       if (!kind || name === '--color-clear' || COMPUTED.includes(name)) return false
       const target = VAR_ONLY.exec(value)?.[1]
       return !target || !PRIMITIVES.has(target) || !target.startsWith(`--${kind}-`)
