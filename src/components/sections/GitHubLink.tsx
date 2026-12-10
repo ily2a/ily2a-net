@@ -8,6 +8,7 @@ import { EASE_OUT } from '@/constants/animations'
 import { GITHUB_AVATAR_URL, GITHUB_HANDLE, GITHUB_URL } from '@/constants/site'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import type { GitHubActivity } from '@/lib/github'
+import { GlassCard } from '@/components/effects/Glass'
 
 const OPEN_DELAY  = 40  // ms: a pointer just passing over doesn't open it
 const CLOSE_DELAY = 120 // ms: time to cross from the link into the card
@@ -194,13 +195,15 @@ function ActivityCard({ ref, link, above, activity, onPointerEnter, onPointerLea
         {/* The link's own label says where it goes; the card is a preview
             for sighted mouse and keyboard users, clickable but out of the
             tab order and the accessibility tree. */}
-        <a
+        <GlassCard
+          as="a"
+          overlay
           href={GITHUB_URL}
           target="_blank"
           rel="noopener noreferrer"
           tabIndex={-1}
           aria-hidden="true"
-          className="flex flex-col gap-3 p-4 rounded-card border border-glass-border bg-surface-blur backdrop-blur-[32px] backdrop-saturate-[180%] shadow-glass-card"
+          className="flex flex-col gap-3 p-4"
         >
           <span className="flex items-center gap-3">
             <Image
@@ -246,7 +249,7 @@ function ActivityCard({ ref, link, above, activity, onPointerEnter, onPointerLea
                 )
             }))}
           </span>
-        </a>
+        </GlassCard>
       </m.div>
     </div>
   )

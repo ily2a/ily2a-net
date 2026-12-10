@@ -6,7 +6,7 @@ import Logo from '@/components/nav/Logo'
 import NavbarButton from '@/components/buttons/NavbarButton'
 import ContactButton from '@/components/buttons/ContactButton'
 import MobileContactButton from '@/components/buttons/MobileContactButton'
-import GlassSurface from '@/components/effects/GlassSurface'
+import { GlassBar } from '@/components/effects/Glass'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useActiveSection } from '@/hooks/useActiveSection'
 import { scrollToElement } from '@/lib/scroll'
@@ -47,7 +47,7 @@ const Navbar = memo(function Navbar({ isMobile }: { isMobile: boolean }) {
   }
 
   return (
-    <GlassSurface className={isMobile ? GLASS_CLASS_MOBILE : GLASS_CLASS_DESKTOP}>
+    <GlassBar className={isMobile ? GLASS_CLASS_MOBILE : GLASS_CLASS_DESKTOP}>
       <nav
         aria-label="Main navigation"
         className="inline-flex items-center justify-center gap-4 w-full h-full py-2 px-6"
@@ -63,7 +63,7 @@ const Navbar = memo(function Navbar({ isMobile }: { isMobile: boolean }) {
           <ContactButton onClick={() => navTo('contact')} aria-current={activeSection === 'contact' ? 'true' : undefined} />
         )}
       </nav>
-    </GlassSurface>
+    </GlassBar>
   )
 })
 

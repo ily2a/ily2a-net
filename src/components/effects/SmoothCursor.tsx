@@ -8,6 +8,7 @@ import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { SPRING_CURSOR, SPRING_SNAP } from '@/constants/animations'
 import { FINE_POINTER_QUERY, RADII } from '@/constants/tokens'
 import { isStudioPath } from '@/lib/studio'
+import { GLASS_BAR } from '@/components/effects/Glass'
 
 // Any element can opt into the expanded cursor label by declaring
 // data-cursor-label="…" — an explicit contract instead of reaching into a
@@ -163,7 +164,7 @@ export default function SmoothCursor() {
           so the -50% offset can't share that transform. */}
       <div className="-translate-x-1/2 -translate-y-1/2">
         <m.div
-          className="flex items-center justify-center overflow-hidden bg-cursor border border-cursor-border shadow-glass-edge backdrop-blur-[20px] backdrop-saturate-300"
+          className={`flex items-center justify-center overflow-hidden bg-cursor border border-cursor-border ${GLASS_BAR}`}
           animate={{
             width:        isHovering ? 120 : 16,
             height:       isHovering ? 36  : 16,

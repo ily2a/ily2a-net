@@ -5,6 +5,7 @@ import { m } from 'motion/react'
 import Image from 'next/image'
 import { EASE_OUT, STAGGER_PARENT, STAGGER_CHILD, VIEWPORT_ONCE } from '@/constants/animations'
 import { useSpotlight } from '@/hooks/useSpotlight'
+import { GlassCard } from '@/components/effects/Glass'
 
 const CARDS = [
   {
@@ -65,9 +66,12 @@ function SpotlightCard({ children }: { children?: ReactNode }) {
   const handleTouchEnd = useCallback(() => setOpacity(0), [])
 
   return (
-    <div
+    <GlassCard
       ref={ref}
-      className="cap-card"
+      grid
+      // min-h-min: overflow-hidden would otherwise let CSS Grid shrink this
+      // below its content (Skills wraps taller than Tools) and clip the tags.
+      className="min-h-min"
       onMouseMove={onMouseMove}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
@@ -82,7 +86,7 @@ function SpotlightCard({ children }: { children?: ReactNode }) {
         style={{ background: 'radial-gradient(circle at var(--mx, 50%) var(--my, 50%), var(--color-brand-glow), var(--color-clear) 80%)' }}
       />
       {children}
-    </div>
+    </GlassCard>
   )
 }
 

@@ -7,6 +7,7 @@ import BookingButton from '@/components/booking/BookingButton'
 import SocialLinkButton from '@/components/buttons/SocialLinkButton'
 import CopyEmailButton from '@/components/buttons/CopyEmailButton'
 import TestimonialsBg from '@/components/backgrounds/TestimonialsBg'
+import { GlassCard } from '@/components/effects/Glass'
 import { fadeUp } from '@/constants/animations'
 import { CONTACT_BG } from '@/constants/tokens'
 import { EMAIL, GITHUB_HANDLE, GITHUB_URL, LINKEDIN_HANDLE, LINKEDIN_URL, X_HANDLE, X_URL } from '@/constants/site'
@@ -44,8 +45,9 @@ export default function ContactSection() {
         </m.div>
 
         {/* ── Contact card ── */}
-        <m.div
-          className="relative flex flex-col gap-10 rounded-card p-6 tab:p-10 desk:flex-row desk:items-center desk:justify-between desk:p-14 overflow-hidden bg-glass-bg backdrop-blur-[32px] backdrop-saturate-[180%] border border-glass-border shadow-glass-card"
+        <GlassCard
+          as={m.div}
+          className="relative flex flex-col gap-10 p-6 tab:p-10 desk:flex-row desk:items-center desk:justify-between desk:p-14 overflow-hidden"
           {...fadeUp(0.1)}
         >
           <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
@@ -79,7 +81,7 @@ export default function ContactSection() {
               </a>
             </DetailRow>
           </div>
-        </m.div>
+        </GlassCard>
 
       </div>
     </section>

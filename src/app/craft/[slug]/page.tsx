@@ -9,6 +9,7 @@ import type { PortableTextBlock } from '@portabletext/types'
 import FloatingNav from '@/components/nav/FloatingNav'
 import BackToTop from '@/components/buttons/BackToTop'
 import ContactSection from '@/components/sections/ContactSection'
+import { GlassCard } from '@/components/effects/Glass'
 import SilentErrorBoundary from '@/components/errors/SilentErrorBoundary'
 import { sanityFetch, fetchSanityListStatic } from '@/sanity/lib/live'
 import { CASE_STUDY_BY_SLUG_QUERY, CASE_STUDY_SLUGS_QUERY } from '@/sanity/lib/queries'
@@ -333,9 +334,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
 function SidebarContent({ metaFields, tags, headingAs: Heading = 'h3' }: { metaFields: MetaField[]; tags?: string[]; headingAs?: ElementType }) {
   const hasTags = !!tags && tags.length > 0
   return (
-    <div
-      className="flex flex-col bg-glass-bg backdrop-blur-[32px] backdrop-saturate-[180%] border border-glass-border rounded-card p-6 shadow-glass-card"
-    >
+    <GlassCard className="flex flex-col p-6">
       <Heading className="heading-article text-brand">
         Project Details
       </Heading>
@@ -363,6 +362,6 @@ function SidebarContent({ metaFields, tags, headingAs: Heading = 'h3' }: { metaF
           </div>
         ))}
       </dl>
-    </div>
+    </GlassCard>
   )
 }

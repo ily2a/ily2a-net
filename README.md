@@ -160,7 +160,7 @@ Each interactive component's states, size and anatomy are in [design.md › Comp
 **Layout & Navigation**
 - **FloatingNav** — fixed bottom navbar with spring animation
 - **Navbar** / **NavbarButton** — the glass bar inside FloatingNav (pinned to the bottom of the screen); highlights the section in view
-- **GlassSurface** — navbar glass surface (`bg-surface-glass`, blur 20px / saturate 300, fixed `h-16` + `rounded-card`; caller sizes it via `className`) — denser than card/panel glass; see design.md
+- **Glass** — the site's two glass materials: `GlassCard` (in-page cards and the GitHub hover card: glass-border edge, blur 32px / saturate 180%, `shadow-glass-card`; `overlay` for the darker floating fill, `grid` for the testimonial and capability cards' padding and lighter phone blur) and `GlassBar` (the navbar: `bg-surface-glass`, blur 20px / saturate 300, fixed `h-16` + `rounded-card`; caller sizes it via `className`), plus `GLASS_BAR` for the cursor; see design.md
 - **Logo** — animated logo mark
 - **BackToTop** — scroll-to-top utility
 

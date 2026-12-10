@@ -309,7 +309,7 @@ statement → buttons at every breakpoint.
 
 Page gutter: every section and page pads `px-4` (16px) below `tab`, then
 `tab:px-10 → desk:px-14 → xl:px-20` (the hero steps at `md:px-10 → lg:px-16`).
-Cards (`.testimonial-card`, `.cap-card`) pad `p-5` on mobile, `tab:p-6` up; the
+Grid cards (`GlassCard grid`: testimonials, capabilities) pad `p-5` on mobile, `tab:p-6` up; the
 contact card steps `p-6 → tab:p-10 → desk:p-14`.
 
 Radius follows the same two layers as colour ([Tokens](#tokens)). The
@@ -325,7 +325,7 @@ roles below are what components use (`rounded-<role>`):
 | `skeleton` | `radius-8` | Skeleton text and button lines |
 | `dialog` | `radius-8` | The booking dialog frame (keep it at 8px) |
 | `field` | `radius-10` | Text fields |
-| `card` | `radius-12` | Cards and panels (`.testimonial-card`, `.cap-card`, `ProjectCard`, skeleton cards, the contact card, the craft sidebar, the prototype embed, the browser frame, the navbar's `GlassSurface`) |
+| `card` | `radius-12` | Cards and panels (every `GlassCard`: testimonials, capabilities, the contact card, the craft sidebar, the GitHub hover card; `ProjectCard`, skeleton cards, the prototype embed, the browser frame, the navbar's `GlassBar`) |
 | `image` | `radius-12` | Standalone images (the craft cover, portable-text figures) |
 | `focus` | `radius-4` | The focus ring's corners on elements with no radius of their own |
 | `contribution` | `radius-2` | The contribution squares in the hero's GitHub hover card |
@@ -375,30 +375,33 @@ column's width at each breakpoint; change it with the page's gutter or sidebar.
 
 ## Glass Surfaces
 
-Three recipes — do not conflate them.
+Three recipes — do not conflate them. The first two live in
+`effects/Glass.tsx`; never rebuild them from utilities by hand.
 
-**Card / panel glass** (`.testimonial-card`, `.cap-card`; also the contact info
-card and craft sidebar via the same tokens):
+**Card / panel glass** (`GlassCard`: the testimonial and capability cards, the
+contact card, the craft sidebar, the GitHub hover card):
 
-- Fill `bg-glass-bg`, edge `border-glass-border`
-- `.testimonial-card` / `.cap-card` (one shared rule): `backdrop-blur-[16px]
-  backdrop-saturate-[180%]` on mobile, stepping to `tab:backdrop-blur-[32px]`.
-  Always blur through these utilities. A hand-written `backdrop-filter` +
+- `rounded-card`, edge `border-glass-border`, `backdrop-blur-[32px]
+  backdrop-saturate-[180%]`, `shadow-glass-card`
+- Fill `bg-glass-bg`; `overlay` (the GitHub hover card, which floats over any
+  section) takes `bg-surface-blur` instead
+- `grid` (testimonials, capabilities): `backdrop-blur-[16px]` on mobile,
+  stepping to `tab:backdrop-blur-[32px]`, plus the grid cards' padding and gap
+- Always blur through these utilities. A hand-written `backdrop-filter` +
   `-webkit-backdrop-filter` pair gets collapsed by the CSS pipeline to the
   `-webkit-` one, which only Safari reads.
 - Cap cards also paint a `--color-brand-glow` radial at `--mx`/`--my` via
   `useSpotlight` (not `SpotlightLayer` / `--color-spotlight`)
-- Contact info card + craft sidebar: fixed `backdrop-blur-[32px]` /
-  `backdrop-saturate-[180%]` with `rounded-card`
 - `--shadow-glass-card`: two inset highlights (1px top light, 1px bottom dark)
   plus a deep `0 8px 32px var(--color-shadow-deep)` drop
 
-**Navbar `GlassSurface`** is a separate, denser recipe — not the card glass above:
+**Bar glass** (`GLASS_BAR`) is a separate, denser recipe — not the card glass above:
 
-- Fill `bg-surface-glass` (surface at 35%), `backdrop-blur-[20px] backdrop-saturate-300`
-- Inset edge highlights via `shadow-glass-edge` (glass-border top / glass-bg
-  bottom, no drop); the custom cursor pill reuses it
-- Fixed `h-16` + `rounded-card` (`12px`); the caller sizes it via `className`
+- `backdrop-blur-[20px] backdrop-saturate-300` with inset edge highlights via
+  `shadow-glass-edge` (glass-border top / glass-bg bottom, no drop)
+- The navbar's `GlassBar`: fill `bg-surface-glass` (surface at 35%), fixed
+  `h-16` + `rounded-card` (`12px`); the caller sizes it via `className`
+- The custom cursor pill: its own `bg-cursor` fill and `cursor-border` edge
 
 **Frosted pill** (`Button`'s `glass` variant: `TestimonialsButton`, the hero's "Echoes about me"; `CopyEmailButton`, the contact card's email; the live demo's "View full screen"):
 `bg-surface-blur` + `backdrop-blur-md` (12px) behind a `border-glass-border` edge.
@@ -643,7 +646,7 @@ h-11`), `full` (`w-full h-11`, a centred label) and `icon` (`size-11`).
 | `CloseButton` | close table | `size-11`, `border-2`, 20px glyph | `buttons/CloseButton.tsx` |
 | `BackToTop` | hidden until 400px of scroll; cursor glow; press `scale 0.97` | `size-11` (44) icon-only; `lg:btn-pill` with label | `buttons/BackToTop.tsx` |
 | `Logo` | default / hover / pressed SVGs, 80ms crossfade | `w-16 h-8` (64×32) | `nav/Logo.tsx` |
-| `Navbar` (`GlassSurface`) | the section in view is current | `w-118` (472) × `h-16` (64); compact `w-[calc(100vw-32px)]` up to `max-w-110` (440); `px-6 py-2`, `gap-4` | `nav/Navbar.tsx` |
+| `Navbar` (`GlassBar`) | the section in view is current | `w-118` (472) × `h-16` (64); compact `w-[calc(100vw-32px)]` up to `max-w-110` (440); `px-6 py-2`, `gap-4` | `nav/Navbar.tsx` |
 | ToC item | default `text-secondary`, `glass-border` rule; hover `text-primary`, `border-hover` rule; current `text-primary`, `brand` rule | `py-1.25`, `pl-3` (h2) / `pl-6` (h3), `border-l` | `nav/TableOfContents.tsx` |
 | `FloatingLabelInput` | empty; focused; filled; error ([below](#floating-label-input)) | `px-3.5 py-3`, `pr-11` for the right slot, `rounded-field` | `auth/FloatingLabelInput.tsx` |
 | Live-demo Web / Mobile switch | Web; Mobile | `p-0.5` track with a 1px `glass-border` edge; two equal columns (`grid-cols-2`), so both options take the wider label's width (71px at `xl`); `min-w-16 px-3 py-1` options, `rounded-thumb` thumb with `shadow-thumb` | `demos/LiveDemo.tsx` |
@@ -697,12 +700,12 @@ touch point that grows from 0.4× to 4× while fading from 35% to 0 over 0.3s
 
 ### Card anatomy
 
-- **Testimonial card** (`.testimonial-card`): a 44px avatar (`size-11`,
+- **Testimonial card** (`GlassCard grid`, `TestimonialsSection`): a 44px avatar (`size-11`,
   `rounded-full`, `img-outline`) beside the name (`text-testimonial-name`)
   and role (`text-testimonial-role`, `text-secondary`) at `gap-3`, then the
   quote in `text-body-card`. Cards marked `wide` in `data/testimonials.ts`
   span the full row (`col-span-full`).
-- **Capability card** (`.cap-card`): a 40px icon (`size-10`) beside a
+- **Capability card** (`GlassCard grid`, `CapabilitiesSection`): a 40px icon (`size-10`) beside a
   `heading-sub` title at `gap-3`, then a 6px divider bar (`h-1.5`,
   `rounded-full`) fading left to right into `clear`. Each card has its own
   divider: Product Design and Skills `divider-light-1` → `divider-light-2`,

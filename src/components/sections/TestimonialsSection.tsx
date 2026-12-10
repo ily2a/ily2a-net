@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { TESTIMONIALS } from '@/data/testimonials'
 import TestimonialsBg from '@/components/backgrounds/TestimonialsBg'
+import { GlassCard } from '@/components/effects/Glass'
 
 export default function TestimonialsSection() {
   return (
@@ -24,9 +25,11 @@ export default function TestimonialsSection() {
 
         <div className="grid grid-cols-1 gap-3 mobile:grid-cols-2">
           {TESTIMONIALS.map(({ name, role, avatar, quote, wide }) => (
-            <article
+            <GlassCard
+              as="article"
               key={name}
-              className={`testimonial-card ${wide ? 'col-span-full' : ''}`}
+              grid
+              className={wide ? 'col-span-full' : undefined}
             >
               <div className="flex items-center gap-3">
                 <Image
@@ -43,7 +46,7 @@ export default function TestimonialsSection() {
                 </div>
               </div>
               <p className="text-body-card text-text-primary">{quote}</p>
-            </article>
+            </GlassCard>
           ))}
         </div>
       </div>

@@ -248,7 +248,7 @@
     inset 0 1px 0 var(--color-glass-highlight),
     inset 0 -1px 0 var(--color-glass-shade),
     0 8px 32px var(--color-shadow-deep);
-  /* Light inset edges only, no drop — navbar GlassSurface and the custom cursor. */
+  /* Light inset edges only, no drop — GLASS_BAR: the navbar and the custom cursor. */
   --shadow-glass-edge:
     inset 0 1px 0 0 var(--color-glass-border),
     inset 0 -1px 0 0 var(--color-glass-bg);
@@ -533,23 +533,8 @@ section:focus-visible {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   GLASS CARDS (testimonials + capabilities)
+   CAPABILITY CARD GLOW (the card itself is GlassCard, effects/Glass.tsx)
    ══════════════════════════════════════════════════════════════ */
-
-.testimonial-card,
-.cap-card {
-  /* Blur through the backdrop-* utilities, like the contact card. A raw
-     backdrop-filter + -webkit-backdrop-filter pair gets collapsed by the CSS
-     pipeline to the -webkit- one, which only Safari reads. */
-  @apply relative overflow-hidden rounded-card bg-glass-bg border border-glass-border p-5 tab:p-6 flex flex-col gap-4
-    backdrop-blur-[16px] backdrop-saturate-[180%] tab:backdrop-blur-[32px] shadow-glass-card;
-}
-
-.cap-card {
-  /* min-h-min: overflow-hidden would otherwise let CSS Grid shrink this
-     below its content (Skills wraps taller than Tools) and clip the tags. */
-  @apply min-h-min;
-}
 
 .cap-card__spotlight {
   @apply pointer-events-none absolute inset-0;
