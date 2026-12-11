@@ -25,7 +25,7 @@ const PROFILES = [
 
 function DetailRow({ label, children, action }: { label: string; children: ReactNode; action: ReactNode }) {
   return (
-    <div className="flex flex-col pb-1 border-b border-glass-border last:border-b-0">
+    <div className="flex flex-col pb-1 border-b border-clear last:border-b-0">
       <span className="text-caption text-text-secondary">{label}</span>
       <div className="flex items-center justify-between gap-3">
         {children}
