@@ -1,6 +1,8 @@
 'use client'
 
 import type { Ref } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import Cancel01Icon from '@hugeicons-pro/core-solid-standard/Cancel01Icon'
 import Button from '@/components/buttons/Button'
 
 // React 19: ref is a plain prop, so no forwardRef. Callers focus it on open.
@@ -17,12 +19,7 @@ export default function CloseButton({ ref, onClick }: { ref: Ref<HTMLButtonEleme
     >
       {/* Colours: Button's `close` states. */}
       {({ color }) => (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path
-            d="M18.1161 4.11612C18.6043 3.62796 19.3955 3.62796 19.8837 4.11612C20.3719 4.60427 20.3719 5.39554 19.8837 5.88369L13.7675 11.9999L19.8837 18.1161C20.3719 18.6043 20.3719 19.3955 19.8837 19.8837C19.3955 20.3719 18.6043 20.3719 18.1161 19.8837L11.9999 13.7675L5.88369 19.8837C5.39554 20.3719 4.60427 20.3719 4.11612 19.8837C3.62796 19.3955 3.62796 18.6043 4.11612 18.1161L10.2323 11.9999L4.11612 5.88369C3.62796 5.39554 3.62796 4.60427 4.11612 4.11612C4.60427 3.62796 5.39554 3.62796 5.88369 4.11612L11.9999 10.2323L18.1161 4.11612Z"
-            fill={color}
-          />
-        </svg>
+        <HugeiconsIcon icon={Cancel01Icon} size={20} color={color} aria-hidden />
       )}
     </Button>
   )

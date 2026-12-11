@@ -30,7 +30,7 @@ import { setRef } from '@/lib/set-ref'
 // Two variants have their own default / hover / pressed colours (STATES
 // below): `ghost` (Craft, Skills, the socials) and `close`. Button runs the
 // states and animates the fill, edge and shadow; the icon's colour comes back
-// through children as a function: `{({ color }) => <svg fill={color} … />}`.
+// through children as a function: `{({ color }) => <HugeiconsIcon color={color} … />}`.
 //
 // A press effect that isn't a fill or a scale (ContactButton's conic edge and
 // compact ripple, CopyEmailButton's ring) is drawn as children

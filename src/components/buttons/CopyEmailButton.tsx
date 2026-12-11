@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { m, AnimatePresence } from 'motion/react'
+import Copy01Icon from '@hugeicons-pro/core-duotone-rounded/Copy01Icon'
+import Tick02Icon from '@hugeicons-pro/core-stroke-rounded/Tick02Icon'
+import Alert02Icon from '@hugeicons-pro/core-stroke-rounded/Alert02Icon'
 import { BLUR_CLEAR, BLUR_SOFT, CONFIRM_LABEL, CONFIRM_SWAP, CONFIRM_RING, CONFIRM_RING_OPACITY, INSTANT, SHIFT_12, STROKE_ERASE, STROKE_DRAW } from '@/constants/animations'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import Button from '@/components/buttons/Button'
@@ -16,35 +19,36 @@ type CopyState = 'idle' | 'copied' | 'failed'
 // The edge and the ring after a press.
 const EDGE = { copied: 'border-brand', failed: 'border-error' } as const
 
-// Hugeicons copy-01, tick-02 and alert-02 (stroke rounded), drawn at 1.5.
-// tick-02 is a third bigger about the centre (M5 14 L8.5 17.5 L19 6.5 →
-// these points), so it's as wide as the copy glyph: its own art leaves more
-// room round it. The copy glyph and the tick stay in the label's colour; the
-// alert is error.
+// Copy is Duotone Rounded copy-01 (a faded back square plus a 1.5 stroke).
+// Tick-02 and alert-02 stay Stroke Rounded. tick-02 is a third bigger about
+// the centre, so it's as wide as the copy glyph. The copy glyph and the tick
+// stay in the label's colour; the alert is error.
+type GlyphPart = { d: string; fill: 'currentColor' | 'none'; stroke: 'currentColor' | 'none'; opacity?: string }
+
+function iconParts(icon: readonly (readonly [string, { readonly d?: string | number; readonly fill?: string | number; readonly stroke?: string | number; readonly opacity?: string | number }])[]): GlyphPart[] {
+  return icon.flatMap(([, attrs]) => {
+    if (typeof attrs.d !== 'string') return []
+    return [{
+      d: attrs.d,
+      fill: attrs.fill ? 'currentColor' : 'none',
+      stroke: attrs.stroke ? 'currentColor' : 'none',
+      ...(attrs.opacity != null ? { opacity: String(attrs.opacity) } : {}),
+    }]
+  })
+}
+
+function scaleAboutCenter(d: string): string {
+  return d.replace(/-?\d*\.?\d+/g, (raw) => {
+    const scaled = 12 + (Number(raw) - 12) * (4 / 3)
+    return String(Math.round(scaled * 1000) / 1000)
+  })
+}
+
 const GLYPHS = [
-  {
-    state: 'idle',
-    tone: '',
-    paths: [
-      'M7.5 14.5C7.5 11.2002 7.5 9.55025 8.52513 8.52513C9.55025 7.5 11.2002 7.5 14.5 7.5C17.7998 7.5 19.4497 7.5 20.4749 8.52513C21.5 9.55025 21.5 11.2002 21.5 14.5C21.5 17.7998 21.5 19.4497 20.4749 20.4749C19.4497 21.5 17.7998 21.5 14.5 21.5C11.2002 21.5 9.55025 21.5 8.52513 20.4749C7.5 19.4497 7.5 17.7998 7.5 14.5Z',
-      'M7.5 16.5C6.10355 16.5 5.40533 16.5 4.84402 16.3036C3.83866 15.9518 3.0482 15.1613 2.69641 14.156C2.5 13.5947 2.5 12.8964 2.5 11.5V9.5C2.5 6.20017 2.5 4.55025 3.52513 3.52513C4.55025 2.5 6.20017 2.5 9.5 2.5H11.5C12.8964 2.5 13.5947 2.5 14.156 2.69641C15.1613 3.0482 15.9518 3.83866 16.3036 4.84402C16.5 5.40533 16.5 6.10355 16.5 7.5',
-    ],
-  },
-  {
-    state: 'copied',
-    tone: '',
-    paths: ['M2.667 14.667L7.333 19.333L21.333 4.667'],
-  },
-  {
-    state: 'failed',
-    tone: 'text-error',
-    paths: [
-      'M13.9248 21H10.0752C5.44476 21 3.12955 21 2.27636 19.4939C1.42317 17.9879 2.60736 15.9914 4.97574 11.9985L6.90057 8.75333C9.17559 4.91778 10.3131 3 12 3C13.6869 3 14.8244 4.91777 17.0994 8.75332L19.0243 11.9985C21.3926 15.9914 22.5768 17.9879 21.7236 19.4939C20.8704 21 18.5552 21 13.9248 21Z',
-      'M12 9V13',
-      'M12.125 16.75H12M12.25 16.75C12.25 16.8881 12.1381 17 12 17C11.8619 17 11.75 16.8881 11.75 16.75C11.75 16.6119 11.8619 16.5 12 16.5C12.1381 16.5 12.25 16.6119 12.25 16.75Z',
-    ],
-  },
-] as const
+  { state: 'idle', tone: '', parts: iconParts(Copy01Icon) },
+  { state: 'copied', tone: '', parts: iconParts(Tick02Icon).map((part) => ({ ...part, d: scaleAboutCenter(part.d) })) },
+  { state: 'failed', tone: 'text-error', parts: iconParts(Alert02Icon) },
+]
 
 async function copyText(text: string): Promise<boolean> {
   try {
@@ -124,8 +128,8 @@ export default function CopyEmailButton({ email, className = '' }: { email: stri
   // The outgoing glyph erases along its outline; the incoming one draws on
   // as the erase ends. Each path drops to opacity 0 once erased, so a round
   // cap doesn't leave a dot behind.
-  const shown = { pathLength: 1, opacity: 1 }
-  const gone = { pathLength: reduced ? 1 : 0, opacity: 0 }
+  const shown = { pathLength: 1 }
+  const gone = { pathLength: reduced ? 1 : 0 }
   const erase = reduced ? CONFIRM_SWAP : { pathLength: STROKE_ERASE, opacity: { ...INSTANT, delay: STROKE_ERASE.duration } }
   const draw = reduced ? CONFIRM_SWAP : { pathLength: STROKE_DRAW, opacity: { ...INSTANT, delay: STROKE_DRAW.delay } }
 
@@ -185,8 +189,8 @@ export default function CopyEmailButton({ email, className = '' }: { email: stri
           </AnimatePresence>
         </span>
 
-        {/* Just the stroke: no fill, no background. All three glyphs share
-            one 20px box; the state's glyph is drawn, the others erased. */}
+        {/* All three glyphs share one 20px box. The copy glyph's faded square
+            stays at 0.4; the group fades, and the strokes erase and draw. */}
         <svg
           aria-hidden="true"
           className="shrink-0"
@@ -200,17 +204,26 @@ export default function CopyEmailButton({ email, className = '' }: { email: stri
           strokeLinejoin="round"
         >
           {GLYPHS.map((g) => (
-            <g key={g.state} className={g.tone}>
-              {g.paths.map((d) => (
+            <m.g
+              key={g.state}
+              className={g.tone}
+              initial={false}
+              animate={{ opacity: state === g.state ? 1 : 0 }}
+              transition={state === g.state ? draw : erase}
+            >
+              {g.parts.map((part) => (
                 <m.path
-                  key={d}
-                  d={d}
+                  key={part.d}
+                  d={part.d}
+                  fill={part.fill}
+                  stroke={part.stroke}
+                  opacity={part.opacity}
                   initial={false}
                   animate={state === g.state ? shown : gone}
                   transition={state === g.state ? draw : erase}
                 />
               ))}
-            </g>
+            </m.g>
           ))}
         </svg>
       </Button>
