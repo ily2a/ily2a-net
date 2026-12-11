@@ -134,10 +134,9 @@ export const HOVER_LIFT = { y: -1 }
 
 // Coordinated entrance delays (seconds) — timed relative to TextReveal sequence.
 // TextReveal animates word-by-word at 0.06s/word.
-// The statement (24 words) starts at 0; its last word starts at 1.38s and has
-// settled by ≈ 2.0s.
-export const HERO_BUTTON_DELAY   = 2.0  // CTA buttons appear as the statement settles
-export const HERO_NAV_DELAY      = 2.4  // navbar slides up just after buttons
+// The statement's last unit ("dark side") starts at 1.08s and has settled by ≈ 1.4s.
+export const HERO_BUTTON_DELAY   = 1.4  // CTA buttons appear as the statement settles
+export const HERO_NAV_DELAY      = 1.8  // navbar slides up just after buttons
 
 // Scroll-entrance trigger: play once, when the element is 80px inside the viewport.
 export const VIEWPORT_ONCE = { once: true, margin: '-80px' } as const
