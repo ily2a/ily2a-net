@@ -604,7 +604,7 @@ equal) and `--transition-duration-sweep` / `-sweep-label` / `-logo`, used as
   not the CSS blur roles: Motion interpolates the filter string itself.
 - **Hero entrance choreography** (seconds, timed to `TextReveal` at
   `TEXT_REVEAL_STAGGER`, 0.06s/word):
-  statement `0`, CTA buttons `2.0`, navbar `2.4`. Plays once per session, the
+  statement `0`, CTA buttons `1.4` (as the last unit, "dark side", settles: it starts at 1.08s), navbar `1.8`. Plays once per session, the
   first time the visitor reaches the hero (`useHeroIntroPlayed`; only
   `HeroSection` marks it, so arriving on a case study first doesn't use it up).
   On other pages the navbar slides up on the first page of a visit only.
@@ -748,10 +748,10 @@ h-11`), `full` (`w-full h-11`, a centred label) and `icon` (`size-11`).
 | `.sweep-button` (Unlock case study) | rest; hover sweep; disabled at 50% while checking, after success or when rate-limited | `btn-pill`, full width | `auth/PasswordGate.tsx` |
 | `ContactButton` | rest; hover arc ([below](#contact-button-arc)); press `scale 0.97` | `w-26` (104), `h-11` | `buttons/ContactButton.tsx` |
 | `ContactButton compact` (compact navbar) | rest; press ripple; press `scale 0.97` | full width, `h-11` | `buttons/ContactButton.tsx` |
-| `NavbarButton` | icon-button table; label or icon-only layout | `w-26` with label (`gap-2`), `size-11` icon-only; 24px glyph | `buttons/NavbarButton.tsx` |
-| `SocialLinkButton` | icon-button table | `size-11`; glyph 22 (LinkedIn), 24 (GitHub), 20 (X) | `buttons/SocialLinkButton.tsx` |
-| `CopyEmailButton` ("Email me", beside Book a call) | frosted pill, label then a copy glyph (Hugeicons copy-01, stroke 1.5, no fill). Hover lift + `border-hover` edge; a press drops the lift with a mouse and scales to 0.97 on touch, at `SPRING_SNAP` (like "Echoes about me"). A press copies the address (no `mailto:`; `execCommand` fallback); the label rolls to "Copied" over `CONFIRM_LABEL` (0.6s `EASE_OUT_SOFT`; y 12 → 0, blur 4px), the copy glyph erases along its outline (`STROKE_ERASE`) and a `text-primary` tick-02, zoomed a third so it's as wide as the copy glyph, draws on (`STROKE_DRAW`); the other way round on reset, a `brand` edge fades in over `CONFIRM_SWAP` (0.45s `EASE_OUT`), and a 2px ring scales 7px out over `CONFIRM_RING` (0.9s); a polite status confirms. Back after 1.2s. Clipboard blocked both ways: `error` edge, ring and alert-02 glyph (drawn on the same way), and the label shows the address until the next press (no timer: on a phone it can't be selected, so a 2s flash would lose it). Reduced motion: crossfades only, no erase or draw, no ring | `btn-pill`, `gap-2`, 20px glyph; label and glyph centred, full width below `desk` | `buttons/CopyEmailButton.tsx` |
-| `CloseButton` | close table | `size-11`, `border-2`, 20px glyph | `buttons/CloseButton.tsx` |
+| `NavbarButton` | icon-button table; label or icon-only layout | `w-26` with label (`gap-2`), `size-11` icon-only; 24px glyph (Hugeicons Pro Duotone Rounded web-design-01 / -02) | `buttons/NavbarButton.tsx` |
+| `SocialLinkButton` | icon-button table | `size-11`; 24px glyphs, Hugeicons Pro Duotone Rounded (linkedin-02, github, new-twitter); the GitHub glyph nudged 2px left and 1px down so the cat sits in the centre | `buttons/SocialLinkButton.tsx` |
+| `CopyEmailButton` ("Email me", beside Book a call) | frosted pill, label then a copy glyph (Hugeicons Pro Duotone Rounded copy-01: a 0.4 faded square behind a 1.5 stroke). Hover lift + `border-hover` edge; a press drops the lift with a mouse and scales to 0.97 on touch, at `SPRING_SNAP` (like "Echoes about me"). A press copies the address (no `mailto:`; `execCommand` fallback); the label rolls to "Copied" over `CONFIRM_LABEL` (0.6s `EASE_OUT_SOFT`; y 12 → 0, blur 4px), the copy glyph erases along its outline (`STROKE_ERASE`) and a `text-primary` tick-02, zoomed a third so it's as wide as the copy glyph, draws on (`STROKE_DRAW`); the other way round on reset, a `brand` edge fades in over `CONFIRM_SWAP` (0.45s `EASE_OUT`), and a 2px ring scales 7px out over `CONFIRM_RING` (0.9s); a polite status confirms. Back after 1.2s. Clipboard blocked both ways: `error` edge, ring and alert-02 glyph (drawn on the same way), and the label shows the address until the next press (no timer: on a phone it can't be selected, so a 2s flash would lose it). Reduced motion: crossfades only, no erase or draw, no ring | `btn-pill`, `gap-2`, 20px glyph; label and glyph centred, full width below `desk` | `buttons/CopyEmailButton.tsx` |
+| `CloseButton` | close table | `size-11`, `border-2`, 20px glyph (Hugeicons Pro Solid Standard cancel-01) | `buttons/CloseButton.tsx` |
 | `BackToTop` | hidden until 400px of scroll; cursor glow; press `scale 0.97` | `size-11` (44) icon-only; `lg:btn-pill` with label | `buttons/BackToTop.tsx` |
 | `Logo` | default / hover / pressed SVGs, 80ms crossfade | `w-16 h-8` (64×32) | `nav/Logo.tsx` |
 | `Navbar` (`GlassBar`) | the section in view is current | `w-118` (472) × `h-16` (64); compact `w-floating` (100vw − 32) up to `max-w-110` (440); `px-6 py-2`, `gap-4` | `nav/Navbar.tsx` |
@@ -824,8 +824,8 @@ touch point that grows from 0.4× to 4× while fading from 35% to 0 over 0.3s
   28px for the label, so "Design" already runs past it into the gap. Keep
   labels to one short word, or widen the slot for anything longer.
 - **Contact detail row**: a `text-caption` label over the value
-  (`text-body-strong`), with its icon button on the right at `gap-3`. A
-  `glass-border` rule divides the rows, none under the last. The rows are the
+  (`text-body-strong`), with its icon button on the right at `gap-3`. Each
+  row keeps a 1px `clear` bottom edge (no visible hairline, the spacing stays), none under the last. The rows are the
   profiles (LinkedIn, GitHub, X); the email is "Email me" (`CopyEmailButton`)
   beside Book a call, stacked under it until `desk`.
 
