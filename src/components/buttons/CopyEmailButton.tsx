@@ -126,8 +126,8 @@ export default function CopyEmailButton({ email, className = '' }: { email: stri
         exit:    { opacity: 0, y: -SHIFT_12, filter: BLUR_SOFT },
       }
   // The outgoing glyph erases along its outline; the incoming one draws on
-  // as the erase ends. Each path drops to opacity 0 once erased, so a round
-  // cap doesn't leave a dot behind.
+  // as the erase ends. Each glyph's group drops to opacity 0 once erased, so a
+  // round cap doesn't leave a dot behind (and the copy glyph's faded square goes too).
   const shown = { pathLength: 1 }
   const gone = { pathLength: reduced ? 1 : 0 }
   const erase = reduced ? CONFIRM_SWAP : { pathLength: STROKE_ERASE, opacity: { ...INSTANT, delay: STROKE_ERASE.duration } }
