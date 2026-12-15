@@ -25,6 +25,12 @@ import { makePtBody, ptSection } from '@/components/portable-text/PortableTextCo
 
 type CoverImage = SanityImageObject & { url?: string; lqip?: string; alt?: string; dimensions?: SanityImageDimensions }
 
+interface Stat {
+  _key: string
+  value: string
+  label: string
+}
+
 interface CaseStudyDetail {
   _createdAt?: string
   _updatedAt?: string
@@ -36,6 +42,7 @@ interface CaseStudyDetail {
   platform?: string
   industry?: string
   tags?: string[]
+  stats?: Stat[] | null
   isPasswordProtected?: boolean
   coverImage?: CoverImage
   brief?: PortableTextBlock[]
@@ -244,6 +251,8 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
               </div>
             </header>
 
+            {data.stats && data.stats.length > 0 && <StatRow stats={data.stats} />}
+
             {/* Cover image */}
             {coverUrl && (
               <ArticleImage
@@ -323,6 +332,23 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
 
       <SilentErrorBoundary><ContactSection /></SilentErrorBoundary>
     </main>
+  )
+}
+
+// ── Stats ─────────────────────────────────────────────────────────────────────
+
+// Always three columns, so two stats line up with the first two of three.
+// The value sits above its label but follows it in the DOM (dt before dd).
+function StatRow({ stats }: { stats: Stat[] }) {
+  return (
+    <dl className="grid grid-cols-3 gap-4 tab:gap-8">
+      {stats.map(({ _key, value, label }) => (
+        <div key={_key} className="flex flex-col-reverse justify-end gap-1">
+          <dt className="text-caption text-text-secondary">{label}</dt>
+          <dd className="heading-display text-text-primary">{value}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }
 

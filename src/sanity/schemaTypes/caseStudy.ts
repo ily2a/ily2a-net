@@ -104,6 +104,37 @@ const caseStudy = defineType({
       validation: Rule => Rule.required().max(120),
     }),
     defineField({
+      name: 'stats',
+      title: 'Stats',
+      type: 'array',
+      group: 'meta',
+      description: 'Up to 3 numbers on the size of the product, shown under the case study header. Leave empty to hide the row',
+      of: [
+        {
+          type: 'object',
+          name: 'stat',
+          fields: [
+            defineField({
+              name: 'value',
+              title: 'Value',
+              type: 'string',
+              description: 'e.g. 1M+',
+              validation: Rule => Rule.required().max(10),
+            }),
+            defineField({
+              name: 'label',
+              title: 'Label',
+              type: 'string',
+              description: 'e.g. community users',
+              validation: Rule => Rule.required().max(40),
+            }),
+          ],
+          preview: { select: { title: 'value', subtitle: 'label' } },
+        },
+      ],
+      validation: Rule => Rule.max(3),
+    }),
+    defineField({
       name: 'tags',
       title: 'Tags',
       type: 'array',

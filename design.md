@@ -1027,6 +1027,8 @@ Short, plain and confident. Say what was done and why, not how good it was.
 - To shorten, cut a point repeated across fields. Never cut facts, numbers,
   hex values or tokens.
 - A " " spacer block goes before every h2 after the first.
+- `stats` (up to 3) is the row under the header: how big the product is, or a
+  measured result. Keep the hedges (`+`, `~`) and never round up.
 
 ---
 
