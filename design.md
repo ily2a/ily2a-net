@@ -766,6 +766,7 @@ h-11`), `full` (`w-full h-11`, a centred label) and `icon` (`size-11`).
 | `BookingDialog` | loading (spinner); error (open in a new tab); loaded | up to `max-w-215` × `max-h-200` | `booking/BookingDialog.tsx` |
 | `.booking-spinner` | spinning; still at 50% opacity under reduced motion | `size-8`, `border-2` | `app/globals.css` |
 | `SmoothCursor` | dot; label pill; press `scale 0.96` | dot 16; pill 120×36 | `effects/SmoothCursor.tsx` |
+| `StatRow` (case studies) | one state; no stats, no row | up to three `heading-display text-primary` values over `text-caption text-secondary` labels at `gap-1`; always three columns (two stats fill the first two) at `gap-4 → tab:gap-8`, between the header and the cover | `app/craft/[slug]/page.tsx` |
 | `Tag` | one state. `outline` (capability cards' skills and tools); `brand` (project cards, the case-study sidebar) | `rounded-chip`, `px-3 py-1.25`, a 1px edge, `text-tag` (13px, 14px from `xl`): both variants are the same size, about 30px tall (32 from `xl`). `outline`: `tag-border` edge, `text-primary`; tool tags add a 16px logo at `gap-1.5`. `brand`: `bg-brand` under a `clear` edge, `text-on-brand` | `ui/Tag.tsx` |
 
 ### State tables
