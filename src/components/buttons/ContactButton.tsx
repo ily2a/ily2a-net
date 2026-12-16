@@ -33,7 +33,7 @@ const LAYER_CLASS = 'absolute inset-0 rounded-control overflow-hidden pointer-ev
 // the var() fallback is the rest angle.
 const REST_ANGLE  = 62
 const HOVER_ANGLE = 224
-const GRADIENT    = `conic-gradient(from var(--ca, ${REST_ANGLE}deg), var(--color-clear) 249deg, var(--color-brand) 249.6deg)`
+const GRADIENT    = `conic-gradient(from var(--ca, ${REST_ANGLE}deg), var(--color-clear) 249deg, var(--color-primary) 249.6deg)`
 // The conic edge four times: sharp + blurred glow, each mirrored by rotate-180.
 const GRADIENT_LAYERS = ['', 'blur', 'rotate-180', 'blur rotate-180']
 const LAYER_VARIANTS   = { rest: { opacity: 0 }, hover: { opacity: 1 } }
@@ -82,7 +82,7 @@ function EdgeContact({ onClick, 'aria-current': ariaCurrent }: LookProps) {
       size="nav"
       className="relative overflow-visible select-none shrink-0 appearance-none"
     >
-      <div className={`${LAYER_CLASS} bg-surface`} />
+      <div className={`${LAYER_CLASS} bg-card`} />
       {/* Gradient layers fade in on hover via Motion variants */}
       {GRADIENT_LAYERS.map((extra) => (
         <m.div
@@ -93,8 +93,8 @@ function EdgeContact({ onClick, 'aria-current': ariaCurrent }: LookProps) {
           style={{ background: GRADIENT }}
         />
       ))}
-      <div className="absolute inset-px rounded-control-inset bg-linear-to-b from-surface to-background" />
-      <span className="btn-label relative z-1 pointer-events-none text-text-primary">
+      <div className="absolute inset-px rounded-control-inset bg-linear-to-b from-card to-background" />
+      <span className="btn-label relative z-1 pointer-events-none text-foreground">
         Contact
       </span>
     </Button>
@@ -150,7 +150,7 @@ function RippleContact({ onClick, 'aria-current': ariaCurrent }: LookProps) {
       variant="surface"
       className="relative overflow-hidden select-none"
     >
-      <span className="btn-label relative z-1 text-text-primary pointer-events-none">
+      <span className="btn-label relative z-1 text-foreground pointer-events-none">
         Contact
       </span>
       <span className="absolute inset-0 pointer-events-none">

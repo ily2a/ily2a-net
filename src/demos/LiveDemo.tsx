@@ -60,7 +60,7 @@ function DeviceSwitch({ value, onChange }: { value: DemoDevice; onChange: (devic
             onClick={() => onChange(option.device)}
             className="relative min-w-16 px-3 py-1 text-caption"
             initial={false}
-            animate={{ color: active ? 'var(--color-text-primary)' : 'var(--color-text-secondary)' }}
+            animate={{ color: active ? 'var(--color-foreground)' : 'var(--color-muted-foreground)' }}
             transition={SPRING_SNAP}
           >
             {option.label}
@@ -122,7 +122,7 @@ export default function LiveDemo({ demo, caption }: LiveDemoProps) {
   return (
     <figure ref={ref} className="flex flex-col gap-3 w-full">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-overline text-brand">Live demo · try it</span>
+        <span className="text-overline text-primary">Live demo · try it</span>
         {browser && phone && !narrow && <DeviceSwitch value={device} onChange={setPicked} />}
       </div>
       <div ref={frameRef}>
@@ -152,7 +152,7 @@ export default function LiveDemo({ demo, caption }: LiveDemoProps) {
         </Button>
       )}
       {caption && (
-        <figcaption className="text-caption text-text-secondary text-center">{caption}</figcaption>
+        <figcaption className="text-caption text-muted-foreground text-center">{caption}</figcaption>
       )}
     </figure>
   )

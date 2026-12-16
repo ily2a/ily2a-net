@@ -13,7 +13,7 @@ const CAL_EMBED_URL = `${CAL_BOOKING_URL}?embed=true`
 const DIALOG_TITLE  = `Book a call with ${SITE_NAME}`
 
 const FRAME_CLASS =
-  'border border-brand rounded-dialog overflow-hidden backdrop-blur-dialog'
+  'border border-primary rounded-dialog overflow-hidden backdrop-blur-dialog'
 
 interface BookingDialogProps {
   open: boolean
@@ -110,7 +110,7 @@ export default function BookingDialog({
             {/* Fallback shown if the iframe fails to load or times out — gives
                 the user a way out instead of an indefinite spinner. */}
             {iframeError && (
-              <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center text-text-primary">
+              <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center text-foreground">
                 <p className="text-notice">The calendar couldn&apos;t load.</p>
                 <TextLink href={CAL_BOOKING_URL} target="_blank" rel="noopener noreferrer" variant="action">
                   Open it in a new tab

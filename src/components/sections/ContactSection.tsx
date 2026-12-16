@@ -26,7 +26,7 @@ const PROFILES = [
 function DetailRow({ label, children, action }: { label: string; children: ReactNode; action: ReactNode }) {
   return (
     <div className="flex flex-col pb-1 border-b border-clear last:border-b-0">
-      <span className="text-caption text-text-secondary">{label}</span>
+      <span className="text-caption text-muted-foreground">{label}</span>
       <div className="flex items-center justify-between gap-3">
         {children}
         {action}
@@ -69,7 +69,7 @@ export default function ContactSection() {
 
         {/* Copy + CTAs: stacked full width until desk, side by side from there */}
         <div className="relative flex flex-col gap-8 desk:max-w-155">
-          <p className="heading-page text-text-primary">Bring the problem everyone&apos;s avoiding.</p>
+          <p className="heading-page text-foreground">Bring the problem everyone&apos;s avoiding.</p>
           <div className="flex flex-col gap-3 desk:flex-row">
             <BookingButton static className="w-full desk:w-auto" />
             <CopyEmailButton email={EMAIL} className="w-full desk:w-auto" />
@@ -80,7 +80,7 @@ export default function ContactSection() {
         <div className="relative flex flex-col gap-3 w-full desk:w-80 desk:shrink-0">
           {PROFILES.map(({ network, label, href, handle }) => (
             <DetailRow key={network} label={label} action={<SocialLinkButton network={network} />}>
-              <a href={href} target="_blank" rel="noopener noreferrer" className="flex-1 self-stretch flex items-center text-body-strong text-text-primary">
+              <a href={href} target="_blank" rel="noopener noreferrer" className="flex-1 self-stretch flex items-center text-body-strong text-foreground">
                 {`@${handle}`}
               </a>
             </DetailRow>

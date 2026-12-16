@@ -43,7 +43,7 @@ const themeBlock = findBlock(css, /^@theme inline\s*\{/m)
 
 /** Layer 1, the :root block: raw values, e.g. --color-amethyst-400 → #b2adc7. */
 export const PRIMITIVES = declarations(rootBlock.body)
-/** Layer 2, the @theme block: e.g. --color-surface → var(--color-ink-900). */
+/** Layer 2, the @theme block: e.g. --color-card → var(--color-ink-900). */
 export const THEME = declarations(themeBlock.body)
 /** globals.css less its comments and both token blocks: the rules that use the tokens. */
 export const RULES_CSS =

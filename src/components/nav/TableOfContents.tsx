@@ -86,7 +86,7 @@ export default function TableOfContents({ items }: { items: TocItem[] }) {
 
   return (
     <nav aria-label="On this page">
-      <p className="text-eyebrow text-text-secondary mb-3">
+      <p className="text-eyebrow text-muted-foreground mb-3">
         On this page
       </p>
       {/* role="list" re-declared: Safari+VoiceOver drops the implicit list role when list-style is removed. */}
@@ -100,16 +100,16 @@ export default function TableOfContents({ items }: { items: TocItem[] }) {
               aria-current={activeId === id ? 'location' : undefined}
               className={`block text-toc py-1.25 border-l ${level === 3 ? 'pl-6' : 'pl-3'}`}
               animate={{
-                color: activeId === id ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
-                borderColor: activeId === id ? 'var(--color-brand)' : 'var(--color-glass-border)',
+                color: activeId === id ? 'var(--color-foreground)' : 'var(--color-muted-foreground)',
+                borderColor: activeId === id ? 'var(--color-primary)' : 'var(--color-glass-border)',
               }}
               // Always set: turning whileHover off while the pointer is on the
               // item (it becomes active under it after a click) drops Motion's
               // pointerleave listener, and the hover style then stuck on once
               // the item went inactive again. The active item keeps its border.
               whileHover={{
-                color: 'var(--color-text-primary)',
-                borderColor: activeId === id ? 'var(--color-brand)' : 'var(--color-border-hover)',
+                color: 'var(--color-foreground)',
+                borderColor: activeId === id ? 'var(--color-primary)' : 'var(--color-border-hover)',
               }}
               // Instant hover / active swaps — frequent pointer sweeps shouldn't lag (hover restraint, design.md).
               transition={INSTANT}

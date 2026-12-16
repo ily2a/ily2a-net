@@ -127,13 +127,13 @@ export default function PasswordGate() {
                   >
                     <m.rect
                       x="3" y="11" width="18" height="11" rx="3"
-                      animate={{ fill: status === 'error' ? 'var(--color-error)' : 'var(--color-text-secondary)' }}
+                      animate={{ fill: status === 'error' ? 'var(--color-destructive)' : 'var(--color-muted-foreground)' }}
                       transition={GATE_SWAP}
                     />
                     <m.path
                       d="M7 11V7a5 5 0 0 1 10 0v4"
                       fill="none" strokeWidth="2.5" strokeLinecap="round"
-                      animate={{ stroke: status === 'error' ? 'var(--color-error)' : 'var(--color-text-secondary)' }}
+                      animate={{ stroke: status === 'error' ? 'var(--color-destructive)' : 'var(--color-muted-foreground)' }}
                       transition={GATE_SWAP}
                     />
                     <circle cx="12" cy="16.5" r="1.5" fill="var(--color-background)" />
@@ -143,7 +143,7 @@ export default function PasswordGate() {
             </m.div>
 
             {/* Heading */}
-            <h1 id="password-gate-heading" className="text-intro text-text-primary mt-3 [text-indent:0.03em]">
+            <h1 id="password-gate-heading" className="text-intro text-foreground mt-3 [text-indent:0.03em]">
               This one&apos;s locked.
             </h1>
 
@@ -171,8 +171,8 @@ export default function PasswordGate() {
                       // 13px past each side ((44 - 18) / 2, step 3.25), into the 44px the
                       // field keeps clear for it (pr-11). The icon and its focus
                       // ring stay where they were.
-                      className="relative text-text-secondary after:absolute after:-inset-3.25"
-                      whileHover={{ color: 'var(--color-text-primary)' }}
+                      className="relative text-muted-foreground after:absolute after:-inset-3.25"
+                      whileHover={{ color: 'var(--color-foreground)' }}
                       // Hover is instant, like the other icon buttons (hover restraint, design.md).
                       transition={INSTANT}
                     >
@@ -193,12 +193,12 @@ export default function PasswordGate() {
                 />
                 <div role="alert" aria-atomic="true">
                   {status === 'error' && (
-                    <p id="cs-password-error" className="text-form-error text-error">
+                    <p id="cs-password-error" className="text-form-error text-destructive">
                       Incorrect password. Try again.
                     </p>
                   )}
                   {status === 'ratelimited' && (
-                    <p id="cs-password-error" className="text-form-error text-error">
+                    <p id="cs-password-error" className="text-form-error text-destructive">
                       Too many attempts — please wait before trying again.
                     </p>
                   )}

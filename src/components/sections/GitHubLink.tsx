@@ -48,11 +48,11 @@ function Activity({ activity }: { activity: GitHubActivity }) {
           className="size-10 rounded-full shrink-0 img-outline"
         />
         <span className="flex flex-col gap-0.5">
-          <span className="text-handle text-text-primary">@{GITHUB_HANDLE}</span>
-          <span className="text-caption text-text-secondary">
+          <span className="text-handle text-foreground">@{GITHUB_HANDLE}</span>
+          <span className="text-caption text-muted-foreground">
             {/* The final number, hidden, holds the width so the words
                 after it don't shift while it counts up. */}
-            <span className="inline-grid tabular-nums text-text-primary">
+            <span className="inline-grid tabular-nums text-foreground">
               <span className="invisible col-start-1 row-start-1">{formatCount(activity.total)}</span>
               <m.span className="col-start-1 row-start-1 text-right">{shown}</m.span>
             </span>

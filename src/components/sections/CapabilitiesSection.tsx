@@ -74,7 +74,7 @@ function CardHeader({ icon, title, divider }: { icon: string; title: string; div
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
         <Image src={icon} alt="" aria-hidden="true" width={40} height={40} sizes="40px" className="size-10 object-contain shrink-0" />
-        <h3 className="heading-sub text-text-primary">{title}</h3>
+        <h3 className="heading-sub text-foreground">{title}</h3>
       </div>
       <hr className={`h-1.5 border-0 rounded-full bg-linear-to-r ${divider} to-clear`} aria-hidden="true" />
     </div>
@@ -106,7 +106,7 @@ export default function CapabilitiesSection() {
             <m.div key={card.title} variants={STAGGER_CHILD}>
               <SpotlightCard>
                 <CardHeader icon={card.icon} title={card.title} divider={card.divider} />
-                <p className="text-body-card text-brand">{card.description}</p>
+                <p className="text-body-card text-primary">{card.description}</p>
                 <Tags items={card.tags} />
               </SpotlightCard>
             </m.div>
@@ -127,7 +127,7 @@ export default function CapabilitiesSection() {
               <div className="flex flex-col gap-3">
                 {SKILL_GROUPS.map((group) => (
                   <div key={group.label} className="flex flex-row items-start gap-4">
-                    <p className="inline-flex items-center w-13 shrink-0 px-3 py-1.25 text-skill-label text-brand">{group.label}</p>
+                    <p className="inline-flex items-center w-13 shrink-0 px-3 py-1.25 text-skill-label text-primary">{group.label}</p>
                     <Tags items={group.items} />
                   </div>
                 ))}
@@ -138,7 +138,7 @@ export default function CapabilitiesSection() {
           <m.div variants={STAGGER_CHILD}>
             <SpotlightCard>
               <CardHeader icon="/capabilities-icons/brain.png" title="Tools" divider="from-divider-mid-1 via-divider-mid-2" />
-              <p className="text-body-card text-brand">The stack I work in daily</p>
+              <p className="text-body-card text-primary">The stack I work in daily</p>
               {/* role="list" re-declared: Safari+VoiceOver drops the implicit list role when list-style is removed. */}
               {/* react-doctor-disable-next-line react-doctor/no-redundant-roles */}
               <ul className="flex flex-wrap gap-2" role="list">

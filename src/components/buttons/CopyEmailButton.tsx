@@ -17,7 +17,7 @@ const LABEL = { idle: 'Email me', copied: 'Copied' } as const
 type CopyState = 'idle' | 'copied' | 'failed'
 
 // The edge and the ring after a press.
-const EDGE = { copied: 'border-brand', failed: 'border-error' } as const
+const EDGE = { copied: 'border-primary', failed: 'border-destructive' } as const
 
 // Copy is Duotone Rounded copy-01 (a faded back square plus a 1.5 stroke).
 // Tick-02 and alert-02 stay Stroke Rounded. tick-02 is a third bigger about
@@ -47,7 +47,7 @@ function scaleAboutCenter(d: string): string {
 const GLYPHS = [
   { state: 'idle', tone: '', parts: iconParts(Copy01Icon) },
   { state: 'copied', tone: '', parts: iconParts(Tick02Icon).map((part) => ({ ...part, d: scaleAboutCenter(part.d) })) },
-  { state: 'failed', tone: 'text-error', parts: iconParts(Alert02Icon) },
+  { state: 'failed', tone: 'text-destructive', parts: iconParts(Alert02Icon) },
 ]
 
 async function copyText(text: string): Promise<boolean> {

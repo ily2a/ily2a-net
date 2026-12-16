@@ -27,8 +27,8 @@ function Library() {
       <span className="flex items-center gap-3">
         <Image src="/favicons/favicon.svg" alt="" width={40} height={40} className="size-10 shrink-0" />
         <span className="flex flex-col gap-0.5">
-          <span className="text-handle text-text-primary">{LIBRARY_NAME}</span>
-          <span className="text-caption text-text-secondary">This site’s components, yours to use</span>
+          <span className="text-handle text-foreground">{LIBRARY_NAME}</span>
+          <span className="text-caption text-muted-foreground">This site’s components, yours to use</span>
         </span>
       </span>
       <Blueprint />
@@ -101,31 +101,31 @@ function Blueprint() {
       {/* Button: each press gives, and swaps its label. The key replays the press. */}
       <m.g initial={false} animate={real(0)} transition={BLUEPRINT_REAL}>
         <m.g key={had(0)} initial={{ scale: had(0) > 1 ? BLUEPRINT_PRESS_SCALE : 1 }} animate={{ scale: 1 }} transition={BLUEPRINT_REAL}>
-          <rect width="96" height="36" rx="8" className="fill-brand" />
-          <text x="48" y="22.5" textAnchor="middle" className="text-tag fill-on-brand">{had(0) > 0 && !isOn(0) ? 'Shipped' : 'Ship it'}</text>
+          <rect width="96" height="36" rx="8" className="fill-primary" />
+          <text x="48" y="22.5" textAnchor="middle" className="text-tag fill-primary-foreground">{had(0) > 0 && !isOn(0) ? 'Shipped' : 'Ship it'}</text>
         </m.g>
       </m.g>
 
       {/* Switch */}
       <m.g initial={false} animate={real(1)} transition={BLUEPRINT_REAL}>
         <rect x="120" y="6" width="44" height="24" rx="12" className="fill-blueprint-track" />
-        <m.rect initial={false} animate={on(1)} transition={BLUEPRINT_REAL} x="120" y="6" width="44" height="24" rx="12" className="fill-brand" />
+        <m.rect initial={false} animate={on(1)} transition={BLUEPRINT_REAL} x="120" y="6" width="44" height="24" rx="12" className="fill-primary" />
         <m.g initial={false} animate={{ x: isOn(1) ? BLUEPRINT_SWITCH_X : 0 }} transition={FOLLOW}>
-          <circle cx="132" cy="18" r="9" className="fill-on-brand" />
-          <m.circle initial={false} animate={off(1)} transition={BLUEPRINT_REAL} cx="132" cy="18" r="9" className="fill-brand" />
+          <circle cx="132" cy="18" r="9" className="fill-primary-foreground" />
+          <m.circle initial={false} animate={off(1)} transition={BLUEPRINT_REAL} cx="132" cy="18" r="9" className="fill-primary" />
         </m.g>
       </m.g>
 
       {/* Checkbox */}
       <m.g initial={false} animate={real(2)} transition={BLUEPRINT_REAL}>
-        <rect x="191" y="9" width="18" height="18" rx="4" className="stroke-brand" strokeWidth="2" />
-        <m.rect initial={false} animate={on(2)} transition={BLUEPRINT_REAL} x="190" y="8" width="20" height="20" rx="5" className="fill-brand" />
+        <rect x="191" y="9" width="18" height="18" rx="4" className="stroke-primary" strokeWidth="2" />
+        <m.rect initial={false} animate={on(2)} transition={BLUEPRINT_REAL} x="190" y="8" width="20" height="20" rx="5" className="fill-primary" />
         <m.path
           initial={false}
           animate={{ pathLength: isOn(2) ? 1 : 0, opacity: isOn(2) ? 1 : 0 }}
           transition={FOLLOW}
           d="m195.5 18.5 3 3 6-7"
-          className="stroke-on-brand"
+          className="stroke-primary-foreground"
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -134,8 +134,8 @@ function Blueprint() {
 
       {/* Radio */}
       <m.g initial={false} animate={real(3)} transition={BLUEPRINT_REAL}>
-        <circle cx="246" cy="18" r="9" className="stroke-brand" strokeWidth="2" />
-        <m.circle initial={false} animate={{ scale: isOn(3) ? 1 : 0 }} transition={FOLLOW} cx="246" cy="18" r="4.5" className="fill-brand" />
+        <circle cx="246" cy="18" r="9" className="stroke-primary" strokeWidth="2" />
+        <m.circle initial={false} animate={{ scale: isOn(3) ? 1 : 0 }} transition={FOLLOW} cx="246" cy="18" r="4.5" className="fill-primary" />
       </m.g>
 
       {/* Slider: the fill runs to the thumb's centre */}
@@ -150,10 +150,10 @@ function Blueprint() {
           y="58"
           width={BLUEPRINT_SLIDER_X.far}
           height="4"
-          className="fill-brand"
+          className="fill-primary"
         />
-        <rect y="58" width="10" height="4" rx="2" className="fill-brand" />
-        <m.circle initial={false} animate={{ x: sliderX }} transition={FOLLOW} cx="8" cy="60" r="8" className="fill-text-primary" />
+        <rect y="58" width="10" height="4" rx="2" className="fill-primary" />
+        <m.circle initial={false} animate={{ x: sliderX }} transition={FOLLOW} cx="8" cy="60" r="8" className="fill-foreground" />
       </m.g>
     </m.svg>
   )

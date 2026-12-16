@@ -238,11 +238,11 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
                 <HomeButton />
               </div>
               <div className="flex flex-col gap-3">
-                <h1 className="heading-page text-text-primary">
+                <h1 className="heading-page text-foreground">
                   {data.title}
                 </h1>
                 {data.description && (
-                  <p className="text-md text-text-secondary max-w-lede">{data.description}</p>
+                  <p className="text-md text-muted-foreground max-w-lede">{data.description}</p>
                 )}
               </div>
               <div className="hidden tab:flex gap-2 shrink-0">
@@ -278,7 +278,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
 
               {contextSections.map(({ label, content }) => (
                 <section key={label} className="flex flex-col gap-3.5">
-                  <h2 id={toId(label)} tabIndex={-1} className="heading-2 text-brand scroll-mt-4">{label}</h2>
+                  <h2 id={toId(label)} tabIndex={-1} className="heading-2 text-primary scroll-mt-4">{label}</h2>
                   <div className="flex flex-col gap-2.5">
                     <PortableText value={content} components={ptSection} />
                   </div>
@@ -293,7 +293,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
 
               {figmaEmbedUrl && (
                 <div className="flex flex-col gap-3">
-                  <h2 id={prototypeId} tabIndex={-1} className="text-overline text-brand scroll-mt-4">
+                  <h2 id={prototypeId} tabIndex={-1} className="text-overline text-primary scroll-mt-4">
                     Prototype
                   </h2>
                   <div className="relative w-full aspect-video rounded-card overflow-hidden border border-glass-border shadow-elevated">
@@ -344,8 +344,8 @@ function StatRow({ stats }: { stats: Stat[] }) {
     <dl className="grid grid-cols-3 gap-4 tab:gap-8">
       {stats.map(({ _key, value, label }) => (
         <div key={_key} className="flex flex-col-reverse justify-end gap-1">
-          <dt className="text-caption text-text-secondary">{label}</dt>
-          <dd className="heading-display text-text-primary">{value}</dd>
+          <dt className="text-caption text-muted-foreground">{label}</dt>
+          <dd className="heading-display text-foreground">{value}</dd>
         </div>
       ))}
     </dl>
@@ -358,7 +358,7 @@ function SidebarContent({ metaFields, tags, headingAs: Heading = 'h3' }: { metaF
   const hasTags = !!tags && tags.length > 0
   return (
     <GlassCard className="flex flex-col p-6">
-      <Heading className="heading-article text-brand">
+      <Heading className="heading-article text-primary">
         Project Details
       </Heading>
 
@@ -376,10 +376,10 @@ function SidebarContent({ metaFields, tags, headingAs: Heading = 'h3' }: { metaF
       <dl className={`flex flex-col gap-3 ${hasTags ? 'mt-4' : 'mt-3'}`}>
         {metaFields.map(({ label, value }) => (
           <div key={label} className="flex flex-col gap-1">
-            <dt className="text-caption text-text-secondary">
+            <dt className="text-caption text-muted-foreground">
               {label}
             </dt>
-            <dd className="text-meta text-text-primary">
+            <dd className="text-meta text-foreground">
               {value}
             </dd>
           </div>

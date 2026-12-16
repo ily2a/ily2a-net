@@ -2,14 +2,14 @@
 
 import SceneBackground, { type Scene } from './SceneBackground'
 import { BLACK_HOLE_FRAGMENT } from './black-hole-shader'
-import { BLACK_HOLE } from '@/constants/tokens'
+import { SCENE } from '@/constants/tokens'
 
 /** The room right of the words, in px, from which the hole stands there instead of under them. */
 const MIN_ROOM_BESIDE = 150
 
 const HOLE: Scene = {
   fragment: BLACK_HOLE_FRAGMENT,
-  colours: BLACK_HOLE,
+  colours: SCENE,
   maxPixels: 1_000_000,
   uniforms: { uAwake: { value: 0 }, uText: { value: [-9, -9, -9, -9] }, uPlace: { value: [0, 0, 0.1, -0.33] } },
   place(uniforms, area, text) {

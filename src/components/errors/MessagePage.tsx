@@ -29,7 +29,7 @@ export function MessagePage({ title, background, children }: MessagePageProps) {
       <SilentErrorBoundary><FloatingNav /></SilentErrorBoundary>
 
       <div data-hero-text className="flex flex-col items-center gap-6 px-4 py-8 text-center tab:px-10 desk:px-14 xl:px-20">
-        <h1 className="heading-error text-text-primary">{title}</h1>
+        <h1 className="heading-error text-foreground">{title}</h1>
         {children}
       </div>
     </main>

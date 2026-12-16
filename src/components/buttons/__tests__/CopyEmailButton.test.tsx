@@ -78,7 +78,7 @@ describe('CopyEmailButton', () => {
     const button = screen.getByRole('button', { name: NAME })
     expect([...button.querySelectorAll('.btn-label:not(.invisible)')].map((n) => n.textContent)).toEqual([EMAIL])
     // The alert glyph is the error colour.
-    expect(button.querySelector('svg g.text-error')).not.toBeNull()
+    expect(button.querySelector('svg g.text-destructive')).not.toBeNull()
 
     // The address stays up (it can't be selected on a phone) until the next press.
     act(() => { vi.advanceTimersByTime(10000) })

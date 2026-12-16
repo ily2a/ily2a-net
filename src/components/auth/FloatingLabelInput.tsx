@@ -9,7 +9,7 @@ const GAP_PAD  = 4
 const LBL_LEFT = 14 // px: the label's left-3.5 and the field's px-3.5 (3.5 × 4px); keep them equal
 const R        = RADII.FIELD
 
-const INPUT_CLS = "text-field-input block w-full rounded-field px-3.5 pr-11 py-3 outline-none border-0 text-text-primary bg-field"
+const INPUT_CLS = "text-field-input block w-full rounded-field px-3.5 pr-11 py-3 outline-none border-0 text-foreground bg-field"
 
 interface Dims {
   w: number
@@ -46,7 +46,7 @@ function NotchedBorder({ floated, hasError, focused, labelWidth, width, height }
 
   const gapStart = LBL_LEFT - GAP_PAD
   const gapEnd   = LBL_LEFT + (floated ? labelWidth * FIELD_LABEL_SCALE : 0) + GAP_PAD
-  const stroke   = hasError ? 'var(--color-error)' : focused ? 'var(--color-field-border-focus)' : 'var(--color-field-border)'
+  const stroke   = hasError ? 'var(--color-destructive)' : focused ? 'var(--color-field-border-focus)' : 'var(--color-field-border)'
 
   const path = floated
     ? `M ${gapEnd} 0 L ${width-R} 0 Q ${width} 0 ${width} ${R} L ${width} ${height-R} Q ${width} ${height} ${width-R} ${height} L ${R} ${height} Q 0 ${height} 0 ${height-R} L 0 ${R} Q 0 0 ${R} 0 L ${gapStart} 0`
@@ -90,7 +90,7 @@ function FloatingLabel({ htmlFor, labelRef, floated, hasError, focused, children
       animate={{
         top:   floated ? 0 : '50%',
         scale: floated ? FIELD_LABEL_SCALE : 1,
-        color: hasError ? 'var(--color-error)' : focused ? 'var(--color-brand)' : 'var(--color-text-secondary)',
+        color: hasError ? 'var(--color-destructive)' : focused ? 'var(--color-primary)' : 'var(--color-muted-foreground)',
       }}
       transition={FIELD_MORPH}
     >

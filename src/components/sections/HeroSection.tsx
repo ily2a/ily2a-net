@@ -90,7 +90,7 @@ export default function HeroSection({ children, github = null }: { children?: Re
             role and statement classes stop growing at lg, so these hold at xl. */}
         <div ref={columnRef} data-hero-text="" className="w-full max-w-170 flex flex-col">
           {children}
-          <p className="text-hero-role text-text-secondary mt-4 md:mt-3.5 lg:mt-2.75">Design Engineer</p>
+          <p className="text-hero-role text-muted-foreground mt-4 md:mt-3.5 lg:mt-2.75">Design Engineer</p>
           <TextReveal
             text="Couldn’t use software without tearing it apart. Went into design, learned to ship, still ended up on the dark side."
             className="text-hero-lead mt-5.5 md:mt-5.25 lg:mt-5"

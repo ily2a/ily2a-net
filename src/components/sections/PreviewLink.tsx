@@ -100,7 +100,7 @@ export default function PreviewLink({ href, label, card, children }: PreviewLink
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-text-primary font-bold"
+        className="text-foreground font-bold"
         onPointerEnter={onPointerEnter}
         onPointerLeave={onPointerLeave}
         onPointerDown={(e) => { tapped.current = e.pointerType === 'touch' || e.pointerType === 'pen' }}

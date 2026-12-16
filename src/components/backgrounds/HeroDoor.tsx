@@ -2,7 +2,7 @@
 
 import SceneBackground, { type Scene } from './SceneBackground'
 import { HERO_DOOR_FRAGMENT } from './hero-door-shader'
-import { HERO_DOOR } from '@/constants/tokens'
+import { SCENE } from '@/constants/tokens'
 
 /** The door's width over its height, as the shader draws it. */
 const DOOR_RATIO = 0.62
@@ -26,7 +26,7 @@ function placeDoor(hero: DOMRect, text: DOMRect) {
 
 const DOOR: Scene = {
   fragment: HERO_DOOR_FRAGMENT,
-  colours: HERO_DOOR,
+  colours: SCENE,
   maxPixels: 1_900_000,
   uniforms: { uHover: { value: 0 }, uDoor: { value: [0, 0, 0] }, uSweep: { value: 0 } },
   place(uniforms, hero, text) {
@@ -46,7 +46,7 @@ export default function HeroDoor() {
   return (
     <SceneBackground
       scene={DOOR}
-      cover="bg-[linear-gradient(to_bottom,var(--color-background)_0%,var(--color-hero-door-2)_70%,var(--color-background)_70%)]"
+      cover="bg-[linear-gradient(to_bottom,var(--color-background)_0%,var(--color-scene-2)_70%,var(--color-background)_70%)]"
     />
   )
 }

@@ -45,15 +45,15 @@ const SIZES = {
 
 const VARIANTS = {
   /** Book a call */
-  cta:           'bg-linear-to-b from-cta-1 to-cta-2 text-on-brand',
+  cta:           'bg-linear-to-b from-cta-1 to-cta-2 text-primary-foreground',
   /** Spotlight CTA (Home) */
-  brand:         'bg-brand text-on-brand',
+  brand:         'bg-primary text-primary-foreground',
   /** Spotlight CTA (View all projects) */
   dark:          'bg-spotlight-button-dark text-on-spotlight-button-dark',
   /** Frosted: Echoes about me, Email me, View full screen */
-  glass:         'border border-glass-border bg-surface-blur text-text-primary backdrop-blur-frosted',
+  glass:         'border border-glass-border bg-surface-blur text-foreground backdrop-blur-frosted',
   /** Contact in the compact navbar */
-  surface:       'border border-glass-border bg-surface',
+  surface:       'border border-glass-border bg-card',
   'back-to-top': 'bg-back-to-top text-on-back-to-top',
   /** Unlock case study (.sweep-button in globals.css) */
   sweep:         'sweep-button',
@@ -90,7 +90,7 @@ const STATES: Partial<Record<ButtonVariant, Record<ButtonState, StateStyle>>> = 
     },
     pressed: {
       borderColor:     'var(--color-icon-button-border-pressed)',
-      backgroundColor: 'var(--color-surface)',
+      backgroundColor: 'var(--color-card)',
       color:           'var(--color-on-icon-button-pressed)',
       boxShadow:       'var(--shadow-icon-pressed)',
     },
@@ -136,7 +136,7 @@ const HOVER_EDGE: Partial<Record<ButtonVariant, string>> = { glass: 'var(--color
 // The fill a hover swaps in, by variant: one step along the ramp, under the
 // cursor glow. Motion puts the button's own fill back on leave.
 const HOVER_FILL: Partial<Record<ButtonVariant, string>> = {
-  brand:         'var(--color-brand-hover)',
+  brand:         'var(--color-primary-hover)',
   dark:          'var(--color-spotlight-button-dark-hover)',
   'back-to-top': 'var(--color-back-to-top-hover)',
 }

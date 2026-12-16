@@ -25,7 +25,7 @@ beforeAll(() => {
 afterEach(() => { cleanup() })
 
 const FILLS: [ButtonVariant, string][] = [
-  ['brand', 'var(--color-brand-hover)'],
+  ['brand', 'var(--color-primary-hover)'],
   ['dark', 'var(--color-spotlight-button-dark-hover)'],
   ['back-to-top', 'var(--color-back-to-top-hover)'],
 ]

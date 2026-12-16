@@ -186,7 +186,7 @@ export function DeviceFrame({ device, screen, url, fullscreen, onFullscreenChang
           <div
             // Read by the demo-hover: variant, which keeps hover off inside a phone.
             data-device={device}
-            className={`w-full border border-glass-border bg-surface shadow-elevated ${
+            className={`w-full border border-glass-border bg-card shadow-elevated ${
               phone ? PHONE : 'overflow-hidden rounded-card'
             } ${FULLSCREEN_FRAME}`}
           >
@@ -198,7 +198,7 @@ export function DeviceFrame({ device, screen, url, fullscreen, onFullscreenChang
                   <span className="size-2.5 rounded-full bg-browser-dot" />
                 </div>
                 {url && (
-                  <div className="flex-1 max-w-90 mx-auto truncate rounded-chip bg-glass-bg px-3 py-1 text-center text-caption text-text-secondary">
+                  <div className="flex-1 max-w-90 mx-auto truncate rounded-chip bg-glass-bg px-3 py-1 text-center text-caption text-muted-foreground">
                     {url}
                   </div>
                 )}

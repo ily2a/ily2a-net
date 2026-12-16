@@ -57,7 +57,7 @@ const InlineCode = ({ children }: { children?: ReactNode }) => (
 // brand colour without being clickable.
 const SafeLink = ({ value, children }: PortableTextMarkComponentProps<LinkMark>) => {
   const href = /^(https?|mailto|tel):/.test(value?.href ?? '') ? (value?.href ?? null) : null
-  if (!href) return <span className="text-brand">{children}</span>
+  if (!href) return <span className="text-primary">{children}</span>
   return <PortableTextLink href={href}>{children}</PortableTextLink>
 }
 
@@ -68,12 +68,12 @@ const ptBase = {
     normal: ({ children, value }: PortableTextComponentProps<PortableTextBlock>) => {
       const text = blockText(value)
       if (!text.trim()) return <div className="h-4" />
-      return <p className="text-md text-text-primary">{children}</p>
+      return <p className="text-md text-foreground">{children}</p>
     },
   },
   list: {
-    bullet: ({ children }: { children?: ReactNode }) => <ul className="list-disc pl-5 flex flex-col gap-1 text-md text-text-primary">{children}</ul>,
-    number: ({ children }: { children?: ReactNode }) => <ol className="list-decimal pl-5 flex flex-col gap-1 text-md text-text-primary">{children}</ol>,
+    bullet: ({ children }: { children?: ReactNode }) => <ul className="list-disc pl-5 flex flex-col gap-1 text-md text-foreground">{children}</ul>,
+    number: ({ children }: { children?: ReactNode }) => <ol className="list-decimal pl-5 flex flex-col gap-1 text-md text-foreground">{children}</ol>,
   },
   marks: {
     code: InlineCode,
@@ -96,16 +96,16 @@ export function makePtBody(headingIdMap: Record<string, string>): PortableTextCo
     block: {
       ...ptBase.block,
       h1: ({ children, value }: PortableTextComponentProps<PortableTextBlock>) => (
-        <h2 id={getId(value)} tabIndex={-1} className="heading-display text-brand scroll-mt-4">{children}</h2>
+        <h2 id={getId(value)} tabIndex={-1} className="heading-display text-primary scroll-mt-4">{children}</h2>
       ),
       h2: ({ children, value }: PortableTextComponentProps<PortableTextBlock>) => (
-        <h2 id={getId(value)} tabIndex={-1} className="heading-2 text-brand scroll-mt-4">{children}</h2>
+        <h2 id={getId(value)} tabIndex={-1} className="heading-2 text-primary scroll-mt-4">{children}</h2>
       ),
       h3: ({ children, value }: PortableTextComponentProps<PortableTextBlock>) => (
-        <h3 id={getId(value)} tabIndex={-1} className="heading-article text-brand scroll-mt-4">{children}</h3>
+        <h3 id={getId(value)} tabIndex={-1} className="heading-article text-primary scroll-mt-4">{children}</h3>
       ),
       blockquote: ({ children }: { children?: ReactNode }) => (
-        <blockquote className="border-l-2 border-brand pl-5 text-text-primary text-blockquote">
+        <blockquote className="border-l-2 border-primary pl-5 text-foreground text-blockquote">
           {children}
         </blockquote>
       ),
@@ -128,7 +128,7 @@ export function makePtBody(headingIdMap: Record<string, string>): PortableTextCo
               lqip={value.lqip}
             />
             {value.caption && (
-              <figcaption className="text-caption text-text-secondary text-center">
+              <figcaption className="text-caption text-muted-foreground text-center">
                 {value.caption}
               </figcaption>
             )}

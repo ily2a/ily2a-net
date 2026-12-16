@@ -56,7 +56,7 @@ export function SectionHeader<C extends ElementType = 'div'>({
   as, title, headingAs: Heading = 'h2', description, action, ...rest
 }: SectionHeaderProps<C>) {
   const Wrapper: ElementType = as ?? 'div'
-  const heading = <Heading className="heading-section text-text-primary">{title}</Heading>
+  const heading = <Heading className="heading-section text-foreground">{title}</Heading>
   return (
     <Wrapper {...rest} className="flex flex-col gap-2">
       {action === undefined ? heading : (
@@ -65,7 +65,7 @@ export function SectionHeader<C extends ElementType = 'div'>({
           {action}
         </div>
       )}
-      <p className="text-md text-text-secondary">{description}</p>
+      <p className="text-md text-muted-foreground">{description}</p>
     </Wrapper>
   )
 }

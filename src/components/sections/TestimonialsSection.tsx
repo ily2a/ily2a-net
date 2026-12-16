@@ -31,11 +31,11 @@ export default function TestimonialsSection() {
                 className="size-11 rounded-full object-cover shrink-0 img-outline"
               />
               <div className="flex flex-col gap-0.5">
-                <span className="text-testimonial-name text-text-primary">{name}</span>
-                <span className="text-testimonial-role text-text-secondary">{role}</span>
+                <span className="text-testimonial-name text-foreground">{name}</span>
+                <span className="text-testimonial-role text-muted-foreground">{role}</span>
               </div>
             </div>
-            <p className="text-body-card text-text-primary">{quote}</p>
+            <p className="text-body-card text-foreground">{quote}</p>
           </GlassCard>
         ))}
       </div>

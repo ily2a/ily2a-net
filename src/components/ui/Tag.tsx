@@ -13,8 +13,8 @@ import type { ComponentPropsWithRef, ElementType } from 'react'
 // Tags sit in a list, so callers usually pass `as="li"`.
 
 const VARIANTS = {
-  outline: 'border-tag-border text-text-primary',
-  brand:   'border-clear bg-brand text-on-brand',
+  outline: 'border-tag-border text-foreground',
+  brand:   'border-clear bg-primary text-primary-foreground',
 } as const
 
 export type TagVariant = keyof typeof VARIANTS

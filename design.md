@@ -49,7 +49,7 @@ These three are hard rules. Audit every UI change against them before shipping:
    - Non-interactive loading chrome — `.skeleton` (`animate-pulse`) and
      `.booking-spinner` (`animate-spin`), both gated on `prefers-reduced-motion`.
 2. **Semantic tokens for all colour and radius.** Components use role names
-   (`bg-surface`, `text-on-brand`, `rounded-card`, `var(--color-close-button)`),
+   (`bg-card`, `text-primary-foreground`, `rounded-card`, `var(--color-close-button)`),
    never a primitive (`amethyst-400`, `radius-8`), a hex, `transparent`, an
    opacity modifier (`/35`) or Tailwind's own palette and radii. The only hex
    outside `globals.css` lives in `tokens.ts`, for what CSS can't reach (WebGL
@@ -86,7 +86,7 @@ Colour, radius and blur come in two layers, all in `globals.css`:
    are: `amethyst-400`, `ink-900`, `white-10`, `radius-8`, `blur-16`. They aren't Tailwind
    theme values, so no utility class exists for them.
 2. **Semantic tokens** (`@theme inline`): named by the job they do:
-   `surface`, `on-brand`, `close-button-hover`, `radius-chip`, `blur-glass`. Each points at
+   `card`, `primary-foreground`, `close-button-hover`, `radius-chip`, `blur-glass`. Each points at
    exactly one primitive. Components, and the design file, use only these.
 
 Keywords sit outside both layers: `clear` (see-through, in a form Motion can
@@ -160,20 +160,20 @@ Translucent steps are named `<colour>-<alpha %>`: `white-4`, `white-8`,
 | Role | Primitive | Use |
 |---|---|---|
 | `background` | `ink-950` | Page background; also `themeColor` and the web app manifest colours (`src/app/manifest.ts`) |
-| `surface` | `ink-900` | Cards, raised panels, skeletons |
+| `card` | `ink-900` | Cards, raised panels, skeletons |
 | `surface-blur` | `ink-900-50` | Frosted fill over media (Testimonials button, booking backdrop) |
 | `surface-glass` | `ink-900-35` | The navbar's glass |
 | `field` | `ink-925` | Text-field fill (`FloatingLabelInput`) |
-| `text-primary` | `ink-50` | Body and headings |
-| `text-secondary` | `ink-400` | Supporting copy |
+| `foreground` | `ink-50` | Body and headings |
+| `muted-foreground` | `ink-400` | Supporting copy |
 | `text-subtle` | `ink-600` | The third text tier; unused by the site today, kept for the design file's image placeholder |
-| `brand` | `amethyst-400` | Brand fills and accent text |
-| `brand-hover` | `amethyst-300` | A brand fill under the mouse (`Button`'s `brand` variant) |
-| `on-brand` | `amethyst-950` | Text and icons on a brand fill (filled CTA, project-card tags, sweep button) |
+| `primary` | `amethyst-400` | Brand fills and accent text |
+| `primary-hover` | `amethyst-300` | A brand fill under the mouse (`Button`'s `brand` variant) |
+| `primary-foreground` | `amethyst-950` | Text and icons on a brand fill (filled CTA, project-card tags, sweep button) |
 | `brand-glow` | `amethyst-400-13` | Capability-card cursor glow |
 | `brand-glow-strong` | `amethyst-400-55` | "Book a call" resting glow (`--shadow-cta-glow`) |
-| `focus-ring` | `amethyst-400` | `:focus-visible` outline |
-| `error` / `success` | `red` / `green` | Validation, error and success states |
+| `ring` | `amethyst-400` | `:focus-visible` outline |
+| `destructive` / `success` | `red` / `green` | Validation, error and success states |
 | `glass-bg` / `glass-border` | `white-4` / `white-8` | Glass card fill and edge |
 | `glass-highlight` / `glass-shade` | `white-12` / `black-20` | Inset edges of `--shadow-glass-card` |
 | `border-hover` | `white-25` | Hover edge |
@@ -189,28 +189,28 @@ Translucent steps are named `<colour>-<alpha %>`: `white-4`, `white-8`,
 
 | Component | Roles → primitive |
 |---|---|
-| `SpotlightButton` | default: `brand` + `on-brand`, hover `brand-hover` → `300`; dark: `spotlight-button-dark` → `700`, `on-spotlight-button-dark` → `100`, hover `spotlight-button-dark-hover` → `800` (darker, not `600`, where the label drops to 3.4:1; `800` gives 6.3:1) |
+| `SpotlightButton` | default: `primary` + `primary-foreground`, hover `primary-hover` → `300`; dark: `spotlight-button-dark` → `700`, `on-spotlight-button-dark` → `100`, hover `spotlight-button-dark-hover` → `800` (darker, not `600`, where the label drops to 3.4:1; `800` gives 6.3:1) |
 | `BackToTop` | `back-to-top` → `900`, `on-back-to-top` → `100`, hover `back-to-top-hover` → `800` |
-| "Book a call" | `cta-1` → `100` to `cta-2` → `400`, top to bottom; text `on-brand` |
+| "Book a call" | `cta-1` → `100` to `cta-2` → `400`, top to bottom; text `primary-foreground` |
 | `CloseButton` | rest `close-button` → `50`, `close-button-border` / `on-close-button` → `700`; hover `-hover` → `200` / `900`; pressed `-pressed` → `700` / `50` |
 | Icon buttons (social, navbar) | `on-icon-button` → `400`; hover `icon-button-border-hover` → `300`, `on-icon-button-hover` → `200`; pressed `icon-button-border-pressed` / `on-icon-button-pressed` → `50`; `icon-button-shade` → `950` (pressed inset shadow) |
-| `.sweep-button` (password gate) | `sweep-button-1…5` → `100`, `300`, `500`, `700`, `950`; text `on-brand` |
+| `.sweep-button` (password gate) | `sweep-button-1…5` → `100`, `300`, `500`, `700`, `950`; text `primary-foreground` |
 | `ContactButton compact` | `ripple` → `100` |
-| `CopyEmailButton` (Email me) | glyph `text-primary`, the tick too; after a press the edge and ring take `brand` (copied) or `error` (failed), and the alert glyph `error` |
+| `CopyEmailButton` (Email me) | glyph `foreground`, the tick too; after a press the edge and ring take `primary` (copied) or `destructive` (failed), and the alert glyph `destructive` |
 | `SmoothCursor` | `cursor` → `amethyst-400-20`, `cursor-border` → `amethyst-400-40` |
-| `FloatingLabelInput` | `field-border` → `amethyst-400-50`, `field-border-focus` → `400` (invalid: `error`) |
+| `FloatingLabelInput` | `field-border` → `amethyst-400-50`, `field-border-focus` → `400` (invalid: `destructive`) |
 | Small parts | `tag-border`, `spinner-track`, `browser-dot` → `ink-600`; `switch-thumb` → `white-8` |
 | GitHub hover card (hero) | `contribution-0…4` → `white-8`, `600`, `400`, `200`, `50` (none to busiest) |
-| Library card (hero) | `blueprint` → `amethyst-400-50` (dashed outlines), `blueprint-track` → `white-8` (switch and slider tracks); the rest is `brand` / `on-brand` / `text-primary` |
+| Library card (hero) | `blueprint` → `amethyst-400-50` (dashed outlines), `blueprint-track` → `white-8` (switch and slider tracks); the rest is `primary` / `primary-foreground` / `foreground` |
 | Capability dividers | `divider-light-1/2` → `400` / `700` (Product Design, Skills); `divider-mid-1/2` → `500` / `900` (Tools); `divider-deep-1/2` → `600` / `900` (Design Engineering) |
-| WebGL backgrounds | `hero-door-1…7` → `ink-950`, `950`, `700`, `violet`, `400`, `ink-400`, `50`; `contact-bg-1…3` → `950`, `600`, `400`; `black-hole-1…7` → the same seven as the door; `veil-1…3` → `950`, `700`, `900` |
+| WebGL backgrounds | `scene-1…7` (the hero's door and the black hole) → `ink-950`, `950`, `700`, `violet`, `400`, `ink-400`, `50`; `contact-bg-1…3` → `950`, `600`, `400`; `veil-1…3` → `950`, `700`, `900` |
 
 The sweep button paints its five stops left to right at 0 / 20 / 40 / 70 /
 100%, mirrored back out to `sweep-button-1` at 200%, at
 `background-size: 200%`. On hover (mouse or trackpad only)
 `background-position` slides 0% → 100% over 220ms (`--transition-duration-sweep`),
-bringing the mirrored half (dark on the left) into view, and the `on-brand`
-text turns `text-primary` over 160ms (`--transition-duration-sweep-label`),
+bringing the mirrored half (dark on the left) into view, and the `primary-foreground`
+text turns `foreground` over 160ms (`--transition-duration-sweep-label`),
 both on `--ease-out-strong`, the CSS copy of `EASE_OUT`.
 
 ---
@@ -347,7 +347,7 @@ Testimonials, Contact and the loading skeleton: the gutter, `py-7 → tab:py-8 �
 desk:py-10` (`clearNav`: `pb-31` instead, for the last section under the
 floating navbar), and the centred column at `gap-5 → tab:gap-8`.
 `SectionHeader` is its title (`heading-section`) over the description
-(`text-md text-secondary`) at `gap-2`.
+(`text-md text-muted-foreground`) at `gap-2`.
 Grid cards (`GlassCard grid`: testimonials, capabilities) pad `p-5` on mobile, `tab:p-6` up; the
 contact card steps `p-6 → tab:p-10 → desk:p-14`.
 
@@ -395,8 +395,8 @@ Tailwind's default `sm` and `2xl` are switched off (`initial` in `@theme`), so
 
 Mirrored in `tokens.ts`, for what CSS can't reach: the primitive ramps
 `AMETHYST`, `INK` and `VIOLET` (in full, but components never import them), and the
-semantic `BACKGROUND` (metadata and manifest), `HERO_DOOR` / `CONTACT_BG` /
-`BLACK_HOLE` (the WebGL backgrounds' stops), `RADII` (`CHIP` and `FIELD`
+semantic `BACKGROUND` (metadata and manifest), `SCENE` / `CONTACT_BG`
+(the WebGL backgrounds' stops), `RADII` (`CHIP` and `FIELD`
 for Motion and SVG geometry, plus `FULL`, a number standing in for the `full`
 keyword so Motion can animate it) and every `--breakpoint-*` (`BREAKPOINTS`;
 all six are read in JS: navbar, booking modal, image `sizes`, live demos).
@@ -469,7 +469,7 @@ contact card, the craft sidebar, the hero's preview cards):
 `bg-surface-blur` + `backdrop-blur-frosted` (12px) behind a `border-glass-border` edge.
 
 **Booking dialog**: the backdrop is `bg-surface-blur` + `backdrop-blur-backdrop` (4px);
-the frame adds `backdrop-blur-dialog` (8px) inside a `border-brand` edge.
+the frame adds `backdrop-blur-dialog` (8px) inside a `border-primary` edge.
 
 **Elevated frame** (`shadow-elevated`, `0 8px 32px var(--color-shadow-strong)`):
 a plain lifted drop with no glass edges, for the craft prototype embed and the
@@ -646,7 +646,7 @@ Every button renders `Button` (`buttons/Button.tsx`), the one base: `size` and
 - **`spotlight`**: the cursor glow ([Cursor spotlight](#cursor-spotlight)):
   `SpotlightButton`, `BackToTop`.
 - **Hover fill**: `brand`, `dark` and `back-to-top` also change fill one step
-  on hover, under the glow (`HOVER_FILL` in `Button.tsx`: `brand-hover`,
+  on hover, under the glow (`HOVER_FILL` in `Button.tsx`: `primary-hover`,
   `spotlight-button-dark-hover`, `back-to-top-hover`). Mouse or trackpad only,
   instant in and out like the lift; the button's own fill returns on leave.
 - **States**: `ghost` and `close` run their own default / hover / pressed
@@ -753,7 +753,7 @@ h-11`), `full` (`w-full h-11`, a centred label) and `icon` (`size-11`).
 
 | Component | States | Size | File |
 |---|---|---|---|
-| `SpotlightButton`, `HomeButton`, `ViewAllProjectsButton` | `default` / `dark` variant; hover fill (`brand-hover` / `spotlight-button-dark-hover`) under the cursor glow; press `scale 0.97` | `btn-pill` (44 tall, 16 each side) | `buttons/SpotlightButton.tsx` |
+| `SpotlightButton`, `HomeButton`, `ViewAllProjectsButton` | `default` / `dark` variant; hover fill (`primary-hover` / `spotlight-button-dark-hover`) under the cursor glow; press `scale 0.97` | `btn-pill` (44 tall, 16 each side) | `buttons/SpotlightButton.tsx` |
 | `BookingButton` (Book a call) | rest glow; hover lift; press drops the lift into the inset shadow | `btn-pill` | `booking/BookingButton.tsx` |
 | `TestimonialsButton` (Echoes about me) | rest; hover lift + `border-hover` edge; press drops the lift (touch: `scale 0.97`) | `btn-pill` | `buttons/TestimonialsButton.tsx` |
 | `.sweep-button` (Unlock case study) | rest; hover sweep; disabled at 50% while checking, after success or when rate-limited | `btn-pill`, full width | `auth/PasswordGate.tsx` |
@@ -761,26 +761,26 @@ h-11`), `full` (`w-full h-11`, a centred label) and `icon` (`size-11`).
 | `ContactButton compact` (compact navbar) | rest; press ripple; press `scale 0.97` | full width, `h-11` | `buttons/ContactButton.tsx` |
 | `NavbarButton` | icon-button table; label or icon-only layout | `w-26` with label (`gap-2`), `size-11` icon-only; 24px glyph (Hugeicons Pro Duotone Rounded web-design-01 / -02) | `buttons/NavbarButton.tsx` |
 | `SocialLinkButton` | icon-button table | `size-11`; 24px glyphs, Hugeicons Pro Duotone Rounded (linkedin-02, github, new-twitter); the GitHub glyph nudged 2px left and 1px down so the cat sits in the centre | `buttons/SocialLinkButton.tsx` |
-| `CopyEmailButton` ("Email me", beside Book a call) | frosted pill, label then a copy glyph (Hugeicons Pro Duotone Rounded copy-01: a 0.4 faded square behind a 1.5 stroke). Hover lift + `border-hover` edge; a press drops the lift with a mouse and scales to 0.97 on touch, at `SPRING_SNAP` (like "Echoes about me"). A press copies the address (no `mailto:`; `execCommand` fallback); the label rolls to "Copied" over `CONFIRM_LABEL` (0.6s `EASE_OUT_SOFT`; y 12 → 0, blur 4px), the copy glyph erases along its outline (`STROKE_ERASE`) and a `text-primary` tick-02, zoomed a third so it's as wide as the copy glyph, draws on (`STROKE_DRAW`); the other way round on reset, a `brand` edge fades in over `CONFIRM_SWAP` (0.45s `EASE_OUT`), and a 2px ring scales 7px out over `CONFIRM_RING` (0.9s); a polite status confirms. Back after 1.2s. Clipboard blocked both ways: `error` edge, ring and alert-02 glyph (drawn on the same way), and the label shows the address until the next press (no timer: on a phone it can't be selected, so a 2s flash would lose it). Reduced motion: crossfades only, no erase or draw, no ring | `btn-pill`, `gap-2`, 20px glyph; label and glyph centred, full width below `desk` | `buttons/CopyEmailButton.tsx` |
+| `CopyEmailButton` ("Email me", beside Book a call) | frosted pill, label then a copy glyph (Hugeicons Pro Duotone Rounded copy-01: a 0.4 faded square behind a 1.5 stroke). Hover lift + `border-hover` edge; a press drops the lift with a mouse and scales to 0.97 on touch, at `SPRING_SNAP` (like "Echoes about me"). A press copies the address (no `mailto:`; `execCommand` fallback); the label rolls to "Copied" over `CONFIRM_LABEL` (0.6s `EASE_OUT_SOFT`; y 12 → 0, blur 4px), the copy glyph erases along its outline (`STROKE_ERASE`) and a `foreground` tick-02, zoomed a third so it's as wide as the copy glyph, draws on (`STROKE_DRAW`); the other way round on reset, a `primary` edge fades in over `CONFIRM_SWAP` (0.45s `EASE_OUT`), and a 2px ring scales 7px out over `CONFIRM_RING` (0.9s); a polite status confirms. Back after 1.2s. Clipboard blocked both ways: `destructive` edge, ring and alert-02 glyph (drawn on the same way), and the label shows the address until the next press (no timer: on a phone it can't be selected, so a 2s flash would lose it). Reduced motion: crossfades only, no erase or draw, no ring | `btn-pill`, `gap-2`, 20px glyph; label and glyph centred, full width below `desk` | `buttons/CopyEmailButton.tsx` |
 | `CloseButton` | close table | `size-11`, `border-2`, 20px glyph (Hugeicons Pro Solid Standard cancel-01) | `buttons/CloseButton.tsx` |
 | `BackToTop` | hidden until 400px of scroll; hover fill (`back-to-top-hover`) under the cursor glow; press `scale 0.97` | `size-11` (44) icon-only; `lg:btn-pill` with label | `buttons/BackToTop.tsx` |
 | `Logo` | default / hover / pressed SVGs, 80ms crossfade | `w-16 h-8` (64×32) | `nav/Logo.tsx` |
 | `Navbar` (`GlassBar`) | the section in view is current | `w-118` (472) × `h-16` (64); compact `w-floating` (100vw − 32) up to `max-w-110` (440); `px-6 py-2`, `gap-4` | `nav/Navbar.tsx` |
-| ToC item | default `text-secondary`, `glass-border` rule; hover `text-primary`, `border-hover` rule; current `text-primary`, `brand` rule | `py-1.25`, `pl-3` (h2) / `pl-6` (h3), `border-l` | `nav/TableOfContents.tsx` |
+| ToC item | default `muted-foreground`, `glass-border` rule; hover `foreground`, `border-hover` rule; current `foreground`, `primary` rule | `py-1.25`, `pl-3` (h2) / `pl-6` (h3), `border-l` | `nav/TableOfContents.tsx` |
 | `FloatingLabelInput` | empty; focused; filled; error ([below](#floating-label-input)) | `px-3.5 py-3`, `pr-11` for the right slot, `rounded-field` | `auth/FloatingLabelInput.tsx` |
 | Live-demo Web / Mobile switch | Web; Mobile | `p-0.5` track with a 1px `glass-border` edge; two equal columns (`grid-cols-2`), so both options take the wider label's width (71px at `xl`); `min-w-16 px-3 py-1` options, `rounded-thumb` thumb with `shadow-thumb` | `demos/LiveDemo.tsx` |
 | Live-demo "View full screen" | touch phones only; press `scale 0.97` | `btn-pill`, `gap-2`, frosted pill (`glass`), 20px expand icon (stroke 1.5), `btn-label` | `demos/LiveDemo.tsx` |
 | `ProjectCard` | mouse or trackpad from `tab`: rest shows the image only; hover or keyboard focus swaps in the hover image and fades in the blur, scrim, tags, title and description. Touch: tags inside the image, title and description below, press `scale 0.97` | `aspect-16/10`, `rounded-card`; overlay `p-6 gap-3`; touch text `pt-2.5 px-1` | `sections/ProjectCard.tsx` |
-| `TextLink` | `content`: `text-brand`, underlined 4px below, breaks anywhere, hover 75% opacity (`PortableTextLink` adds the external-link icon). `action` (404, error page, the booking dialog's fallback): `btn-label text-brand`, underlined, no hover. `nav` ("View all projects" below `tab`): `link-label text-primary`, hover and press `brand` | inline; nav `h-9 px-1.5` | `ui/TextLink.tsx` |
-| `PreviewLink` (the hero statement's links) | `text-primary`, bold on the light statement, no underline or icon. Mouse or trackpad hover (after 40ms) or keyboard focus opens a card; it closes 120ms after the pointer leaves both, or on Escape, a press elsewhere, scroll or resize. On touch (phones, tablets) the first tap opens the card instead, a tap outside closes it, and a tap on the card or the link again follows it. Card: `bg-surface-blur` glass with `shadow-glass-card`. Enters `opacity 0, scale 0.97, y ∓8` over 0.2s `EASE_OUT`, leaves in 0.12s. Below the link, above it when there's no room, 16px clear of the viewport | card `p-4 gap-3`; 8px bridge to the link | `sections/PreviewLink.tsx` |
+| `TextLink` | `content`: `text-primary`, underlined 4px below, breaks anywhere, hover 75% opacity (`PortableTextLink` adds the external-link icon). `action` (404, error page, the booking dialog's fallback): `btn-label text-primary`, underlined, no hover. `nav` ("View all projects" below `tab`): `link-label text-foreground`, hover and press `primary` | inline; nav `h-9 px-1.5` | `ui/TextLink.tsx` |
+| `PreviewLink` (the hero statement's links) | `foreground`, bold on the light statement, no underline or icon. Mouse or trackpad hover (after 40ms) or keyboard focus opens a card; it closes 120ms after the pointer leaves both, or on Escape, a press elsewhere, scroll or resize. On touch (phones, tablets) the first tap opens the card instead, a tap outside closes it, and a tap on the card or the link again follows it. Card: `bg-surface-blur` glass with `shadow-glass-card`. Enters `opacity 0, scale 0.97, y ∓8` over 0.2s `EASE_OUT`, leaves in 0.12s. Below the link, above it when there's no room, 16px clear of the viewport | card `p-4 gap-3`; 8px bridge to the link | `sections/PreviewLink.tsx` |
 | `LibraryLink` (hero "ship") | A `PreviewLink` to ui.ily2a.net: logo, `ily2a/ui`, one line, and five components drawn as dashed blueprints that turn real one by one (`BLUEPRINT_WAVE`), then keep being used in turn while the card is open (`BLUEPRINT_PLAY`): the button swaps "Ship it" and "Shipped", the switch, checkbox and radio go off and on, the slider moves. All real and still under reduced motion | 40px logo; drawing as wide as the header | `sections/LibraryLink.tsx` |
 | `GitHubLink` (hero "dark side") | A `PreviewLink` to GitHub: avatar, handle, contributions counting up over 0.8s, the weeks with commits (up to 26; empty weeks dropped) as squares that share the card's width, fading in one by one (`contribution-0…4`). A plain link when GitHub gives no data | 40px avatar; square cells at `gap-0.75` | `sections/GitHubLink.tsx` |
-| Skip link | hidden until keyboard focus, then fixed at `top-4 left-4` | `px-4 py-2`, `rounded-control`, `bg-background`, `btn-label text-brand` | `app/layout.tsx` |
+| Skip link | hidden until keyboard focus, then fixed at `top-4 left-4` | `px-4 py-2`, `rounded-control`, `bg-background`, `btn-label text-primary` | `app/layout.tsx` |
 | `BookingDialog` | loading (spinner); error (open in a new tab); loaded | up to `max-w-215` × `max-h-200` | `booking/BookingDialog.tsx` |
 | `.booking-spinner` | spinning; still at 50% opacity under reduced motion | `size-8`, `border-2` | `app/globals.css` |
 | `SmoothCursor` | dot; label pill; press `scale 0.96` | dot 16; pill 120×36 | `effects/SmoothCursor.tsx` |
-| `StatRow` (case studies) | one state; no stats, no row | up to three `heading-display text-primary` values over `text-caption text-secondary` labels at `gap-1`; always three columns (two stats fill the first two) at `gap-4 → tab:gap-8`, between the header and the cover | `app/craft/[slug]/page.tsx` |
-| `Tag` | one state. `outline` (capability cards' skills and tools); `brand` (project cards, the case-study sidebar) | `rounded-chip`, `px-3 py-1.25`, a 1px edge, `text-tag` (13px, 14px from `xl`): both variants are the same size, about 30px tall (32 from `xl`). `outline`: `tag-border` edge, `text-primary`; tool tags add a 16px logo at `gap-1.5`. `brand`: `bg-brand` under a `clear` edge, `text-on-brand` | `ui/Tag.tsx` |
+| `StatRow` (case studies) | one state; no stats, no row | up to three `heading-display text-foreground` values over `text-caption text-muted-foreground` labels at `gap-1`; always three columns (two stats fill the first two) at `gap-4 → tab:gap-8`, between the header and the cover | `app/craft/[slug]/page.tsx` |
+| `Tag` | one state. `outline` (capability cards' skills and tools); `brand` (project cards, the case-study sidebar) | `rounded-chip`, `px-3 py-1.25`, a 1px edge, `text-tag` (13px, 14px from `xl`): both variants are the same size, about 30px tall (32 from `xl`). `outline`: `tag-border` edge, `foreground`; tool tags add a 16px logo at `gap-1.5`. `brand`: `bg-primary` under a `clear` edge, `text-primary-foreground` | `ui/Tag.tsx` |
 
 ### State tables
 
@@ -791,7 +791,7 @@ Icon buttons (`Button`'s `ghost` variant, `STATES.ghost` in `Button.tsx`:
 |---|---|---|---|---|
 | default | `clear` | `clear` | `on-icon-button` | none |
 | hover | `icon-button-border-hover` | `clear` | `on-icon-button-hover` | none |
-| pressed | `icon-button-border-pressed` | `surface` | `on-icon-button-pressed` | `--shadow-icon-pressed` |
+| pressed | `icon-button-border-pressed` | `card` | `on-icon-button-pressed` | `--shadow-icon-pressed` |
 
 `CloseButton` (`Button`'s `close` variant):
 
@@ -806,11 +806,11 @@ amethyst step is in [Component roles](#component-roles).
 
 ### Contact button arc
 
-`ContactButton`'s hover is a lit edge, not a fill. The pill has a `surface`
+`ContactButton`'s hover is a lit edge, not a fill. The pill has a `card`
 base, then four copies of `conic-gradient(from var(--ca), clear 249deg,
 brand 249.6deg)`: sharp, blurred, and both again rotated 180°, so the
 light shows on two opposite corners with a glow. A 1px inset
-(`rounded-control-inset`, `surface` → `background` top to bottom) covers the
+(`rounded-control-inset`, `card` → `background` top to bottom) covers the
 middle, leaving only the edge lit. On mouse enter the layers fade in and
 `--ca` turns from 62° to 224°, both over 0.3s `EASE_OUT`; mouse leave runs it
 back. Reduced motion skips both. The angle is written straight to the CSS
@@ -824,7 +824,7 @@ touch point that grows from 0.4× to 4× while fading from 35% to 0 over 0.3s
 
 - **Testimonial card** (`GlassCard grid`, `TestimonialsSection`): a 44px avatar (`size-11`,
   `rounded-full`, `img-outline`) beside the name (`text-testimonial-name`)
-  and role (`text-testimonial-role`, `text-secondary`) at `gap-3`, then the
+  and role (`text-testimonial-role`, `muted-foreground`) at `gap-3`, then the
   quote in `text-body-card`. Cards marked `wide` in `data/testimonials.ts`
   span the full row (`col-span-full`).
 - **Capability card** (`GlassCard grid`, `CapabilitiesSection`): a 40px icon (`size-10`) beside a
@@ -832,9 +832,9 @@ touch point that grows from 0.4× to 4× while fading from 35% to 0 over 0.3s
   `rounded-full`) fading left to right into `clear`. Each card has its own
   divider: Product Design and Skills `divider-light-1` → `divider-light-2`,
   Design Engineering `divider-deep-*`, Tools `divider-mid-*`. The description is
-  `text-body-card text-brand`.
+  `text-body-card text-primary`.
 - **Skill row**: a 52px label slot (`w-13`, `px-3 py-1.25`,
-  `text-skill-label text-brand`), then the tags at `gap-4`. The padding leaves
+  `text-skill-label text-primary`), then the tags at `gap-4`. The padding leaves
   28px for the label, so "Design" already runs past it into the gap. Keep
   labels to one short word, or widen the slot for anything longer.
 - **Contact detail row**: a `text-caption` label over the value
@@ -850,9 +850,9 @@ text; the notch geometry's `LBL_LEFT` matches), centred vertically. When
 the field is focused or filled it moves to the top edge and scales to 0.8
 (0.2s `EASE_OUT`). The SVG border leaves a notch for it from 10px (14 − 4)
 to 14 + label width × 0.8 + 4, so the gap clears the scaled label by 4px on
-each side. The label is `text-secondary` at rest, `brand` when focused and
-`error` when invalid. The border is `field-border` at rest,
-`field-border-focus` when focused, and `error` when invalid.
+each side. The label is `muted-foreground` at rest, `primary` when focused and
+`destructive` when invalid. The border is `field-border` at rest,
+`field-border-focus` when focused, and `destructive` when invalid.
 
 ---
 
@@ -874,6 +874,12 @@ variables use the code's token names, so a value has the same name in both:
   is the exception for now: the file still has the earlier striped one on its
   own `hero-bg-*` roles, and lacks `violet` and `hero-door-*`, until the door
   scene is ported.
+- **Older names:** the file's variables still have the names the code used
+  before it took the component library's: `surface` (now `card`),
+  `text-primary` (`foreground`), `text-secondary` (`muted-foreground`),
+  `brand` (`primary`), `brand-hover` (`primary-hover`), `on-brand`
+  (`primary-foreground`), `focus-ring` (`ring`), `error` (`destructive`), and
+  `hero-door-*` / `black-hole-*` (`scene-*`).
 - **File-only tokens:** a few things exist only in the file, and the Colours
   and Radius pages mark them: `contact-button-glow` (the Contact arc's glow,
   which CSS draws as a blurred copy of the arc), the documentation pages'
@@ -959,7 +965,7 @@ refuses arbitrary z-indexes and bare steps above 10.
 - **Reduced motion is first-class.** `MotionConfig reducedMotion="user"` plus
   `usePrefersReducedMotion` for imperative cases. Spinners, skeleton pulse, and
   WebGL RAF loops all branch on `prefers-reduced-motion` (static frame when set).
-- **Focus visibility.** `:focus-visible` → `focus-ring` outline,
+- **Focus visibility.** `:focus-visible` → `ring` outline,
   `--focus-ring-width` (2px) at `--focus-ring-offset` (3px).
   The ring follows the element's own `rounded-*` corners; elements with no radius
   (text links, ToC) get `radius-focus` (4px) from a `@layer base` rule. Keep that rule in the
@@ -972,7 +978,7 @@ refuses arbitrary z-indexes and bare steps above 10.
 - **Inputs deliberately suppress the native focus ring** (`outline: none` on
   `:focus-visible`) — focus is instead indicated by the animated SVG
   `NotchedBorder` *inside* `FloatingLabelInput.tsx` (`field-border` stroke,
-  `field-border-focus` on focus, `error` on invalid; animated with `EASE_OUT`
+  `field-border-focus` on focus, `destructive` on invalid; animated with `EASE_OUT`
   over 0.2s). Do not restore the native ring on inputs.
 - **Explicit `role="list"`** on `<ul>` with `list-style: none` — Safari+VoiceOver
   strips the implicit role, so it's re-declared on purpose (eslint scoped to allow
@@ -997,7 +1003,7 @@ container, and the release (canvas out, program and geometry freed, context
 lost). DPR is capped at 1.5 (`MAX_DPR`) by default; `HeroDoor` also caps its
 canvas at 1.9 million pixels and `BlackHole` at 1 million; `TestimonialsVeil` passes
 `dpr: 1` (expensive CPPN fragment). Colours come from the `tokens.ts` mirrors
-of their roles (`HERO_DOOR`, `BLACK_HOLE`, `CONTACT_BG`, `BACKGROUND`) →
+of their roles (`SCENE`, `CONTACT_BG`, `BACKGROUND`) →
 `hexToRgbNormalized` (`lib/color.ts`), since CSS vars can't reach shader uniforms.
 Resolution uniforms are in drawing-buffer pixels, the unit `gl_FragCoord` counts
 in: dividing by CSS pixels stretched `ContactBg` 1.5× on retina screens, and

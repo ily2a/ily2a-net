@@ -39,7 +39,7 @@ const VOCABULARY = new Map([
 ])
 
 // Read only by tokens.ts mirrors, for WebGL and metadata (tokens.test.ts).
-const MIRRORED = /^--color-(?:background|hero-door-\d+|black-hole-\d+|contact-bg-\d+)$/
+const MIRRORED = /^--color-(?:background|scene-\d+|contact-bg-\d+)$/
 
 const COLOR_ROLES = new Set(tokenNames(THEME, '--color-'))
 const RADIUS_ROLES = new Set(tokenNames(THEME, '--radius-'))
@@ -232,7 +232,7 @@ interface ClassCheck {
   /** Tailwind builds CSS for it, it's a globals.css class, or it's a broken token class. */
   isClass: boolean
   problem?: string
-  /** The tokens it reads, e.g. --color-surface. */
+  /** The tokens it reads, e.g. --color-card. */
   uses: string[]
 }
 const classChecks = new Map<string, ClassCheck>()

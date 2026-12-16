@@ -176,7 +176,7 @@ export default function SmoothCursor() {
           <AnimatePresence>
             {isHovering && (
               <m.span
-                className="text-cursor text-text-primary pointer-events-none select-none"
+                className="text-cursor text-foreground pointer-events-none select-none"
                 initial={{ opacity: 0, scale: CURSOR_LABEL_SCALE, filter: BLUR_SOFT }}
                 animate={{ opacity: 1, scale: 1,   filter: BLUR_CLEAR }}
                 exit={{    opacity: 0, scale: CURSOR_LABEL_SCALE, filter: BLUR_SOFT }}
