@@ -133,6 +133,13 @@ const HOVER_OUT: Transition = { ...INSTANT, out: true }
 const TAP_OUT: Transition = { ...SPRING_SNAP, out: true }
 // The edge a lifted button's hover brightens, by variant.
 const HOVER_EDGE: Partial<Record<ButtonVariant, string>> = { glass: 'var(--color-border-hover)' }
+// The fill a hover swaps in, by variant: one step along the ramp, under the
+// cursor glow. Motion puts the button's own fill back on leave.
+const HOVER_FILL: Partial<Record<ButtonVariant, string>> = {
+  brand:         'var(--color-brand-hover)',
+  dark:          'var(--color-spotlight-button-dark-hover)',
+  'back-to-top': 'var(--color-back-to-top-hover)',
+}
 
 // SpotlightLayer takes no props, so its element is constant: built once.
 const SPOTLIGHT = <SpotlightLayer />
@@ -207,12 +214,15 @@ export default function Button<C extends ElementType = typeof m.button>({
     if (typeof children === 'function') content = children({ state, color, transition })
   }
 
+  const fill = variant && HOVER_FILL[variant]
+  if (fill) defaults.whileHover = { backgroundColor: fill, transition: HOVER_OUT }
+
   if (press === 'scale') {
     defaults.whileTap = SCALE_TAP
     defaults.transition ??= SPRING_SNAP
   } else if (press === 'lift') {
     const edge = variant && HOVER_EDGE[variant]
-    defaults.whileHover = { ...HOVER_LIFT, ...(edge && { borderColor: edge }), transition: HOVER_OUT }
+    defaults.whileHover = { ...HOVER_LIFT, ...(edge && { borderColor: edge }), ...(fill && { backgroundColor: fill }), transition: HOVER_OUT }
   }
 
   const props: Record<string, unknown> = { ...defaults, ...rest }

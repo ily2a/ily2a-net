@@ -47,6 +47,7 @@
   --color-amethyst-500: #9c95b6;
   --color-amethyst-600: #8479a0;
   --color-amethyst-700: #6c6284;
+  --color-amethyst-800: #5a516c;
   --color-amethyst-900: #484257;
   --color-amethyst-950: #2e2937;
 
@@ -120,6 +121,7 @@
   --color-text-secondary:    var(--color-ink-400);
   --color-text-subtle:       var(--color-ink-600);
   --color-brand:             var(--color-amethyst-400);
+  --color-brand-hover:       var(--color-amethyst-300);  /* a brand fill under the mouse */
   --color-on-brand:          var(--color-amethyst-950);  /* text and icons on a brand fill */
   --color-brand-glow:        var(--color-amethyst-400-13); /* capability-card cursor glow */
   --color-brand-glow-strong: var(--color-amethyst-400-55); /* "Book a call" resting glow */
@@ -147,12 +149,14 @@
      stops are numbered in the order they're drawn. */
 
   /* SpotlightButton, dark variant (View all projects). The default
-     variant is brand + on-brand. */
-  --color-spotlight-button-dark:    var(--color-amethyst-700);
-  --color-on-spotlight-button-dark: var(--color-amethyst-100);
+     variant is brand + on-brand, brand-hover on hover. */
+  --color-spotlight-button-dark:       var(--color-amethyst-700);
+  --color-on-spotlight-button-dark:    var(--color-amethyst-100);
+  --color-spotlight-button-dark-hover: var(--color-amethyst-800); /* darker, not 600: the label keeps 6.3:1 */
   /* BackToTop */
-  --color-back-to-top:    var(--color-amethyst-900);
-  --color-on-back-to-top: var(--color-amethyst-100);
+  --color-back-to-top:       var(--color-amethyst-900);
+  --color-on-back-to-top:    var(--color-amethyst-100);
+  --color-back-to-top-hover: var(--color-amethyst-800);
   /* "Book a call" (BookingButton): fill top to bottom; its text is on-brand */
   --color-cta-1: var(--color-amethyst-100);
   --color-cta-2: var(--color-amethyst-400);

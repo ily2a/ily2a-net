@@ -136,8 +136,9 @@ only in the shader scenes (the hero's door, the black hole).
 | `amethyst-50`  | `#f6f6f9` | `amethyst-500` | `#9c95b6` |
 | `amethyst-100` | `#eeecf3` | `amethyst-600` | `#8479a0` |
 | `amethyst-200` | `#dedee8` | `amethyst-700` | `#6c6284` |
-| `amethyst-300` | `#cbc9da` | `amethyst-900` | `#484257` |
-| `amethyst-400` | `#b2adc7` | `amethyst-950` | `#2e2937` |
+| `amethyst-300` | `#cbc9da` | `amethyst-800` | `#5a516c` |
+| `amethyst-400` | `#b2adc7` | `amethyst-900` | `#484257` |
+| | | `amethyst-950` | `#2e2937` |
 
 | Ink (blue-grey neutrals) | Hex | Other | Value |
 |---|---|---|---|
@@ -167,6 +168,7 @@ Translucent steps are named `<colour>-<alpha %>`: `white-4`, `white-8`,
 | `text-secondary` | `ink-400` | Supporting copy |
 | `text-subtle` | `ink-600` | The third text tier; unused by the site today, kept for the design file's image placeholder |
 | `brand` | `amethyst-400` | Brand fills and accent text |
+| `brand-hover` | `amethyst-300` | A brand fill under the mouse (`Button`'s `brand` variant) |
 | `on-brand` | `amethyst-950` | Text and icons on a brand fill (filled CTA, project-card tags, sweep button) |
 | `brand-glow` | `amethyst-400-13` | Capability-card cursor glow |
 | `brand-glow-strong` | `amethyst-400-55` | "Book a call" resting glow (`--shadow-cta-glow`) |
@@ -187,8 +189,8 @@ Translucent steps are named `<colour>-<alpha %>`: `white-4`, `white-8`,
 
 | Component | Roles → primitive |
 |---|---|
-| `SpotlightButton` | default: `brand` + `on-brand`; dark: `spotlight-button-dark` → `700`, `on-spotlight-button-dark` → `100` |
-| `BackToTop` | `back-to-top` → `900`, `on-back-to-top` → `100` |
+| `SpotlightButton` | default: `brand` + `on-brand`, hover `brand-hover` → `300`; dark: `spotlight-button-dark` → `700`, `on-spotlight-button-dark` → `100`, hover `spotlight-button-dark-hover` → `800` (darker, not `600`, where the label drops to 3.4:1; `800` gives 6.3:1) |
+| `BackToTop` | `back-to-top` → `900`, `on-back-to-top` → `100`, hover `back-to-top-hover` → `800` |
 | "Book a call" | `cta-1` → `100` to `cta-2` → `400`, top to bottom; text `on-brand` |
 | `CloseButton` | rest `close-button` → `50`, `close-button-border` / `on-close-button` → `700`; hover `-hover` → `200` / `900`; pressed `-pressed` → `700` / `50` |
 | Icon buttons (social, navbar) | `on-icon-button` → `400`; hover `icon-button-border-hover` → `300`, `on-icon-button-hover` → `200`; pressed `icon-button-border-pressed` / `on-icon-button-pressed` → `50`; `icon-button-shade` → `950` (pressed inset shadow) |
@@ -643,6 +645,10 @@ Every button renders `Button` (`buttons/Button.tsx`), the one base: `size` and
   buttons, which press with a colour change.
 - **`spotlight`**: the cursor glow ([Cursor spotlight](#cursor-spotlight)):
   `SpotlightButton`, `BackToTop`.
+- **Hover fill**: `brand`, `dark` and `back-to-top` also change fill one step
+  on hover, under the glow (`HOVER_FILL` in `Button.tsx`: `brand-hover`,
+  `spotlight-button-dark-hover`, `back-to-top-hover`). Mouse or trackpad only,
+  instant in and out like the lift; the button's own fill returns on leave.
 - **States**: `ghost` and `close` run their own default / hover / pressed
   colours ([State tables](#state-tables)); the icon's colour comes back through
   a function child, `{({ color }) => …}`.
@@ -747,7 +753,7 @@ h-11`), `full` (`w-full h-11`, a centred label) and `icon` (`size-11`).
 
 | Component | States | Size | File |
 |---|---|---|---|
-| `SpotlightButton`, `HomeButton`, `ViewAllProjectsButton` | `default` / `dark` variant; cursor glow; press `scale 0.97` | `btn-pill` (44 tall, 16 each side) | `buttons/SpotlightButton.tsx` |
+| `SpotlightButton`, `HomeButton`, `ViewAllProjectsButton` | `default` / `dark` variant; hover fill (`brand-hover` / `spotlight-button-dark-hover`) under the cursor glow; press `scale 0.97` | `btn-pill` (44 tall, 16 each side) | `buttons/SpotlightButton.tsx` |
 | `BookingButton` (Book a call) | rest glow; hover lift; press drops the lift into the inset shadow | `btn-pill` | `booking/BookingButton.tsx` |
 | `TestimonialsButton` (Echoes about me) | rest; hover lift + `border-hover` edge; press drops the lift (touch: `scale 0.97`) | `btn-pill` | `buttons/TestimonialsButton.tsx` |
 | `.sweep-button` (Unlock case study) | rest; hover sweep; disabled at 50% while checking, after success or when rate-limited | `btn-pill`, full width | `auth/PasswordGate.tsx` |
@@ -757,7 +763,7 @@ h-11`), `full` (`w-full h-11`, a centred label) and `icon` (`size-11`).
 | `SocialLinkButton` | icon-button table | `size-11`; 24px glyphs, Hugeicons Pro Duotone Rounded (linkedin-02, github, new-twitter); the GitHub glyph nudged 2px left and 1px down so the cat sits in the centre | `buttons/SocialLinkButton.tsx` |
 | `CopyEmailButton` ("Email me", beside Book a call) | frosted pill, label then a copy glyph (Hugeicons Pro Duotone Rounded copy-01: a 0.4 faded square behind a 1.5 stroke). Hover lift + `border-hover` edge; a press drops the lift with a mouse and scales to 0.97 on touch, at `SPRING_SNAP` (like "Echoes about me"). A press copies the address (no `mailto:`; `execCommand` fallback); the label rolls to "Copied" over `CONFIRM_LABEL` (0.6s `EASE_OUT_SOFT`; y 12 → 0, blur 4px), the copy glyph erases along its outline (`STROKE_ERASE`) and a `text-primary` tick-02, zoomed a third so it's as wide as the copy glyph, draws on (`STROKE_DRAW`); the other way round on reset, a `brand` edge fades in over `CONFIRM_SWAP` (0.45s `EASE_OUT`), and a 2px ring scales 7px out over `CONFIRM_RING` (0.9s); a polite status confirms. Back after 1.2s. Clipboard blocked both ways: `error` edge, ring and alert-02 glyph (drawn on the same way), and the label shows the address until the next press (no timer: on a phone it can't be selected, so a 2s flash would lose it). Reduced motion: crossfades only, no erase or draw, no ring | `btn-pill`, `gap-2`, 20px glyph; label and glyph centred, full width below `desk` | `buttons/CopyEmailButton.tsx` |
 | `CloseButton` | close table | `size-11`, `border-2`, 20px glyph (Hugeicons Pro Solid Standard cancel-01) | `buttons/CloseButton.tsx` |
-| `BackToTop` | hidden until 400px of scroll; cursor glow; press `scale 0.97` | `size-11` (44) icon-only; `lg:btn-pill` with label | `buttons/BackToTop.tsx` |
+| `BackToTop` | hidden until 400px of scroll; hover fill (`back-to-top-hover`) under the cursor glow; press `scale 0.97` | `size-11` (44) icon-only; `lg:btn-pill` with label | `buttons/BackToTop.tsx` |
 | `Logo` | default / hover / pressed SVGs, 80ms crossfade | `w-16 h-8` (64×32) | `nav/Logo.tsx` |
 | `Navbar` (`GlassBar`) | the section in view is current | `w-118` (472) × `h-16` (64); compact `w-floating` (100vw − 32) up to `max-w-110` (440); `px-6 py-2`, `gap-4` | `nav/Navbar.tsx` |
 | ToC item | default `text-secondary`, `glass-border` rule; hover `text-primary`, `border-hover` rule; current `text-primary`, `brand` rule | `py-1.25`, `pl-3` (h2) / `pl-6` (h3), `border-l` | `nav/TableOfContents.tsx` |
