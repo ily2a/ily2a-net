@@ -1,9 +1,9 @@
 import { Renderer, Program, Mesh, Triangle, type OGLRenderingContext, type RendererOptions } from 'ogl'
 
-// The GL plumbing every WebGL background but the hero's shares (ContactBg,
-// TestimonialsVeil, NotFoundPasswordBg; HeroDoor uses async-shader.ts): an ogl renderer, one full-screen
-// triangle drawn with the background's shader, its canvas in the container,
-// and the teardown. Each background keeps its own uniforms, resize and frame
+// The GL plumbing the lighter WebGL backgrounds share (ContactBg,
+// TestimonialsVeil; the scenes use async-shader.ts): an ogl renderer, one
+// full-screen triangle drawn with the background's shader, its canvas in the
+// container, and the teardown. Each background keeps its own uniforms, resize and frame
 // logic; useWebGLBackground runs the lifecycle (pausing, reduced motion,
 // context loss).
 

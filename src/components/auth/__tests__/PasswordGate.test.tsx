@@ -27,7 +27,7 @@ vi.mock('motion/react', () => ({
 
 // The WebGL background isn't under test; the gate's own nav stands in as a
 // link that must stay reachable.
-vi.mock('@/components/backgrounds/NotFoundPasswordBg', () => ({ default: () => null }))
+vi.mock('@/components/backgrounds/BlackHole', () => ({ default: () => null }))
 vi.mock('@/components/nav/FloatingNav', () => ({
   default: () => React.createElement('nav', null, React.createElement('a', { href: '/' }, 'Home')),
 }))

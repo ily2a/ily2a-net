@@ -16,28 +16,38 @@ export interface WebGLBackgroundContext {
   isContextLost: () => boolean
   // Draw one animated frame; t = requestAnimationFrame timestamp (ms).
   render: (t: number) => void
-  // Draw one still frame (reduced motion).
+  // Draw one still frame (reduced motion, or isTooSlow).
   renderStatic: () => void
   // Handle a container resize.
   resize: () => void
   // Tear down GL state and remove the canvas.
   dispose: () => void
   // Optional — cap the loop's frame rate. Ambient backgrounds gain nothing from
-  // 120/144 Hz; omit it for pointer-driven effects that should track the display.
+  // 120/144 Hz: 60. A pointer-driven one takes 90, which (with the loop's 10%
+  // slack) draws every other frame at 120 and 144 Hz and all of them at 60 Hz;
+  // 60 there would give 48 fps at 144 Hz.
   maxFps?: number
+  // Optional — this machine can't keep up. Asked before the loop starts and
+  // after each frame; once true, the loop stops and the still frame is drawn,
+  // as under reduced motion.
+  isTooSlow?: () => boolean
+  // Optional — the loop stopped: the time until the next render isn't a frame.
+  onPause?: () => void
 }
 
 type WebGLBackgroundSetup = (container: HTMLElement) => WebGLBackgroundContext
 
 // Shared lifecycle for the WebGL backgrounds. Owns the parts that were
-// duplicated (and drifting) across HeroDoor / ContactBg / TestimonialsVeil /
-// NotFoundPasswordBg:
+// duplicated (and drifting) across SceneBackground (HeroDoor, BlackHole) /
+// ContactBg / TestimonialsVeil:
 //   - pause the RAF loop when the container is scrolled off-screen
 //     (IntersectionObserver), when the tab is hidden (visibilitychange), or when
 //     a blocking modal covers the canvas (modal store — IntersectionObserver
 //     does not fire for occluded-but-on-screen elements);
 //   - respect reduced motion: render one static frame, never start the loop,
 //     and react if the OS setting is toggled mid-session;
+//   - hold that same still frame when the background says the machine is too
+//     slow to animate it (isTooSlow);
 //   - cap wasted work: don't start the loop for a background that mounts
 //     off-screen (guessed synchronously from the rect, refined by the observer);
 //   - stop the loop cleanly on GL context loss and rebuild on restore;
@@ -65,7 +75,8 @@ export function useWebGLBackground(
     const mq = window.matchMedia(REDUCED_MOTION_QUERY)
     let reduced = mq.matches
 
-    const canRun = () => isVisible && tabVisible && !modalOpen && !reduced
+    const isStill = () => reduced || (ctx?.isTooSlow?.() ?? false)
+    const canRun = () => isVisible && tabVisible && !modalOpen && !isStill()
 
     let lastFrame = 0
     const loop = (t: number) => {
@@ -75,8 +86,14 @@ export function useWebGLBackground(
       if (ctx.maxFps && t - lastFrame < (1000 / ctx.maxFps) * 0.9) return
       lastFrame = t
       ctx.render(t)
+      if (isStill()) { stop(); paintStatic() }
     }
-    const stop = () => { if (raf) { cancelAnimationFrame(raf); raf = 0 } }
+    const stop = () => {
+      if (!raf) return
+      cancelAnimationFrame(raf)
+      raf = 0
+      ctx?.onPause?.()
+    }
     const start = () => { if (!raf && ctx && canRun()) raf = requestAnimationFrame(loop) }
     const sync = () => { if (canRun()) start(); else stop() }
 
@@ -103,11 +120,11 @@ export function useWebGLBackground(
       }
       ctx.resize()
 
-      // A real resize clears the drawing buffer. Under reduced motion no loop
+      // A real resize clears the drawing buffer. While it holds still no loop
       // redraws it, so repaint the still frame or the background stays blank.
       ro = new ResizeObserver(() => {
         ctx?.resize()
-        if (reduced) paintStatic()
+        if (isStill()) paintStatic()
       })
       ro.observe(container)
 
@@ -121,7 +138,7 @@ export function useWebGLBackground(
       onContextRestored = () => {
         teardownGl()
         if (!buildGl()) return
-        if (reduced) paintStatic()
+        if (isStill()) paintStatic()
         else sync()
       }
       ctx.canvas.addEventListener('webglcontextlost', onContextLost)
@@ -165,7 +182,7 @@ export function useWebGLBackground(
     mq.addEventListener('change', onReducedChange)
 
     // Initial paint.
-    if (reduced) paintStatic()
+    if (isStill()) paintStatic()
     else sync()
 
     return () => {

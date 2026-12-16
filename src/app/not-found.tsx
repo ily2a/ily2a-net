@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import NotFoundPasswordBg from '@/components/backgrounds/NotFoundPasswordBg'
+import BlackHole from '@/components/backgrounds/BlackHole'
 import { MessagePage } from '@/components/errors/MessagePage'
 import { SITE_NAME } from '@/constants/site'
 import { TextLink } from '@/components/ui/TextLink'
@@ -15,7 +15,7 @@ export default function NotFound() {
   return (
     <MessagePage
       title={<>This page faded into the digital ether.<br />Hit the homepage and keep exploring.</>}
-      background={<NotFoundPasswordBg />}
+      background={<BlackHole />}
     >
       <TextLink as={Link} href="/" variant="action">
         Back home

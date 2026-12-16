@@ -4,7 +4,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { m, AnimatePresence } from 'motion/react'
 import { GATE_EXIT, GATE_HOLD_MS, GATE_RISE, GATE_SHAKE, GATE_SWAP, GATE_SWAP_SCALE, GATE_TICK, GATE_TICK_SCALE, INSTANT, SHAKE_X, SHIFT_20, SPRING_POP } from '@/constants/animations'
 import { useInertOthers } from '@/hooks/useInertOthers'
-import NotFoundPasswordBg from '@/components/backgrounds/NotFoundPasswordBg'
+import BlackHole from '@/components/backgrounds/BlackHole'
 import FloatingNav from '@/components/nav/FloatingNav'
 import SilentErrorBoundary from '@/components/errors/SilentErrorBoundary'
 import { FloatingLabelInput } from '@/components/auth/FloatingLabelInput'
@@ -77,10 +77,11 @@ export default function PasswordGate() {
           exit={{ opacity: 0, transition: GATE_EXIT }}
           className="fixed inset-0 z-gate overflow-hidden bg-background"
         >
-          <NotFoundPasswordBg />
+          <BlackHole />
           <SilentErrorBoundary><FloatingNav /></SilentErrorBoundary>
 
           <m.div
+            data-hero-text
             initial={{ opacity: 0, y: SHIFT_20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={GATE_RISE}

@@ -47,7 +47,6 @@
   --color-amethyst-500: #9c95b6;
   --color-amethyst-600: #8479a0;
   --color-amethyst-700: #6c6284;
-  --color-amethyst-800: #5a516c;
   --color-amethyst-900: #484257;
   --color-amethyst-950: #2e2937;
 
@@ -224,9 +223,13 @@
   --color-contact-bg-1:  var(--color-amethyst-950);
   --color-contact-bg-2:  var(--color-amethyst-600);
   --color-contact-bg-3:  var(--color-amethyst-400);
-  --color-notfound-bg-1: var(--color-amethyst-400);
-  --color-notfound-bg-2: var(--color-amethyst-600);
-  --color-notfound-bg-3: var(--color-amethyst-800);
+  --color-black-hole-1:  var(--color-ink-950);
+  --color-black-hole-2:  var(--color-amethyst-950);
+  --color-black-hole-3:  var(--color-amethyst-700);
+  --color-black-hole-4:  var(--color-violet);
+  --color-black-hole-5:  var(--color-amethyst-400);
+  --color-black-hole-6:  var(--color-ink-400);
+  --color-black-hole-7:  var(--color-amethyst-50);
   --color-veil-1:        var(--color-amethyst-950);
   --color-veil-2:        var(--color-amethyst-700);
   --color-veil-3:        var(--color-amethyst-900);

@@ -127,7 +127,7 @@ mirrors equal to the CSS.
 ## Color
 
 Dark theme only. Amethyst is the single brand hue; the logo's violet appears
-only in the hero's door scene.
+only in the shader scenes (the hero's door, the black hole).
 
 ### Primitives
 
@@ -136,9 +136,8 @@ only in the hero's door scene.
 | `amethyst-50`  | `#f6f6f9` | `amethyst-500` | `#9c95b6` |
 | `amethyst-100` | `#eeecf3` | `amethyst-600` | `#8479a0` |
 | `amethyst-200` | `#dedee8` | `amethyst-700` | `#6c6284` |
-| `amethyst-300` | `#cbc9da` | `amethyst-800` | `#5a516c` |
-| `amethyst-400` | `#b2adc7` | `amethyst-900` | `#484257` |
-|                |           | `amethyst-950` | `#2e2937` |
+| `amethyst-300` | `#cbc9da` | `amethyst-900` | `#484257` |
+| `amethyst-400` | `#b2adc7` | `amethyst-950` | `#2e2937` |
 
 | Ink (blue-grey neutrals) | Hex | Other | Value |
 |---|---|---|---|
@@ -202,7 +201,7 @@ Translucent steps are named `<colour>-<alpha %>`: `white-4`, `white-8`,
 | GitHub hover card (hero) | `contribution-0…4` → `white-8`, `600`, `400`, `200`, `50` (none to busiest) |
 | Library card (hero) | `blueprint` → `amethyst-400-50` (dashed outlines), `blueprint-track` → `white-8` (switch and slider tracks); the rest is `brand` / `on-brand` / `text-primary` |
 | Capability dividers | `divider-light-1/2` → `400` / `700` (Product Design, Skills); `divider-mid-1/2` → `500` / `900` (Tools); `divider-deep-1/2` → `600` / `900` (Design Engineering) |
-| WebGL backgrounds | `hero-door-1…7` → `ink-950`, `950`, `700`, `violet`, `400`, `ink-400`, `50`; `contact-bg-1…3` → `950`, `600`, `400`; `notfound-bg-1…3` → `400`, `600`, `800`; `veil-1…3` → `950`, `700`, `900` |
+| WebGL backgrounds | `hero-door-1…7` → `ink-950`, `950`, `700`, `violet`, `400`, `ink-400`, `50`; `contact-bg-1…3` → `950`, `600`, `400`; `black-hole-1…7` → the same seven as the door; `veil-1…3` → `950`, `700`, `900` |
 
 The sweep button paints its five stops left to right at 0 / 20 / 40 / 70 /
 100%, mirrored back out to `sweep-button-1` at 200%, at
@@ -395,7 +394,7 @@ Tailwind's default `sm` and `2xl` are switched off (`initial` in `@theme`), so
 Mirrored in `tokens.ts`, for what CSS can't reach: the primitive ramps
 `AMETHYST`, `INK` and `VIOLET` (in full, but components never import them), and the
 semantic `BACKGROUND` (metadata and manifest), `HERO_DOOR` / `CONTACT_BG` /
-`NOTFOUND_BG` (the WebGL backgrounds' stops), `RADII` (`CHIP` and `FIELD`
+`BLACK_HOLE` (the WebGL backgrounds' stops), `RADII` (`CHIP` and `FIELD`
 for Motion and SVG geometry, plus `FULL`, a number standing in for the `full`
 keyword so Motion can animate it) and every `--breakpoint-*` (`BREAKPOINTS`;
 all six are read in JS: navbar, booking modal, image `sizes`, live demos).
@@ -864,7 +863,7 @@ variables use the code's token names, so a value has the same name in both:
 - **Backgrounds:** the four WebGL backgrounds are the site's shaders, ported to
   Pencil shader fills, so they animate in the file too. Their colour uniforms
   are bound to the same roles the site feeds them (`contact-bg-*`,
-  `notfound-bg-*`, `veil-*`, `background`); the hex defaults in the shader
+  `black-hole-*`, `veil-*`, `background`); the hex defaults in the shader
   files are only fallbacks ([WebGL Backgrounds](#webgl-backgrounds)). The hero
   is the exception for now: the file still has the earlier striped one on its
   own `hero-bg-*` roles, and lacks `violet` and `hero-door-*`, until the door
@@ -920,7 +919,7 @@ refuses arbitrary z-indexes and bare steps above 10.
 
 | Layer | z | Where |
 |---|---|---|
-| Background behind page content | `-z-10` | `NotFoundPasswordBg`. Its parent must be a stacking context (`MessagePage` adds `isolate` to its `<main>` when given a `background`, as the 404 is; the gate has its own `z-gate`), or the body background paints over it |
+| Background behind page content | `-z-10` | `BlackHole`. Its parent must be a stacking context (`MessagePage` adds `isolate` to its `<main>` when given a `background`, as the 404 is; the gate has its own `z-gate`), or the body background paints over it |
 | In-flow stacking inside a component | `z-1`–`z-10` | text over spotlights, card overlays |
 | Floating nav, Back to top, hover card | `z-float` (50) | `FloatingNav`, `BackToTop`, the hero's preview cards (portalled to `body`) |
 | Password gate | `z-gate` (200) | `PasswordGate` |
@@ -982,17 +981,17 @@ refuses arbitrary z-indexes and bare steps above 10.
 
 WebGL shader backgrounds (`HeroDoor`, `ContactBg` inside the contact card,
 `TestimonialsVeil` via lazy `TestimonialsBg` — full strength behind Testimonials,
-`opacity-35` behind the Contact section — and `NotFoundPasswordBg`) share
+`opacity-35` behind the Contact section — and `BlackHole`, behind the 404 and the password gate) share
 `useWebGLBackground`: pauses
 RAF when off-screen, tab-hidden, or modal-occluded (via the framework-agnostic
-`modal-store`); honors reduced motion; rebuilds on GL context loss. All
-but `HeroDoor` build their GL with `createShaderCanvas` (`lib/shader-canvas.ts`): the ogl
+`modal-store`); honors reduced motion; rebuilds on GL context loss. `ContactBg`
+and `TestimonialsVeil` build their GL with `createShaderCanvas` (`lib/shader-canvas.ts`): the ogl
 renderer, one full-screen triangle with its shader, the canvas in the
 container, and the release (canvas out, program and geometry freed, context
 lost). DPR is capped at 1.5 (`MAX_DPR`) by default; `HeroDoor` also caps its
-canvas at 1.9 million pixels; `TestimonialsVeil` passes
+canvas at 1.9 million pixels and `BlackHole` at 1 million; `TestimonialsVeil` passes
 `dpr: 1` (expensive CPPN fragment). Colours come from the `tokens.ts` mirrors
-of their roles (`HERO_DOOR`, `CONTACT_BG`, `NOTFOUND_BG`, `BACKGROUND`) →
+of their roles (`HERO_DOOR`, `BLACK_HOLE`, `CONTACT_BG`, `BACKGROUND`) →
 `hexToRgbNormalized` (`lib/color.ts`), since CSS vars can't reach shader uniforms.
 Resolution uniforms are in drawing-buffer pixels, the unit `gl_FragCoord` counts
 in: dividing by CSS pixels stretched `ContactBg` 1.5× on retina screens, and
@@ -1002,9 +1001,16 @@ horizon, its light running over the ground. The door places itself from the
 `data-hero-text` column: beside the text or under it, whichever lets it
 stand taller. Its shader (`hero-door-shader.ts`) takes over a second to compile
 on a first visit, so it runs on `createAsyncShader` (`lib/async-shader.ts`)
-instead of ogl: it never asks about the program until the browser says it has
-compiled, so the page stays usable meanwhile.
-Hero shows a CSS gradient placeholder until the first frame, then crossfades —
+instead of ogl, through `SceneBackground`, which the black hole shares: it never asks about the program until the browser says it has
+compiled, so the page stays usable meanwhile. The canvas joins the page only
+once its first frame is done, which a fence reports without waiting.
+The black hole, from the component library, stands right of the words, or under
+them when there's less than 150px there, and dims behind them.
+Both draw at most every other frame on 120 and 144 Hz screens
+(`maxFps: 90`; the other backgrounds take 60). With no graphics card (the
+renderer's name says so), or after 8 frames in a row over 120ms, they hold still,
+fully open, like under reduced motion.
+Hero shows a CSS gradient placeholder (the black hole, the page background) until the first frame, then crossfades —
 no late pop-in, and a graceful fallback if WebGL never paints.
 Without WebGL (hardware acceleration off, a blocklisted GPU, a VM) `setup`
 throws; the hook catches it and leaves that background empty, so the section

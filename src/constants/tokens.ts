@@ -19,7 +19,6 @@ export const AMETHYST = {
   500: '#9c95b6',
   600: '#8479a0',
   700: '#6c6284',
-  800: '#5a516c',
   900: '#484257',
   950: '#2e2937',
 } as const
@@ -41,12 +40,14 @@ export const VIOLET = '#7b59d7'
 export const BACKGROUND = INK[950]
 
 // The WebGL backgrounds' colour stops, in drawing order: --color-hero-door-1…7,
-// --color-contact-bg-1…3 and --color-notfound-bg-1…3. The shaders take hex.
+// --color-contact-bg-1…3 and --color-black-hole-1…7. The shaders take hex.
 export const HERO_DOOR = [
   INK[950], AMETHYST[950], AMETHYST[700], VIOLET, AMETHYST[400], INK[400], AMETHYST[50],
 ] as const
 export const CONTACT_BG = [AMETHYST[950], AMETHYST[600], AMETHYST[400]] as const
-export const NOTFOUND_BG = [AMETHYST[400], AMETHYST[600], AMETHYST[800]] as const
+export const BLACK_HOLE = [
+  INK[950], AMETHYST[950], AMETHYST[700], VIOLET, AMETHYST[400], INK[400], AMETHYST[50],
+] as const
 
 // ─── Radius roles (px) ───────────────────────────────────────────
 // For geometry worked out in JS. The demo phone's --radius-device* scale with
