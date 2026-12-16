@@ -13,6 +13,7 @@
     "typecheck": "node node_modules/@typescript/native/bin/tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "drift": "vitest run src/constants/__tests__/drift.test.ts",
     "a11y": "axe http://localhost:3000 --tags wcag2a,wcag2aa,wcag21aa,wcag22aa --exit"
   },
   "dependencies": {

@@ -78,6 +78,7 @@ npm run lint        # Run ESLint
 npm run typecheck   # Type-check with TypeScript 7 native (`@typescript/native`)
 npm test            # Run Vitest once
 npm run test:watch  # Run Vitest in watch mode
+npm run drift       # Compare the tokens with the component library's (needs its folder beside this one)
 npm run a11y        # Run @axe-core/cli (`axe`) against http://localhost:3000 (WCAG 2.0/2.1/2.2 AA)
 ```
 

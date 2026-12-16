@@ -120,7 +120,9 @@ a primitive or raw colour in a component, a class that names no token, a
 raw Motion timing or blur outside `animations.ts`, an
 unused token or primitive, a primitive whose name doesn't match its value, and
 a variable the built stylesheet leaves out. `tokens.test.ts` keeps the JS
-mirrors equal to the CSS.
+mirrors equal to the CSS. `drift.test.ts` (`npm run drift`) compares the shared
+tokens and type classes with the component library's, when its folder is beside
+this one; the library runs the same check.
 
 ---
 
