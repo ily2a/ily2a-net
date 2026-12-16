@@ -47,9 +47,8 @@ export const POPOVER_OUT      = { duration: 0.12, ease: EASE_OUT }
 export const COUNT_UP         = { duration: 0.8,  ease: EASE_OUT }
 export const CELL_POP         = { duration: 0.25, ease: EASE_OUT }
 export const CELL_WAVE        = { start: 0.1, span: 0.5 }
-// Hero background: fades up to its resting opacity; the gradient placeholder
-// gives way once the canvas draws its first frame.
-export const HERO_BG_FADE     = { duration: 0.5,  ease: EASE_OUT }
+// Hero background: the gradient placeholder gives way once the canvas draws
+// its first frame.
 export const HERO_BG_REVEAL   = { duration: 0.24, ease: EASE_OUT }
 // Live demos: the phone fading into full screen; the frame after a device switch.
 export const FULLSCREEN_FADE  = { duration: 0.2,  ease: EASE_OUT }
@@ -91,7 +90,6 @@ export const RIPPLE_TO   = { scale: 4,   opacity: 0 }
 
 // ─── Motion opacities, named by job ───────────────────────────
 export const LINK_HOVER_OPACITY   = 0.75 // a text link's label under the pointer
-export const HERO_BG_OPACITY      = 0.5  // the hero canvas at rest
 export const CONFIRM_RING_OPACITY = 0.7  // the "Copied" ring as it starts to run out
 
 // ─── Motion blur (filter keyframes; px, since Motion interpolates the string) ──

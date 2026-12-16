@@ -3,7 +3,7 @@
 // metadata strings, and SVG or Motion geometry. Everywhere else, use the
 // semantic classes and var(--…) names.
 //
-// Two layers, like the CSS. AMETHYST and INK are primitives: raw values,
+// Two layers, like the CSS. AMETHYST, INK and VIOLET are primitives: raw values,
 // mirrored in full. Everything else here is a semantic token built from them.
 // Components import only the semantic tokens.
 // src/constants/__tests__/tokens.test.ts fails on any drift from the CSS, and
@@ -33,13 +33,18 @@ export const INK = {
   950: '#0d1012',
 } as const
 
+// The logo's violet
+export const VIOLET = '#7b59d7'
+
 // ─── Colour roles ────────────────────────────────────────────────
 // --color-background: the browser theme colour and the web manifest
 export const BACKGROUND = INK[950]
 
-// The WebGL backgrounds' colour stops, in drawing order: --color-hero-bg-1…4,
+// The WebGL backgrounds' colour stops, in drawing order: --color-hero-door-1…7,
 // --color-contact-bg-1…3 and --color-notfound-bg-1…3. The shaders take hex.
-export const HERO_BG = [AMETHYST[950], AMETHYST[700], AMETHYST[400], AMETHYST[300]] as const
+export const HERO_DOOR = [
+  INK[950], AMETHYST[950], AMETHYST[700], VIOLET, AMETHYST[400], INK[400], AMETHYST[50],
+] as const
 export const CONTACT_BG = [AMETHYST[950], AMETHYST[600], AMETHYST[400]] as const
 export const NOTFOUND_BG = [AMETHYST[400], AMETHYST[600], AMETHYST[800]] as const
 

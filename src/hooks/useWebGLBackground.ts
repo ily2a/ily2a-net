@@ -29,8 +29,8 @@ export interface WebGLBackgroundContext {
 
 type WebGLBackgroundSetup = (container: HTMLElement) => WebGLBackgroundContext
 
-// Shared lifecycle for the ogl WebGL backgrounds. Owns the parts that were
-// duplicated (and drifting) across HeroBg / ContactBg / TestimonialsVeil /
+// Shared lifecycle for the WebGL backgrounds. Owns the parts that were
+// duplicated (and drifting) across HeroDoor / ContactBg / TestimonialsVeil /
 // NotFoundPasswordBg:
 //   - pause the RAF loop when the container is scrolled off-screen
 //     (IntersectionObserver), when the tab is hidden (visibilitychange), or when
@@ -92,7 +92,7 @@ export function useWebGLBackground(
     // renderer. Uncaught, that error reached the nearest error boundary: the
     // contact section's dropped the whole section, Book a call and email
     // included, and the hero and testimonials have none, so it took the page to
-    // app/error.tsx. Now the background just stays empty (HeroBg keeps its CSS
+    // app/error.tsx. Now the background just stays empty (HeroDoor keeps its CSS
     // placeholder, TestimonialsBg its gradient layers).
     const buildGl = (): boolean => {
       try {

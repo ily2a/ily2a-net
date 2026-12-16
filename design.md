@@ -126,7 +126,8 @@ mirrors equal to the CSS.
 
 ## Color
 
-Dark theme only. Amethyst is the single brand hue.
+Dark theme only. Amethyst is the single brand hue; the logo's violet appears
+only in the hero's door scene.
 
 ### Primitives
 
@@ -144,7 +145,7 @@ Dark theme only. Amethyst is the single brand hue.
 | `ink-50`  | `#f3f5f6` | `red` | `#ff2244` |
 | `ink-400` | `#95abba` | `green` | `#4ade80` |
 | `ink-600` | `#5a6874` | `black` | `#000000` |
-| `ink-900` | `#151a1e` | | |
+| `ink-900` | `#151a1e` | `violet` (the logo's) | `#7b59d7` |
 | `ink-925` | `#121619` | | |
 | `ink-950` | `#0d1012` | | |
 
@@ -200,7 +201,7 @@ Translucent steps are named `<colour>-<alpha %>`: `white-4`, `white-8`,
 | Small parts | `tag-border`, `spinner-track`, `browser-dot` → `ink-600`; `switch-thumb` → `white-8` |
 | GitHub hover card (hero) | `contribution-0…4` → `white-8`, `600`, `400`, `200`, `50` (none to busiest) |
 | Capability dividers | `divider-light-1/2` → `400` / `700` (Product Design, Skills); `divider-mid-1/2` → `500` / `900` (Tools); `divider-deep-1/2` → `600` / `900` (Design Engineering) |
-| WebGL backgrounds | `hero-bg-1…4` → `950`, `700`, `400`, `300`; `contact-bg-1…3` → `950`, `600`, `400`; `notfound-bg-1…3` → `400`, `600`, `800`; `veil-1…3` → `950`, `700`, `900` |
+| WebGL backgrounds | `hero-door-1…7` → `ink-950`, `950`, `700`, `violet`, `400`, `ink-400`, `50`; `contact-bg-1…3` → `950`, `600`, `400`; `notfound-bg-1…3` → `400`, `600`, `800`; `veil-1…3` → `950`, `700`, `900` |
 
 The sweep button paints its five stops left to right at 0 / 20 / 40 / 70 /
 100%, mirrored back out to `sweep-button-1` at 200%, at
@@ -391,8 +392,8 @@ Tailwind's default `sm` and `2xl` are switched off (`initial` in `@theme`), so
 | `xl` | 1440px | Widest step |
 
 Mirrored in `tokens.ts`, for what CSS can't reach: the primitive ramps
-`AMETHYST` and `INK` (in full, but components never import them), and the
-semantic `BACKGROUND` (metadata and manifest), `HERO_BG` / `CONTACT_BG` /
+`AMETHYST`, `INK` and `VIOLET` (in full, but components never import them), and the
+semantic `BACKGROUND` (metadata and manifest), `HERO_DOOR` / `CONTACT_BG` /
 `NOTFOUND_BG` (the WebGL backgrounds' stops), `RADII` (`CHIP` and `FIELD`
 for Motion and SVG geometry, plus `FULL`, a number standing in for the `full`
 keyword so Motion can animate it) and every `--breakpoint-*` (`BREAKPOINTS`;
@@ -578,7 +579,7 @@ equal) and `--transition-duration-sweep` / `-sweep-label` / `-logo`, used as
   ripple), `HOVER_FADE` 0.2s / `HOVER_RISE` 0.2s from 0.1s /
   `HOVER_IMAGE_FADE` 0.3s (project card hover), `POPOVER_IN` 0.2s /
   `POPOVER_OUT` 0.12s (GitHub card), `COUNT_UP` 0.8s and `CELL_POP` 0.25s with
-  `CELL_WAVE` (first cell at 0.1s, the rest over 0.5s), `HERO_BG_FADE` 0.5s /
+  `CELL_WAVE` (first cell at 0.1s, the rest over 0.5s),
   `HERO_BG_REVEAL` 0.24s, `FULLSCREEN_FADE` 0.2s / `DEVICE_SWITCH` 0.35s
   (live demos).
 - **Password gate**: `GATE_SHAKE` 0.5s (wrong password), `GATE_TICK` 0.4s
@@ -597,7 +598,7 @@ equal) and `--transition-duration-sweep` / `-sweep-label` / `-logo`, used as
   `CELL_SCALE` 0.6, `FIELD_LABEL_SCALE` 0.8 (the notch measures it too),
   `GATE_TICK_SCALE` 0.5, `GATE_SWAP_SCALE` 0.8, and the Contact ripple's
   `RIPPLE_FROM` / `RIPPLE_TO`.
-- **Opacities** too: `LINK_HOVER_OPACITY` 0.75, `HERO_BG_OPACITY` 0.5,
+- **Opacities** too: `LINK_HOVER_OPACITY` 0.75,
   `CONFIRM_RING_OPACITY` 0.7.
 - **Motion blur**: `BLUR_SOFT` 4px (the "Copied" label roll, the cursor tag),
   `BLUR_REVEAL` 6px (a TextReveal word), `BLUR_CLEAR` 0px. Kept as px strings,
@@ -855,9 +856,12 @@ variables use the code's token names, so a value has the same name in both:
   See-through stops use `clear`.
 - **Backgrounds:** the four WebGL backgrounds are the site's shaders, ported to
   Pencil shader fills, so they animate in the file too. Their colour uniforms
-  are bound to the same roles the site feeds them (`hero-bg-*`, `contact-bg-*`,
+  are bound to the same roles the site feeds them (`contact-bg-*`,
   `notfound-bg-*`, `veil-*`, `background`); the hex defaults in the shader
-  files are only fallbacks ([WebGL Backgrounds](#webgl-backgrounds)).
+  files are only fallbacks ([WebGL Backgrounds](#webgl-backgrounds)). The hero
+  is the exception for now: the file still has the earlier striped one on its
+  own `hero-bg-*` roles, and lacks `violet` and `hero-door-*`, until the door
+  scene is ported.
 - **File-only tokens:** a few things exist only in the file, and the Colours
   and Radius pages mark them: `contact-button-glow` (the Contact arc's glow,
   which CSS draws as a blurred copy of the arc), the documentation pages'
@@ -969,22 +973,30 @@ refuses arbitrary z-indexes and bare steps above 10.
 
 ## WebGL Backgrounds
 
-OGL-driven shader backgrounds (`HeroBg`, `ContactBg` inside the contact card,
+WebGL shader backgrounds (`HeroDoor`, `ContactBg` inside the contact card,
 `TestimonialsVeil` via lazy `TestimonialsBg` — full strength behind Testimonials,
 `opacity-35` behind the Contact section — and `NotFoundPasswordBg`) share
 `useWebGLBackground`: pauses
 RAF when off-screen, tab-hidden, or modal-occluded (via the framework-agnostic
 `modal-store`); honors reduced motion; rebuilds on GL context loss. Each
-builds its GL with `createShaderCanvas` (`lib/shader-canvas.ts`): the ogl
+but `HeroDoor` builds its GL with `createShaderCanvas` (`lib/shader-canvas.ts`): the ogl
 renderer, one full-screen triangle with its shader, the canvas in the
 container, and the release (canvas out, program and geometry freed, context
-lost). DPR is capped at 1.5 (`MAX_DPR`) by default; `TestimonialsVeil` passes
+lost). DPR is capped at 1.5 (`MAX_DPR`) by default; `HeroDoor` also caps its
+canvas at 1.9 million pixels; `TestimonialsVeil` passes
 `dpr: 1` (expensive CPPN fragment). Colours come from the `tokens.ts` mirrors
-of their roles (`HERO_BG`, `CONTACT_BG`, `NOTFOUND_BG`, `BACKGROUND`) →
+of their roles (`HERO_DOOR`, `CONTACT_BG`, `NOTFOUND_BG`, `BACKGROUND`) →
 `hexToRgbNormalized` (`lib/color.ts`), since CSS vars can't reach shader uniforms.
 Resolution uniforms are in drawing-buffer pixels, the unit `gl_FragCoord` counts
 in: dividing by CSS pixels stretched `ContactBg` 1.5× on retina screens, and
 cropped `TestimonialsVeil` (drawn at 0.6× size) to 60% of its pattern.
+The hero's scene is a glass door shaped like the logo's "2" on a night
+horizon, its light running over the ground. The door places itself from the
+`data-hero-text` column: beside the text or under it, whichever lets it
+stand taller. Its shader (`hero-door-shader.ts`) takes over a second to compile
+on a first visit, so it runs on `createAsyncShader` (`lib/async-shader.ts`)
+instead of ogl: it never asks about the program until the browser says it has
+compiled, so the page stays usable meanwhile.
 Hero shows a CSS gradient placeholder until the first frame, then crossfades —
 no late pop-in, and a graceful fallback if WebGL never paints.
 Without WebGL (hardware acceleration off, a blocklisted GPU, a VM) `setup`

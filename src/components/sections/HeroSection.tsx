@@ -1,60 +1,13 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { m } from 'motion/react'
+import { useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react'
 import BookingButton from '@/components/booking/BookingButton'
 import TestimonialsButton from '@/components/buttons/TestimonialsButton'
 import TextReveal, { type TextRevealSlot } from '@/components/effects/TextReveal'
 import GitHubLink from '@/components/sections/GitHubLink'
 import type { GitHubActivity } from '@/lib/github'
 import { markHeroIntroPlayed, useHeroIntroPlayed } from '@/hooks/useHeroIntroPlayed'
-import { HERO_BG } from '@/constants/tokens'
-import HeroBg from '@/components/backgrounds/HeroBg'
-import { HERO_BG_FADE, HERO_BG_OPACITY, HERO_BG_REVEAL } from '@/constants/animations'
-
-function HeroBackground() {
-  const [bgReady, setBgReady] = useState(false)
-
-  return (
-    <m.div
-      aria-hidden="true"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: HERO_BG_OPACITY }}
-      transition={HERO_BG_FADE}
-      className="absolute inset-0"
-    >
-      <HeroBg
-        gradientColors={HERO_BG}
-        angle={45}
-        noise={0.14}
-        blindCount={20}
-        blindMinWidth={60}
-        mouseDampening={0.2}
-        spotlightRadius={0.6}
-        spotlightSoftness={1.2}
-        spotlightOpacity={0.8}
-        autoSpeed={0.35}
-        attractRadius={0.35}
-        onFirstFrame={() => setBgReady(true)}
-      />
-      {/* Gradient placeholder sits ON TOP of the canvas as a normal-alpha
-          overlay (not a lighten backdrop) so it crossfades away to reveal the
-          canvas without the additive brightness spike that caused a load flash.
-          pointer-events-none so this decorative layer (still in the DOM at
-          opacity 0) never takes the pointer. */}
-      <m.div
-        className="absolute inset-0 pointer-events-none"
-        initial={{ opacity: 1 }}
-        animate={{ opacity: bgReady ? 0 : 1 }}
-        transition={HERO_BG_REVEAL}
-        style={{
-          background:
-            'linear-gradient(135deg, var(--color-hero-bg-1) 0%, var(--color-hero-bg-2) 40%, var(--color-hero-bg-3) 75%, var(--color-hero-bg-4) 100%)',
-        }}
-      />
-    </m.div>
-  )
-}
+import HeroDoor from '@/components/backgrounds/HeroDoor'
 
 /**
  * Wrapped text keeps its box at the column's full width, so a centred column
@@ -123,7 +76,7 @@ export default function HeroSection({ children, github = null }: { children?: Re
       tabIndex={-1}
       className="relative min-h-screen flex items-start pt-30 px-4 pb-7 md:items-center-safe md:pt-0 md:pb-hero-lift md:px-10 lg:px-16"
     >
-      <HeroBackground />
+      <HeroDoor />
       {/* From md up the block is centred in the top two-thirds of the
           viewport, so its middle sits at one-third of the height and the
           bottom third stays clear. `safe` falls back to top alignment if a
@@ -133,7 +86,7 @@ export default function HeroSection({ children, github = null }: { children?: Re
             cap top or button edge) hold at 28px name → label, 36px label →
             statement and 36px statement → buttons as the type scales. The
             role and statement classes stop growing at lg, so these hold at xl. */}
-        <div ref={columnRef} className="w-full max-w-170 flex flex-col">
+        <div ref={columnRef} data-hero-text="" className="w-full max-w-170 flex flex-col">
           {children}
           <p className="text-hero-role text-text-secondary mt-4 md:mt-3.5 lg:mt-2.75">Design Engineer</p>
           <TextReveal

@@ -39,7 +39,7 @@ const VOCABULARY = new Map([
 ])
 
 // Read only by tokens.ts mirrors, for WebGL and metadata (tokens.test.ts).
-const MIRRORED = /^--color-(?:background|(?:hero|contact|notfound)-bg-\d+)$/
+const MIRRORED = /^--color-(?:background|hero-door-\d+|(?:contact|notfound)-bg-\d+)$/
 
 const COLOR_ROLES = new Set(tokenNames(THEME, '--color-'))
 const RADIUS_ROLES = new Set(tokenNames(THEME, '--radius-'))
@@ -71,7 +71,7 @@ const SITE_FILES = FILES.filter((file) =>
   file !== 'constants/tokens.ts')
 const DEMO_CSS = FILES.filter((file) => /^demos\/[^/]+\/.+\.css$/.test(file))
 
-const PRIMITIVE_EXPORTS = new Set(['AMETHYST', 'INK'])
+const PRIMITIVE_EXPORTS = new Set(['AMETHYST', 'INK', 'VIOLET'])
 // A var() name or a class prefix cut off by a ${}: neither Tailwind nor these
 // checks can see the whole name.
 const CUT_NAME = /(?:var\(\s*--[\w-]*|(?:^|[\s:])(?:bg|text|border(?:-[a-z]{1,2})?|outline|ring|ring-offset|divide|fill|stroke|from|via|to|decoration|caret|accent|placeholder|shadow|rounded(?:-[a-z]{1,2})?)-)$/

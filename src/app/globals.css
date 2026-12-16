@@ -59,6 +59,9 @@
   --color-ink-925: #121619;
   --color-ink-950: #0d1012;
 
+  /* The logo's violet: the saturated note in its gradient */
+  --color-violet: #7b59d7;
+
   /* Status hues, and opaque black for mask stops */
   --color-red:   #ff2244;
   --color-green: #4ade80;
@@ -208,10 +211,13 @@
   /* WebGL backgrounds' colour stops (design.md › WebGL Backgrounds). The
      shaders read the hex mirrors in constants/tokens.ts; the veil's are used
      as classes. */
-  --color-hero-bg-1:     var(--color-amethyst-950);
-  --color-hero-bg-2:     var(--color-amethyst-700);
-  --color-hero-bg-3:     var(--color-amethyst-400);
-  --color-hero-bg-4:     var(--color-amethyst-300);
+  --color-hero-door-1:   var(--color-ink-950);
+  --color-hero-door-2:   var(--color-amethyst-950);
+  --color-hero-door-3:   var(--color-amethyst-700);
+  --color-hero-door-4:   var(--color-violet);
+  --color-hero-door-5:   var(--color-amethyst-400);
+  --color-hero-door-6:   var(--color-ink-400);
+  --color-hero-door-7:   var(--color-amethyst-50);
   --color-contact-bg-1:  var(--color-amethyst-950);
   --color-contact-bg-2:  var(--color-amethyst-600);
   --color-contact-bg-3:  var(--color-amethyst-400);

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  AMETHYST, BACKGROUND, BREAKPOINTS, CONTACT_BG, HERO_BG, INK, NOTFOUND_BG, RADII,
+  AMETHYST, BACKGROUND, BREAKPOINTS, CONTACT_BG, HERO_DOOR, INK, NOTFOUND_BG, RADII, VIOLET,
 } from '@/constants/tokens'
 import { PRIMITIVES, THEME, resolveToken, tokenNames } from './globals-css'
 
@@ -36,12 +36,16 @@ describe('tokens.ts mirrors globals.css', () => {
     expect(Object.keys(INK).sort()).toEqual(ramp('ink').sort())
   })
 
+  it('VIOLET', () => {
+    expect(lower(VIOLET)).toBe(lower(resolveToken('--color-violet')))
+  })
+
   it('BACKGROUND', () => {
     expect(lower(BACKGROUND)).toBe(lower(resolveToken('--color-background')))
   })
 
   it.each([
-    ['HERO_BG', HERO_BG, 'hero-bg'],
+    ['HERO_DOOR', HERO_DOOR, 'hero-door'],
     ['CONTACT_BG', CONTACT_BG, 'contact-bg'],
     ['NOTFOUND_BG', NOTFOUND_BG, 'notfound-bg'],
   ] as const)('%s', (_, mirror, name) => {
