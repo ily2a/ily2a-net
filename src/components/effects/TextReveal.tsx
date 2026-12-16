@@ -19,8 +19,6 @@ export interface TextRevealSlot {
 interface TextRevealProps {
   text: string
   className?: string
-  scale?: number
-  initialDelay?: number
   instant: boolean
   slots?: readonly TextRevealSlot[]
 }
@@ -49,7 +47,7 @@ function toUnits(text: string, slots: readonly TextRevealSlot[] = []): Unit[] {
   return units
 }
 
-const TextReveal = memo(function TextReveal({ text, className, scale = 1, initialDelay = 0, instant, slots }: TextRevealProps) {
+const TextReveal = memo(function TextReveal({ text, className, instant, slots }: TextRevealProps) {
   const units          = useMemo(() => toUnits(text, slots), [text, slots])
   const prefersReduced = usePrefersReducedMotion()
   const skip           = instant || prefersReduced
@@ -63,9 +61,9 @@ const TextReveal = memo(function TextReveal({ text, className, scale = 1, initia
           {ui > 0 && ' '}
           <m.span
             className={unit.className ? `inline-block ${unit.className}` : 'inline-block'}
-            initial={skip ? false : { opacity: 0, filter: BLUR_REVEAL, y: SHIFT_8, scale }}
-            animate={{ opacity: 1, filter: BLUR_CLEAR, y: 0, scale: 1 }}
-            transition={textRevealSpring(scale !== 1, skip ? 0 : initialDelay + unit.index * TEXT_REVEAL_STAGGER)}
+            initial={skip ? false : { opacity: 0, filter: BLUR_REVEAL, y: SHIFT_8 }}
+            animate={{ opacity: 1, filter: BLUR_CLEAR, y: 0 }}
+            transition={textRevealSpring(skip ? 0 : unit.index * TEXT_REVEAL_STAGGER)}
           >
             {unit.content}
           </m.span>

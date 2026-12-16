@@ -14,9 +14,9 @@ export const SPRING_NAV: Transition      = { type: 'spring', stiffness: 120,  da
 // Instant state change — hover/default swaps that shouldn't inherit a spring.
 export const INSTANT: Transition = { duration: 0 }
 
-// TextReveal word spring. Damping is looser when the word also scales in.
-export const textRevealSpring = (scaled: boolean, delay: number): Transition =>
-  ({ type: 'spring', stiffness: 400, damping: scaled ? 30 : 40, mass: 1, delay })
+// TextReveal word spring.
+export const textRevealSpring = (delay: number): Transition =>
+  ({ type: 'spring', stiffness: 400, damping: 40, mass: 1, delay })
 export const TEXT_REVEAL_STAGGER = 0.06 // seconds between words
 
 // A card or section rising into place (fadeUp, the password card), and a

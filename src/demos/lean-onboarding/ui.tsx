@@ -27,13 +27,12 @@ export function Svg({ src, width, height, className = '' }: { src: string; width
 }
 
 type ButtonProps = HTMLMotionProps<'button'> & { children: ReactNode }
-type ButtonSize = 'large' | 'medium' | 'small'
+type ButtonSize = 'large' | 'medium'
 
-// DS button sizes: L 48 / M 40 with 16px text, S 36 with 14px text.
+// DS button sizes: L 48 / M 40, with 16px text.
 const BUTTON_SIZE: Record<ButtonSize, string> = {
   large: 'h-12 text-[16px] leading-6',
   medium: 'h-10 text-[16px] leading-6',
-  small: 'h-9 text-[14px] leading-5',
 }
 const BUTTON_BASE = 'lean-shadow flex w-full items-center justify-center rounded-[2px] border px-6 font-bold transition-colors duration-150'
 // Disabled is the same for both: grey fill, light text at 80%.

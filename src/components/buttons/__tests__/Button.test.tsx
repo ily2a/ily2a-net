@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import React from 'react'
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
 import { render, cleanup } from '@testing-library/react'
 import Button, { type ButtonVariant } from '@/components/buttons/Button'

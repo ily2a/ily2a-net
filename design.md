@@ -544,7 +544,7 @@ equal) and `--transition-duration-sweep` / `-sweep-label` / `-logo`, used as
   so `Button`'s `lift` gives `whileHover` and `whileTap` each their own
   transition with `out: true`. Mouse-out is then instant and release snaps, instead of falling
   back to the entrance spring and its 2s first-visit delay.
-- `textRevealSpring(scaled, delay)` — TextReveal word spring (stiffness 400).
+- `textRevealSpring(delay)` — TextReveal word spring (stiffness 400).
   Split words are separated by real space characters, never by margin alone:
   Google, copy-paste and screen readers read margin-spaced spans as one
   run-together string (it showed up unspaced in search snippets).
