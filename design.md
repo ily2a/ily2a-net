@@ -200,6 +200,7 @@ Translucent steps are named `<colour>-<alpha %>`: `white-4`, `white-8`,
 | `FloatingLabelInput` | `field-border` → `amethyst-400-50`, `field-border-focus` → `400` (invalid: `error`) |
 | Small parts | `tag-border`, `spinner-track`, `browser-dot` → `ink-600`; `switch-thumb` → `white-8` |
 | GitHub hover card (hero) | `contribution-0…4` → `white-8`, `600`, `400`, `200`, `50` (none to busiest) |
+| Library card (hero) | `blueprint` → `amethyst-400-50` (dashed outlines), `blueprint-track` → `white-8` (switch and slider tracks); the rest is `brand` / `on-brand` / `text-primary` |
 | Capability dividers | `divider-light-1/2` → `400` / `700` (Product Design, Skills); `divider-mid-1/2` → `500` / `900` (Tools); `divider-deep-1/2` → `600` / `900` (Design Engineering) |
 | WebGL backgrounds | `hero-door-1…7` → `ink-950`, `950`, `700`, `violet`, `400`, `ink-400`, `50`; `contact-bg-1…3` → `950`, `600`, `400`; `notfound-bg-1…3` → `400`, `600`, `800`; `veil-1…3` → `950`, `700`, `900` |
 
@@ -271,7 +272,7 @@ Not every class steps at every breakpoint — check `globals.css` for the exact 
 - `.text-eyebrow` — 11px uppercase, `0.07em` tracking
 - `.text-overline` — 11px uppercase, bold, `0.10em` tracking
 - `.text-tag` — 13 → 14px (xl), medium (both `Tag` variants)
-- `.text-handle` — 13px, medium (the GitHub card's handle)
+- `.text-handle` — 13px, medium (the preview cards' GitHub handle and library name)
 - `.text-skill-label`, `.text-meta`, `.text-toc`, `.text-cursor`
 - `.text-inline-code` — mono, `0.85em`, glass chip (portable-text `<code>`)
 
@@ -362,7 +363,7 @@ roles below are what components use (`rounded-<role>`):
 | `skeleton` | `radius-8` | Skeleton text and button lines |
 | `dialog` | `radius-8` | The booking dialog frame (keep it at 8px) |
 | `field` | `radius-10` | Text fields |
-| `card` | `radius-12` | Cards and panels (every `GlassCard`: testimonials, capabilities, the contact card, the craft sidebar, the GitHub hover card; `ProjectCard`, skeleton cards, the prototype embed, the browser frame, the navbar's `GlassBar`) |
+| `card` | `radius-12` | Cards and panels (every `GlassCard`: testimonials, capabilities, the contact card, the craft sidebar, the hero's preview cards; `ProjectCard`, skeleton cards, the prototype embed, the browser frame, the navbar's `GlassBar`) |
 | `image` | `radius-12` | Standalone images (the craft cover, portable-text figures) |
 | `focus` | `radius-4` | The focus ring's corners on elements with no radius of their own |
 | `contribution` | `radius-2` | The contribution squares in the hero's GitHub hover card |
@@ -437,11 +438,11 @@ Three recipes — do not conflate them. The first two live in
 `effects/Glass.tsx`; never rebuild them from utilities by hand.
 
 **Card / panel glass** (`GlassCard`: the testimonial and capability cards, the
-contact card, the craft sidebar, the GitHub hover card):
+contact card, the craft sidebar, the hero's preview cards):
 
 - `rounded-card`, edge `border-glass-border`, `backdrop-blur-glass
   backdrop-saturate-180`, `shadow-glass-card`
-- Fill `bg-glass-bg`; `overlay` (the GitHub hover card, which floats over any
+- Fill `bg-glass-bg`; `overlay` (the hero's preview cards, which float over any
   section) takes `bg-surface-blur` instead
 - `grid` (testimonials, capabilities): `backdrop-blur-glass-grid` below `tab`,
   stepping to `tab:backdrop-blur-glass`, plus the grid cards' padding and gap
@@ -578,8 +579,10 @@ equal) and `--transition-duration-sweep` / `-sweep-label` / `-logo`, used as
   notch), `GLOW_FADE` 0.3s (GlassGlow; ContactButton's edge layers, arc and
   ripple), `HOVER_FADE` 0.2s / `HOVER_RISE` 0.2s from 0.1s /
   `HOVER_IMAGE_FADE` 0.3s (project card hover), `POPOVER_IN` 0.2s /
-  `POPOVER_OUT` 0.12s (GitHub card), `COUNT_UP` 0.8s and `CELL_POP` 0.25s with
-  `CELL_WAVE` (first cell at 0.1s, the rest over 0.5s),
+  `POPOVER_OUT` 0.12s (the hero's preview cards), `COUNT_UP` 0.8s and `CELL_POP` 0.25s with
+  `CELL_WAVE` (first cell at 0.1s, the rest over 0.5s), `BLUEPRINT_REAL` 0.35s with
+  `BLUEPRINT_WAVE` (the library card: first component at 0.3s, then one every 0.14s; a thumb or tick follows its fill by 0.08s) and
+  `BLUEPRINT_PLAY` (after 1s they keep being used, one every 0.6s),
   `HERO_BG_REVEAL` 0.24s, `FULLSCREEN_FADE` 0.2s / `DEVICE_SWITCH` 0.35s
   (live demos).
 - **Password gate**: `GATE_SHAKE` 0.5s (wrong password), `GATE_TICK` 0.4s
@@ -587,13 +590,15 @@ equal) and `--transition-duration-sweep` / `-sweep-label` / `-logo`, used as
   lock and its colour), `GATE_HOLD_MS` 800 (the tick holds), then
   `GATE_EXIT` 0.4s.
 - **Distances** sit on a 4px scale, like spacing: `SHIFT_8` (a TextReveal
-  word, the live-demo frame, the GitHub card's nudge), `SHIFT_12` (card grids,
+  word, the live-demo frame, a preview card's nudge), `SHIFT_12` (card grids,
   the project card's hover text, Back to top, the "Copied" label roll),
-  `SHIFT_16` (`fadeUp`), `SHIFT_20` (the password card). Two stay off it on
-  purpose: `NAV_HIDDEN_Y` (150, the navbar starts below the screen) and
-  `SHAKE_X` (the lock's decaying shake, −8 → 3).
+  `SHIFT_16` (`fadeUp`), `SHIFT_20` (the password card). Off it on purpose: `NAV_HIDDEN_Y` (150, the
+  navbar starts below the screen), `SHAKE_X` (the lock's decaying shake, −8 → 3),
+  and `BLUEPRINT_SWITCH_X` / `BLUEPRINT_SLIDER_X` (the library card's thumbs, in
+  the drawing's own units).
 - **Sizes** are named by job: `PRESS_SCALE` 0.97 (a pressed button or touch
-  card), `CURSOR_PRESS_SCALE` 0.96, `POPOVER_SCALE` 0.97 (the GitHub card),
+  card), `CURSOR_PRESS_SCALE` 0.96, `POPOVER_SCALE` 0.97 (a preview card),
+  `BLUEPRINT_PRESS_SCALE` 0.94 (the library card's drawn button),
   `DIALOG_SCALE` 0.98, `HERO_CTA_SCALE` 0.5, `CURSOR_LABEL_SCALE` 0.25,
   `CELL_SCALE` 0.6, `FIELD_LABEL_SCALE` 0.8 (the notch measures it too),
   `GATE_TICK_SCALE` 0.5, `GATE_SWAP_SCALE` 0.8, and the Contact ripple's
@@ -762,7 +767,9 @@ h-11`), `full` (`w-full h-11`, a centred label) and `icon` (`size-11`).
 | Live-demo "View full screen" | touch phones only; press `scale 0.97` | `btn-pill`, `gap-2`, frosted pill (`glass`), 20px expand icon (stroke 1.5), `btn-label` | `demos/LiveDemo.tsx` |
 | `ProjectCard` | mouse or trackpad from `tab`: rest shows the image only; hover or keyboard focus swaps in the hover image and fades in the blur, scrim, tags, title and description. Touch: tags inside the image, title and description below, press `scale 0.97` | `aspect-16/10`, `rounded-card`; overlay `p-6 gap-3`; touch text `pt-2.5 px-1` | `sections/ProjectCard.tsx` |
 | `TextLink` | `content`: `text-brand`, underlined 4px below, breaks anywhere, hover 75% opacity (`PortableTextLink` adds the external-link icon). `action` (404, error page, the booking dialog's fallback): `btn-label text-brand`, underlined, no hover. `nav` ("View all projects" below `tab`): `link-label text-primary`, hover and press `brand` | inline; nav `h-9 px-1.5` | `ui/TextLink.tsx` |
-| `GitHubLink` (hero "dark side") | `text-primary`, bold on the light statement, no underline or icon. Mouse or trackpad hover (after 40ms) or keyboard focus opens a card; it closes 120ms after the pointer leaves both, or on Escape, a press elsewhere, scroll or resize. On touch (phones, tablets) the first tap opens the card instead, a tap outside closes it, and a tap on the card or the link again opens GitHub. Card: `bg-surface-blur` glass with `shadow-glass-card`, avatar, handle, contributions counting up over 0.8s, the weeks with commits (up to 26; empty weeks dropped) as squares that share the card's width, fading in one by one (`contribution-0…4`). Enters `opacity 0, scale 0.97, y ∓8` over 0.2s `EASE_OUT`, leaves in 0.12s. Below the link, above it when there's no room, 16px clear of the viewport | card `p-4 gap-3`; 40px avatar; square cells at `gap-0.75`; 8px bridge to the link | `sections/GitHubLink.tsx` |
+| `PreviewLink` (the hero statement's links) | `text-primary`, bold on the light statement, no underline or icon. Mouse or trackpad hover (after 40ms) or keyboard focus opens a card; it closes 120ms after the pointer leaves both, or on Escape, a press elsewhere, scroll or resize. On touch (phones, tablets) the first tap opens the card instead, a tap outside closes it, and a tap on the card or the link again follows it. Card: `bg-surface-blur` glass with `shadow-glass-card`. Enters `opacity 0, scale 0.97, y ∓8` over 0.2s `EASE_OUT`, leaves in 0.12s. Below the link, above it when there's no room, 16px clear of the viewport | card `p-4 gap-3`; 8px bridge to the link | `sections/PreviewLink.tsx` |
+| `LibraryLink` (hero "ship") | A `PreviewLink` to ui.ily2a.net: logo, `ily2a/ui`, one line, and five components drawn as dashed blueprints that turn real one by one (`BLUEPRINT_WAVE`), then keep being used in turn while the card is open (`BLUEPRINT_PLAY`): the button swaps "Ship it" and "Shipped", the switch, checkbox and radio go off and on, the slider moves. All real and still under reduced motion | 40px logo; drawing as wide as the header | `sections/LibraryLink.tsx` |
+| `GitHubLink` (hero "dark side") | A `PreviewLink` to GitHub: avatar, handle, contributions counting up over 0.8s, the weeks with commits (up to 26; empty weeks dropped) as squares that share the card's width, fading in one by one (`contribution-0…4`). A plain link when GitHub gives no data | 40px avatar; square cells at `gap-0.75` | `sections/GitHubLink.tsx` |
 | Skip link | hidden until keyboard focus, then fixed at `top-4 left-4` | `px-4 py-2`, `rounded-control`, `bg-background`, `btn-label text-brand` | `app/layout.tsx` |
 | `BookingDialog` | loading (spinner); error (open in a new tab); loaded | up to `max-w-215` × `max-h-200` | `booking/BookingDialog.tsx` |
 | `.booking-spinner` | spinning; still at 50% opacity under reduced motion | `size-8`, `border-2` | `app/globals.css` |
@@ -915,7 +922,7 @@ refuses arbitrary z-indexes and bare steps above 10.
 |---|---|---|
 | Background behind page content | `-z-10` | `NotFoundPasswordBg`. Its parent must be a stacking context (`MessagePage` adds `isolate` to its `<main>` when given a `background`, as the 404 is; the gate has its own `z-gate`), or the body background paints over it |
 | In-flow stacking inside a component | `z-1`–`z-10` | text over spotlights, card overlays |
-| Floating nav, Back to top, hover card | `z-float` (50) | `FloatingNav`, `BackToTop`, the hero's GitHub card (portalled to `body`) |
+| Floating nav, Back to top, hover card | `z-float` (50) | `FloatingNav`, `BackToTop`, the hero's preview cards (portalled to `body`) |
 | Password gate | `z-gate` (200) | `PasswordGate` |
 | Booking dialog, skip link | `z-dialog` (9999) | `BookingDialog`, `layout.tsx` |
 | Custom cursor | `z-cursor` (10000) | `SmoothCursor` — always on top, so it stays visible over the dialog |

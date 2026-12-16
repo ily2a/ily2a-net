@@ -160,13 +160,13 @@ Each interactive component's states, size and anatomy are in [design.md › Comp
 **Layout & Navigation**
 - **FloatingNav** — fixed bottom navbar with spring animation
 - **Navbar** / **NavbarButton** — the glass bar inside FloatingNav (pinned to the bottom of the screen); highlights the section in view
-- **Glass** — the site's two glass materials: `GlassCard` (in-page cards and the GitHub hover card: glass-border edge, `backdrop-blur-glass` (32px) / saturate 180%, `shadow-glass-card`; `overlay` for the darker floating fill, `grid` for the testimonial and capability cards' padding and lighter phone blur, `spotlight` for the capability cards' brand glow, drawn by the client-side `GlassGlow` so `GlassCard` still renders in server components) and `GlassBar` (the navbar: `bg-surface-glass`, `backdrop-blur-bar` (20px) / saturate 300, fixed `h-16` + `rounded-card`; caller sizes it via `className`), plus `GLASS_BAR` for the cursor; see design.md
+- **Glass** — the site's two glass materials: `GlassCard` (in-page cards and the hero's preview cards: glass-border edge, `backdrop-blur-glass` (32px) / saturate 180%, `shadow-glass-card`; `overlay` for the darker floating fill, `grid` for the testimonial and capability cards' padding and lighter phone blur, `spotlight` for the capability cards' brand glow, drawn by the client-side `GlassGlow` so `GlassCard` still renders in server components) and `GlassBar` (the navbar: `bg-surface-glass`, `backdrop-blur-bar` (20px) / saturate 300, fixed `h-16` + `rounded-card`; caller sizes it via `className`), plus `GLASS_BAR` for the cursor; see design.md
 - **Logo** — animated logo mark
 - **BackToTop** — scroll-to-top utility
 
 **Home Page Sections**
 - **Section** / **SectionHeader** — every section's shell (page gutter, vertical padding, the centred column; `background` for a WebGL layer behind it, `clearNav` for the last section's room under the navbar) and its title over a one-line description; used by the four sections below and the loading skeleton
-- **HeroSection** — hero with entrance animations (played once per session)
+- **HeroSection** — hero with entrance animations (played once per session); in the statement, "ship" links to the component library (**LibraryLink**) and "dark side" to GitHub (**GitHubLink**), each with a preview card (**PreviewLink**)
 - **CraftSection** — project grid: the four featured projects on the home page, every project on `/craft`
 - **CapabilitiesSection** — services / capabilities list
 - **TestimonialsSection** — client testimonials grid
@@ -233,7 +233,7 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 - **Containers** — `max-w-column` 600px (section content below `tab`), `max-w-page` 1440px (at `xl`), `max-w-lede` 60ch (case-study description), `w-floating` (the viewport less a 16px gutter each side: compact navbar, password card)
 - **Type scale** — `text-11` … `text-48` (px), `leading-115` … `leading-170` (%), `tracking-1` … `tracking-10` (em/100, `-tracking-N` for negative); only the type classes read it
 - **Blur** — roles over the `blur-4/8/12/16/20/32` primitives: `backdrop-blur-glass` 32px, `-glass-grid` 16px, `-bar` 20px, `-frosted` 12px, `-dialog` 8px, `-backdrop` 4px, and `--blur-ladder` (the project card's hover ladder)
-- **Layers** — `z-float` 50 (navbar, Back to top, GitHub card), `z-gate` 200, `z-dialog` 9999, `z-cursor` 10000; inside a component, steps `z-1` … `z-10`
+- **Layers** — `z-float` 50 (navbar, Back to top, the hero's preview cards), `z-gate` 200, `z-dialog` 9999, `z-cursor` 10000; inside a component, steps `z-1` … `z-10`
 - **CSS motion** — `ease-out-strong` (= `EASE_OUT`), `duration-sweep` / `-sweep-label` / `-logo`, for the few CSS transitions; everything else is Motion
 - **Breakpoints** — `mobile: 600px`, `tab: 730px`, `md: 810px`, `desk: 1088px`, `lg: 1200px`, `xl: 1440px`, the complete set: Tailwind's default `sm` and `2xl` are switched off (all mirrored in JS via `BREAKPOINTS` in [tokens.ts](src/constants/tokens.ts))
 - **Page gutter** — 16px (`px-4`) on every page and section below `tab`
@@ -243,7 +243,7 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 - **animations.ts** — every Motion value, named by job: springs (`SPRING_SNAP`, `SPRING_CURSOR`, `SPRING_RISE`, …), tweens (`FIELD_MORPH`, `GLOW_FADE`, `POPOVER_IN`, …), delays, distances on a 4px scale (`SHIFT_8/12/16/20`), sizes (`PRESS_SCALE`, …), opacities and motion blurs. Components import these, never a number
 - **tokens.ts** — JS mirrors of the `globals.css` tokens, for contexts where CSS variables can't be used: the `AMETHYST` and `INK` primitive ramps and the logo's `VIOLET` (never imported by components), then the semantic `BACKGROUND` (Next.js metadata and manifest) and `HERO_DOOR` / `CONTACT_BG` / `NOTFOUND_BG` (WebGL shader stops); `RADII` (`CHIP`, `FIELD`, and `FULL` standing in for the `full` keyword) for SVG / Motion geometry; every `--breakpoint-*` token (`BREAKPOINTS`) for layout decisions made in JS; and the JS-only `*_QUERY` media queries: `FINE_POINTER_QUERY` (mouse or trackpad present: the custom cursor, the `mouse:` variant, live-demo full screen) and `REDUCED_MOTION_QUERY` (`usePrefersReducedMotion`)
 - **layout.ts** — `ARTICLE_IMAGE_SIZES`, the `sizes` string for case-study cover and body images, mirroring the article column's width at each breakpoint
-- **site.ts** — `SITE_URL`, `SITE_NAME`, `SITE_BRAND` (Google site name `ily2a` / `applicationName`), `EMAIL`, `LINKEDIN_HANDLE` / `LINKEDIN_URL`, `X_HANDLE` / `X_URL`, `GITHUB_HANDLE` / `GITHUB_URL`, `GITHUB_AVATAR_URL` (the hero GitHub card's avatar), `CAL_BOOKING_URL`, `OG_IMAGE` (default share image and its size), `SEARCH_THUMBNAIL` (the hero door in a square, for Google's result thumbnail), `SITE_DESCRIPTION`, `CRAFT_DESCRIPTION`. Components read these instead of typing the name, email, handles or URLs
+- **site.ts** — `SITE_URL`, `SITE_NAME`, `SITE_BRAND` (Google site name `ily2a` / `applicationName`), `EMAIL`, `LINKEDIN_HANDLE` / `LINKEDIN_URL`, `X_HANDLE` / `X_URL`, `GITHUB_HANDLE` / `GITHUB_URL`, `LIBRARY_NAME` / `LIBRARY_URL` (the component library), `GITHUB_AVATAR_URL` (the hero GitHub card's avatar), `CAL_BOOKING_URL`, `OG_IMAGE` (default share image and its size), `SEARCH_THUMBNAIL` (the hero door in a square, for Google's result thumbnail), `SITE_DESCRIPTION`, `CRAFT_DESCRIPTION`. Components read these instead of typing the name, email, handles or URLs
 
 ## Data
 

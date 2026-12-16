@@ -3,7 +3,7 @@ import GlassGlow from '@/components/effects/GlassGlow'
 
 // The site's glass. Every frosted surface is one of two materials:
 //
-//   card  in-page cards and the GitHub hover card: blur-glass (32px), 180% saturate,
+//   card  in-page cards and the hero's preview cards: blur-glass (32px), 180% saturate,
 //         shadow-glass-card, under a 1px glass-border edge and rounded-card.
 //         → GlassCard
 //   bar   floating chrome that moving content passes under (the navbar, the
@@ -20,7 +20,7 @@ export const GLASS_BAR = 'backdrop-blur-bar backdrop-saturate-300 shadow-glass-e
 
 type GlassCardProps<C extends ElementType> = {
   as?: C
-  /** Floats over the page (the GitHub hover card): the darker frosted fill
+  /** Floats over the page (the hero's preview cards): the darker frosted fill
    *  instead of the faint in-page one, so it reads over any section. */
   overlay?: boolean
   /** One of a grid of cards (testimonials, capabilities): 20px padding (24

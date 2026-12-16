@@ -10,6 +10,9 @@ export const X_HANDLE        = 'Ily_2A'
 export const X_URL           = `https://x.com/${X_HANDLE}`
 export const GITHUB_HANDLE   = 'ily2a'
 export const GITHUB_URL      = `https://github.com/${GITHUB_HANDLE}`
+/** ily2a/ui, the component library built from this site. Its home page links back here. */
+export const LIBRARY_NAME    = 'ily2a/ui'
+export const LIBRARY_URL     = 'https://ui.ily2a.net'
 /** GitHub profile picture, served through next/image (next.config.ts remotePatterns). */
 export const GITHUB_AVATAR_URL = 'https://avatars.githubusercontent.com/u/261652727?v=4'
 /** Cal.com booking page, shown in the booking dialog's iframe. */

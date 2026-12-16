@@ -39,7 +39,7 @@ export const GLOW_FADE        = { duration: 0.3,  ease: EASE_OUT }
 export const HOVER_FADE       = { duration: 0.2,  ease: EASE_OUT }
 export const HOVER_RISE       = { duration: 0.2,  ease: EASE_OUT, delay: 0.1 }
 export const HOVER_IMAGE_FADE = { duration: 0.3,  ease: EASE_OUT }
-// GitHub preview card: opens, and closes a little faster.
+// The hero's preview cards (GitHub, the library): opens, and closes a little faster.
 export const POPOVER_IN       = { duration: 0.2,  ease: EASE_OUT }
 export const POPOVER_OUT      = { duration: 0.12, ease: EASE_OUT }
 // GitHub contributions: the total counts up; each cell pops in, the first
@@ -47,6 +47,13 @@ export const POPOVER_OUT      = { duration: 0.12, ease: EASE_OUT }
 export const COUNT_UP         = { duration: 0.8,  ease: EASE_OUT }
 export const CELL_POP         = { duration: 0.25, ease: EASE_OUT }
 export const CELL_WAVE        = { start: 0.1, span: 0.5 }
+// Library card: drawn components turn real one by one, the first at `start`,
+// the next every `step`; a part that moves (a thumb, a tick) follows its fill
+// by `late`.
+export const BLUEPRINT_REAL   = { duration: 0.35, ease: EASE_OUT }
+export const BLUEPRINT_WAVE   = { start: 0.3, step: 0.14, late: 0.08 }
+// Then they keep being used, one every `step`, after a pause of `start`.
+export const BLUEPRINT_PLAY   = { start: 1, step: 0.6 }
 // Hero background: the gradient placeholder gives way once the canvas draws
 // its first frame.
 export const HERO_BG_REVEAL   = { duration: 0.24, ease: EASE_OUT }
@@ -64,10 +71,14 @@ export const GATE_EXIT   = { duration: 0.4, ease: EASE_OUT }  // the gate fades 
 
 // ─── Motion distances (px): a 4px scale, like spacing ─────────
 // How far an entrance starts from where it lands.
-export const SHIFT_8  = 8  // a TextReveal word, the live-demo frame, the GitHub card's nudge
+export const SHIFT_8  = 8  // a TextReveal word, the live-demo frame, a hero preview card's nudge
 export const SHIFT_12 = 12 // cards (grid stagger, project card hover), Back to top, the "Copied" label roll
 export const SHIFT_16 = 16 // fadeUp sections
 export const SHIFT_20 = 20 // the password card
+// The library card's drawn switch and slider: how far their thumbs travel, in
+// the drawing's own units (it scales with the card), so not on the 4px scale.
+export const BLUEPRINT_SWITCH_X = 20
+export const BLUEPRINT_SLIDER_X = { near: 72, far: 168 }
 // Off the scale on purpose: the navbar starts below the screen's bottom edge,
 // and the lock's shake is one decaying pattern.
 export const NAV_HIDDEN_Y = 150
@@ -76,7 +87,8 @@ export const SHAKE_X = [0, -8, 8, -6, 6, -3, 3, 0]
 // ─── Motion sizes (scale), named by job ───────────────────────
 export const PRESS_SCALE        = 0.97 // a pressed button or touch card
 export const CURSOR_PRESS_SCALE = 0.96 // the custom cursor while clicking
-export const POPOVER_SCALE      = 0.97 // the GitHub card opens from here
+export const POPOVER_SCALE      = 0.97 // a hero preview card opens from here
+export const BLUEPRINT_PRESS_SCALE = 0.94 // the library card's small drawn button, pressed
 export const DIALOG_SCALE       = 0.98 // the booking dialog opens from and closes to here
 export const HERO_CTA_SCALE     = 0.5  // the hero buttons grow in from half size
 export const CURSOR_LABEL_SCALE = 0.25 // the cursor's label pops from a quarter

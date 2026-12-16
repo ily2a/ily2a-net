@@ -5,6 +5,7 @@ import BookingButton from '@/components/booking/BookingButton'
 import TestimonialsButton from '@/components/buttons/TestimonialsButton'
 import TextReveal, { type TextRevealSlot } from '@/components/effects/TextReveal'
 import GitHubLink from '@/components/sections/GitHubLink'
+import LibraryLink from '@/components/sections/LibraryLink'
 import type { GitHubActivity } from '@/lib/github'
 import { markHeroIntroPlayed, useHeroIntroPlayed } from '@/hooks/useHeroIntroPlayed'
 import HeroDoor from '@/components/backgrounds/HeroDoor'
@@ -60,11 +61,12 @@ function useHugContentWidth(columnRef: RefObject<HTMLDivElement | null>) {
 export default function HeroSection({ children, github = null }: { children?: ReactNode; github?: GitHubActivity | null }) {
   const introPlayed = useHeroIntroPlayed()
   const columnRef   = useRef<HTMLDivElement>(null)
-  // "dark side" links to GitHub, with the contributions card on hover.
-  const darkSide = useMemo<TextRevealSlot>(() => ({
-    phrase: 'dark side',
-    render: (phrase) => <GitHubLink activity={github}>{phrase}</GitHubLink>,
-  }), [github])
+  // "ship" links to the component library, "dark side" to GitHub, each with a
+  // card on hover.
+  const links = useMemo<TextRevealSlot[]>(() => [
+    { phrase: 'ship', render: (phrase) => <LibraryLink>{phrase}</LibraryLink> },
+    { phrase: 'dark side', render: (phrase) => <GitHubLink activity={github}>{phrase}</GitHubLink> },
+  ], [github])
   useHugContentWidth(columnRef)
   // Only reaching the hero counts as seeing its intro: a visitor who lands on
   // a case study first still gets it the first time they come home.
@@ -93,7 +95,7 @@ export default function HeroSection({ children, github = null }: { children?: Re
             text="Couldn’t use software without tearing it apart. Went into design, learned to ship, still ended up on the dark side."
             className="text-hero-lead mt-5.5 md:mt-5.25 lg:mt-5"
             instant={introPlayed}
-            slot={darkSide}
+            slots={links}
           />
           <div className="flex gap-3 mt-7">
             <BookingButton static={introPlayed} />

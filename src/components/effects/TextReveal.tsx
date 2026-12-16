@@ -22,21 +22,21 @@ interface TextRevealProps {
   scale?: number
   initialDelay?: number
   instant: boolean
-  slot?: TextRevealSlot
+  slots?: readonly TextRevealSlot[]
 }
 
 interface Unit { key: string; index: number; content: ReactNode; className?: string }
 
-function toUnits(text: string, slot?: TextRevealSlot): Unit[] {
-  const words  = text.split(' ')
-  const phrase = slot?.phrase.split(' ') ?? []
-  const last   = phrase.length - 1
+function toUnits(text: string, slots: readonly TextRevealSlot[] = []): Unit[] {
+  const words = text.split(' ')
   const units: Unit[] = []
 
   for (let wi = 0; wi < words.length; wi++) {
-    const isSlot = slot && phrase.length > 0 && phrase.every((p, pi) =>
-      pi < last ? words[wi + pi] === p : words[wi + pi]?.startsWith(p))
-    if (isSlot) {
+    const slot = slots.find(({ phrase }) => phrase.split(' ').every((p, pi, all) =>
+      pi < all.length - 1 ? words[wi + pi] === p : words[wi + pi]?.startsWith(p)))
+    if (slot) {
+      const phrase   = slot.phrase.split(' ')
+      const last     = phrase.length - 1
       const trailing = (words[wi + last] ?? '').slice(phrase[last]?.length ?? 0)
       units.push({ key: `slot-${wi}`, index: wi, content: <>{slot.render(slot.phrase)}{trailing}</>, className: slot.className })
       wi += last
@@ -49,8 +49,8 @@ function toUnits(text: string, slot?: TextRevealSlot): Unit[] {
   return units
 }
 
-const TextReveal = memo(function TextReveal({ text, className, scale = 1, initialDelay = 0, instant, slot }: TextRevealProps) {
-  const units          = useMemo(() => toUnits(text, slot), [text, slot])
+const TextReveal = memo(function TextReveal({ text, className, scale = 1, initialDelay = 0, instant, slots }: TextRevealProps) {
+  const units          = useMemo(() => toUnits(text, slots), [text, slots])
   const prefersReduced = usePrefersReducedMotion()
   const skip           = instant || prefersReduced
 

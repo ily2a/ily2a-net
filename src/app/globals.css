@@ -201,6 +201,9 @@
   --color-contribution-2: var(--color-amethyst-400);
   --color-contribution-3: var(--color-amethyst-200);
   --color-contribution-4: var(--color-amethyst-50);
+  /* Library card (hero): the drawn components */
+  --color-blueprint:       var(--color-amethyst-400-50); /* dashed outlines, before they turn real */
+  --color-blueprint-track: var(--color-white-8);         /* switch and slider tracks */
   /* Capability-card dividers: three bars, each fading to clear */
   --color-divider-light-1: var(--color-amethyst-400);
   --color-divider-light-2: var(--color-amethyst-700);
@@ -260,7 +263,7 @@
   /* ─── Layers: z-index roles (z-<role>) ────────────────────── */
   /* Page-level layers only; a component's own stacking order uses steps
      (z-1 … z-10). design.md › Layering. */
-  --z-index-float:  50;    /* FloatingNav, Back to top, the GitHub hover card */
+  --z-index-float:  50;    /* FloatingNav, Back to top, the hero's preview cards */
   --z-index-gate:   200;   /* the password gate */
   --z-index-dialog: 9999;  /* the booking dialog; the skip link when focused */
   --z-index-cursor: 10000; /* the custom cursor, above the dialog */
