@@ -12,7 +12,7 @@ Personal portfolio and case study site for Ily Ameur — design engineer. Built 
 | Styling | Tailwind CSS v4 (semantic type classes in `globals.css`; see design.md) |
 | CMS | Sanity v7 (hosted Studio at `/studio`) |
 | Booking | Cal.com booking page in an iframe dialog (no Cal.com SDK) |
-| WebGL | OGL |
+| WebGL | OGL; raw WebGL2 for the hero |
 | Font | Satoshi via `next/font/local` (self-hosted) |
 | Analytics | Vercel Speed Insights + Analytics |
 | Runtime | Node.js 26 (`engines` in `package.json`; keep the Vercel project setting on 26.x to match) |
@@ -258,7 +258,7 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 - **usePrefersReducedMotion** — `useMediaQuery(REDUCED_MOTION_QUERY)`
 - **useHeroIntroPlayed** — session flag to skip the hero entrance after the visitor has seen it; only `HeroSection` sets it (`markHeroIntroPlayed`), so landing on a case study first still gets the intro
 - **useActiveSection** — tracks which home-page section is in the viewport for nav highlighting
-- **useWebGLBackground** — shared lifecycle for the OGL backgrounds: pauses the RAF loop when the canvas is off-screen, the tab is hidden, or a modal covers it; honours `prefers-reduced-motion` (one static frame); rebuilds cleanly on GL context loss/restore; and leaves the background empty if `setup` throws (no WebGL), so the section around it stays. Each background supplies a `setup(container)` that returns its renderer hooks (typed as `WebGLBackgroundContext`)
+- **useWebGLBackground** — shared lifecycle for the WebGL backgrounds: pauses the RAF loop when the canvas is off-screen, the tab is hidden, or a modal covers it; honours `prefers-reduced-motion` (one static frame); rebuilds cleanly on GL context loss/restore; and leaves the background empty if `setup` throws (no WebGL), so the section around it stays. Each background supplies a `setup(container)` that returns its renderer hooks (typed as `WebGLBackgroundContext`)
 - **useInertOthers** — while a modal layer is open, makes everything outside it inert (`lib/inert-others.ts`: Tab, the pointer and screen readers only reach the layer); returns `release` for a close that hands focus back in the same handler. The booking dialog and the password gate
 - **useSpotlight** — RAF-throttled pointer tracker that writes `--mx` / `--my` CSS variables on the target element, used by Button's `spotlight` prop and by GlassCard's (the capability cards)
 

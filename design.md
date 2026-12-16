@@ -978,8 +978,8 @@ WebGL shader backgrounds (`HeroDoor`, `ContactBg` inside the contact card,
 `opacity-35` behind the Contact section — and `NotFoundPasswordBg`) share
 `useWebGLBackground`: pauses
 RAF when off-screen, tab-hidden, or modal-occluded (via the framework-agnostic
-`modal-store`); honors reduced motion; rebuilds on GL context loss. Each
-but `HeroDoor` builds its GL with `createShaderCanvas` (`lib/shader-canvas.ts`): the ogl
+`modal-store`); honors reduced motion; rebuilds on GL context loss. All
+but `HeroDoor` build their GL with `createShaderCanvas` (`lib/shader-canvas.ts`): the ogl
 renderer, one full-screen triangle with its shader, the canvas in the
 container, and the release (canvas out, program and geometry freed, context
 lost). DPR is capped at 1.5 (`MAX_DPR`) by default; `HeroDoor` also caps its
