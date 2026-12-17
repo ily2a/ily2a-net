@@ -169,7 +169,6 @@ Translucent steps are named `<colour>-<alpha %>`: `white-4`, `white-8`,
 | `field` | `ink-925` | Text-field fill (`FloatingLabelInput`) |
 | `foreground` | `ink-50` | Body and headings |
 | `muted-foreground` | `ink-400` | Supporting copy |
-| `text-subtle` | `ink-600` | The third text tier; unused by the site today, kept for the design file's image placeholder |
 | `primary` | `amethyst-400` | Brand fills and accent text |
 | `primary-hover` | `amethyst-300` | A brand fill under the mouse (`Button`'s `brand` variant) |
 | `primary-foreground` | `amethyst-950` | Text and icons on a brand fill (filled CTA, project-card tags, sweep button) |
@@ -869,14 +868,11 @@ variables use the code's token names, so a value has the same name in both:
   pointing at its primitive, and no raw hex. Components and pages bind roles
   only; primitives are bound on the Colours page's swatches and nowhere else.
   See-through stops use `clear`.
-- **Backgrounds:** the four WebGL backgrounds are the site's shaders, ported to
+- **Backgrounds:** the three WebGL backgrounds are the site's shaders, ported to
   Pencil shader fills, so they animate in the file too. Their colour uniforms
   are bound to roles; the hex defaults in the shader
-  files are only fallbacks ([WebGL Backgrounds](#webgl-backgrounds)). Three are
-  behind the site for now: the file still has the earlier striped hero
-  (`hero-bg-*`), contact card (`contact-bg-*`) and testimonials veil (`veil-*`),
-  and lacks `violet`, `hero-door-*` and `section-*`, until the door, the event
-  horizon and the section haze are ported.
+  files are only fallbacks ([WebGL Backgrounds](#webgl-backgrounds)). The
+  contact and testimonials sections use the `section-*` roles, as on the site.
 - **Older names:** the file's variables still have the names the code used
   before it took the component library's: `surface` (now `card`),
   `text-primary` (`foreground`), `text-secondary` (`muted-foreground`),
@@ -887,6 +883,8 @@ variables use the code's token names, so a value has the same name in both:
   and Radius pages mark them: `contact-button-glow` (the Contact arc's glow,
   which CSS draws as a blurred copy of the arc), the documentation pages'
   `doc-glow*` washes, `doc-outline` and `doc-bar`, and the radii below.
+  `text-subtle` (`ink-600`) is the component library's: the file uses it for
+  the library's pages and the image placeholder.
 - **Type:** each class is four variables, `<class>-size/-weight/-leading/-tracking`.
   Sizes and tracking switch on a `breakpoint` theme with the code's steps
   (`xl` … `base`), and each page frame sets its own breakpoint. Sizes and

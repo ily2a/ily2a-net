@@ -33,11 +33,6 @@ const RUNTIME_VARS = new Map([
   ['--font-satoshi', 'next/font'],
 ])
 
-// Tokens that may go unused by the site, and why.
-const VOCABULARY = new Map([
-  ['--color-text-subtle', "the third text tier; the design file's image placeholder uses it"],
-])
-
 // Read only by tokens.ts mirrors, for WebGL and metadata (tokens.test.ts).
 const MIRRORED = /^--color-(?:background|scene-\d+)$/
 
@@ -490,7 +485,7 @@ describe('semantic tokens: the @theme block', () => {
       ...classUses,
     ])
     const unused = [...THEME.keys()].filter((name) =>
-      /^--(?:color|radius|shadow)-/.test(name) && !read.has(name) && !MIRRORED.test(name) && !VOCABULARY.has(name))
+      /^--(?:color|radius|shadow)-/.test(name) && !read.has(name) && !MIRRORED.test(name))
     expect(unused).toEqual([])
   })
 })

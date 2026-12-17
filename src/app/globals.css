@@ -120,7 +120,6 @@
   --color-field:              var(--color-ink-925);             /* text-field fill */
   --color-foreground:         var(--color-ink-50);
   --color-muted-foreground:   var(--color-ink-400);
-  --color-text-subtle:        var(--color-ink-600);
   --color-primary:            var(--color-amethyst-400);
   --color-primary-hover:      var(--color-amethyst-300);        /* a brand fill under the mouse */
   --color-primary-foreground: var(--color-amethyst-950);        /* text and icons on a brand fill */
