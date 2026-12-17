@@ -17,9 +17,10 @@ const ContentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://cdn.sanity.io https://vercel.com https://vercel.live",
   `font-src 'self' https://vercel.live`,
+  // ui.ily2a.net: the component library's demos in its case study (its dev server in development).
   // Cal.com appears only as the booking dialog's iframe. What the iframe loads
   // is governed by Cal.com's own CSP, so it needs no other directive here.
-  `frame-src https://cal.com https://app.cal.com https://www.figma.com https://embed.figma.com https://vercel.live`,
+  `frame-src https://cal.com https://app.cal.com https://www.figma.com https://embed.figma.com https://vercel.live https://ui.ily2a.net${isDev ? ' http://localhost:3100' : ''}`,
   // Vercel Analytics and Speed Insights report to this origin (/_vercel/...);
   // va.vercel-scripts.com only serves their dev-mode debug scripts.
   `connect-src 'self' ${sanityConnectSrc} https://va.vercel-scripts.com`,

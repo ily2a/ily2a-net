@@ -31,6 +31,11 @@ export interface DemoProps {
   device: DemoDevice
 }
 
+const LIBRARY = {
+  screens: { browser: { width: 960, height: 600 }, phone: { width: 375, height: 812 } },
+  url: 'ui.ily2a.net',
+} satisfies Partial<DemoMeta>
+
 export const DEMO_CATALOG = {
   'lean-onboarding': {
     title: 'Lean: onboarding flow',
@@ -45,6 +50,10 @@ export const DEMO_CATALOG = {
     screens: { browser: { width: 1440, height: 1024 }, phone: { width: 393, height: 852 } },
     url: 'myfridays.com',
   },
+  // The component library's own pages, in a frame (src/demos/library).
+  'library-theme': { title: 'ily2a/ui: any theme', ...LIBRARY },
+  'library-blueprint': { title: 'ily2a/ui: blueprints', ...LIBRARY },
+  'library-backgrounds': { title: 'ily2a/ui: backgrounds', ...LIBRARY },
 } satisfies Record<string, DemoMeta>
 
 export type DemoId = keyof typeof DEMO_CATALOG

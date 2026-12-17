@@ -13,6 +13,8 @@ export const GITHUB_URL      = `https://github.com/${GITHUB_HANDLE}`
 /** ily2a/ui, the component library built from this site. Its home page links back here. */
 export const LIBRARY_NAME    = 'ily2a/ui'
 export const LIBRARY_URL     = 'https://ui.ily2a.net'
+// Where the case study's library demos load from: the library's dev server (npm run dev there) in development.
+export const LIBRARY_ORIGIN  = process.env.NODE_ENV === 'development' ? 'http://localhost:3100' : LIBRARY_URL
 /** GitHub profile picture, served through next/image (next.config.ts remotePatterns). */
 export const GITHUB_AVATAR_URL = 'https://avatars.githubusercontent.com/u/261652727?v=4'
 /** Cal.com booking page, shown in the booking dialog's iframe. */
