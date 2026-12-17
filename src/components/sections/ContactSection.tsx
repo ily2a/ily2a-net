@@ -2,18 +2,15 @@
 
 import type { ReactNode } from 'react'
 import { m } from 'motion/react'
-import dynamic from 'next/dynamic'
 import BookingButton from '@/components/booking/BookingButton'
 import SocialLinkButton from '@/components/buttons/SocialLinkButton'
 import CopyEmailButton from '@/components/buttons/CopyEmailButton'
-import TestimonialsBg from '@/components/backgrounds/TestimonialsBg'
+import EventHorizon from '@/components/backgrounds/EventHorizon'
+import SectionDusk from '@/components/backgrounds/SectionDusk'
 import { GlassCard } from '@/components/effects/Glass'
 import { Section, SectionHeader } from '@/components/sections/Section'
 import { fadeUp } from '@/constants/animations'
-import { CONTACT_BG } from '@/constants/tokens'
 import { EMAIL, GITHUB_HANDLE, GITHUB_URL, LINKEDIN_HANDLE, LINKEDIN_URL, X_HANDLE, X_URL } from '@/constants/site'
-
-const ContactBg = dynamic(() => import('@/components/backgrounds/ContactBg'), { ssr: false })
 
 // The card's detail rows, top to bottom: the handle links to the profile, and
 // so does the icon button beside it.
@@ -41,12 +38,7 @@ export default function ContactSection() {
       id="contact"
       tabIndex={-1}
       clearNav
-      // The WebGL veil shared with Testimonials, dimmed.
-      background={(
-        <div className="absolute inset-0 opacity-35">
-          <TestimonialsBg />
-        </div>
-      )}
+      background={<SectionDusk />}
     >
 
       {/* ── Full-width header ── */}
@@ -63,12 +55,10 @@ export default function ContactSection() {
         className="relative flex flex-col gap-10 p-6 tab:p-10 desk:flex-row desk:items-center desk:justify-between desk:p-14 overflow-hidden"
         {...fadeUp(0.1)}
       >
-        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-          <ContactBg colorStops={CONTACT_BG}amplitude={1.2} blend={0.6} speed={0.5} />
-        </div>
+        <EventHorizon />
 
         {/* Copy + CTAs: stacked full width until desk, side by side from there */}
-        <div className="relative flex flex-col gap-8 desk:max-w-155">
+        <div data-hero-text="" className="relative flex flex-col gap-8 desk:max-w-155">
           <p className="heading-page text-foreground">Bring the problem everyone&apos;s avoiding.</p>
           <div className="flex flex-col gap-3 desk:flex-row">
             <BookingButton static className="w-full desk:w-auto" />

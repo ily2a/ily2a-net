@@ -215,9 +215,12 @@
   --color-divider-mid-2:   var(--color-amethyst-900);
   --color-divider-deep-1:  var(--color-amethyst-600);
   --color-divider-deep-2:  var(--color-amethyst-900);
+  /* SectionDusk: the hairline and the haze that set a section apart */
+  --color-section-line:    var(--color-amethyst-400);
+  --color-section-haze:    var(--color-violet);
   /* WebGL backgrounds' colour stops (design.md › WebGL Backgrounds). The
-     shaders read the hex mirrors in constants/tokens.ts; the veil's are used
-     as classes. scene is the hero's door and the black hole. */
+     shaders read the hex mirrors in constants/tokens.ts. scene is the hero's
+     door, the black hole and the event horizon. */
   --color-scene-1:   var(--color-ink-950);
   --color-scene-2:   var(--color-amethyst-950);
   --color-scene-3:   var(--color-amethyst-700);
@@ -225,12 +228,6 @@
   --color-scene-5:   var(--color-amethyst-400);
   --color-scene-6:   var(--color-ink-400);
   --color-scene-7:   var(--color-amethyst-50);
-  --color-contact-bg-1:  var(--color-amethyst-950);
-  --color-contact-bg-2:  var(--color-amethyst-600);
-  --color-contact-bg-3:  var(--color-amethyst-400);
-  --color-veil-1:        var(--color-amethyst-950);
-  --color-veil-2:        var(--color-amethyst-700);
-  --color-veil-3:        var(--color-amethyst-900);
 
   /* ─── Radius: roles ───────────────────────────────────────── */
   --radius-control:       var(--radius-8);  /* buttons, the Web / Mobile switch, the skip link */

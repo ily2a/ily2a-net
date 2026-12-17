@@ -41,11 +41,10 @@ export const VIOLET = '#7b59d7'
 export const BACKGROUND = INK[950]
 
 // The WebGL backgrounds' colour stops, in drawing order: --color-scene-1…7 (the
-// hero's door and the black hole) and --color-contact-bg-1…3. The shaders take hex.
+// hero's door, the black hole and the event horizon). The shaders take hex.
 export const SCENE = [
   INK[950], AMETHYST[950], AMETHYST[700], VIOLET, AMETHYST[400], INK[400], AMETHYST[50],
 ] as const
-export const CONTACT_BG = [AMETHYST[950], AMETHYST[600], AMETHYST[400]] as const
 
 // ─── Radius roles (px) ───────────────────────────────────────────
 // For geometry worked out in JS. The demo phone's --radius-device* scale with

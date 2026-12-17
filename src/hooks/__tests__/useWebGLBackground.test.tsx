@@ -5,7 +5,7 @@ import { render, screen, cleanup } from '@testing-library/react'
 import SilentErrorBoundary from '@/components/errors/SilentErrorBoundary'
 import { useWebGLBackground, type WebGLBackgroundContext } from '@/hooks/useWebGLBackground'
 
-// What ogl's Renderer throws when the browser gives it no WebGL context.
+// What a setup throws when the browser gives it no WebGL context.
 function setupWithoutWebGL(): never {
   throw new TypeError("Cannot set properties of null (setting 'renderer')")
 }

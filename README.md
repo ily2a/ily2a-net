@@ -12,7 +12,7 @@ Personal portfolio and case study site for Ily Ameur — design engineer. Built 
 | Styling | Tailwind CSS v4 (semantic type classes in `globals.css`; see design.md) |
 | CMS | Sanity v7 (hosted Studio at `/studio`) |
 | Booking | Cal.com booking page in an iframe dialog (no Cal.com SDK) |
-| WebGL | OGL; raw WebGL2 for the hero |
+| WebGL | Raw WebGL2, no library |
 | Font | Satoshi via `next/font/local` (self-hosted) |
 | Analytics | Vercel Speed Insights + Analytics |
 | Runtime | Node.js 26 (`engines` in `package.json`; keep the Vercel project setting on 26.x to match) |
@@ -171,7 +171,7 @@ Each interactive component's states, size and anatomy are in [design.md › Comp
 - **CraftSection** — project grid: the four featured projects on the home page, every project on `/craft`
 - **CapabilitiesSection** — services / capabilities list
 - **TestimonialsSection** — client testimonials grid
-- **ContactSection** — contact card: Book a call CTA with "Email me" beside it (copies the address; no `mailto:`), then LinkedIn, GitHub and X rows; the section reuses the testimonials WebGL veil behind it at 35% opacity
+- **ContactSection** — contact card: Book a call CTA with "Email me" beside it (copies the address; no `mailto:`), then LinkedIn, GitHub and X rows; `EventHorizon` behind them and `SectionDusk` behind the section
 
 **Project Cards**
 - **ProjectCard** — with a mouse or trackpad from 730px up, a hover card with blur overlay and image swap; phones and touch tablets get the phone layout (tags in the image, title and description below)
@@ -201,12 +201,11 @@ Each interactive component's states, size and anatomy are in [design.md › Comp
 **Visual Effects**
 - **SmoothCursor** — custom cursor with tight spring tracking (`SPRING_CURSOR`); expands to a labeled pill on `data-cursor-label` hover (desktop pointer only; off when `prefers-reduced-motion` and in the embedded Studio)
 - **SpotlightLayer** — radial-gradient overlay painted at the `--mx` / `--my` position that `useSpotlight` tracks; the visual half of the cursor-spotlight effect, co-located so the gradient radius/color live in one place (drawn by Button's `spotlight` prop: SpotlightButton, BackToTop)
-- **SceneBackground** — what the two shader scenes share (`Scene`: a shader, its colours and where its subject stands): compiled without blocking the page by `createAsyncShader`, placed beside or under the `data-hero-text` words, DPR capped at 1.5 for mobile INP, the canvas capped per scene, and the loop at every other frame on 120 and 144 Hz screens. Without a graphics card, or after 8 slow frames in a row, it holds one still frame. A CSS cover shows until the canvas has finished its first frame (`onFirstFrame`), then crossfades out — avoids a late background pop-in on cold load and stays visible as a fallback if WebGL never renders
+- **SceneBackground** — what the three shader scenes share (`Scene`: a shader, its colours and where its subject stands): compiled without blocking the page by `createAsyncShader`, placed beside or under the `data-hero-text` words, DPR capped at 1.5 for mobile INP, the canvas capped per scene, and the loop at every other frame on 120 and 144 Hz screens. Without a graphics card, or after 8 slow frames in a row, it holds one still frame. A CSS cover shows until the canvas has finished its first frame (`onFirstFrame`), then crossfades out — avoids a late background pop-in on cold load and stays visible as a fallback if WebGL never renders
 - **HeroDoor** — the hero's scene: a glass door shaped like the logo's "2" on a night horizon (shader in `hero-door-shader.ts`), up to 1.9 million pixels
 - **BlackHole** — the scene behind the 404 and the password gate, from the component library: a black hole over a glittering plain (shader in `black-hole-shader.ts`), up to 1 million pixels
-- **ContactBg** — WebGL (OGL) aurora-style background inside the contact card
-- **TestimonialsBg** — wrapper that loads `TestimonialsVeil` client-side only (`next/dynamic`, `ssr: false`), with a static gradient until it's ready
-- **TestimonialsVeil** — WebGL (OGL) dark veil overlay for the testimonials section
+- **EventHorizon** — the contact card's scene: a black hole's ring of light turning on its own in a band of clouds (shader in `event-horizon-shader.ts`), up to 1 million pixels. It stands between the headline and the links, or among the links once they stack
+- **SectionDusk** — CSS only, sets a section apart: a hairline along the top and a faint violet haze (contact); `closed` mirrors both along the bottom (testimonials)
 - **TextReveal** — word-by-word blur-in for the hero lines (skipped once the hero intro has played this session, and under reduced motion)
 
 **Utility**
@@ -243,7 +242,7 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 ## Constants
 
 - **animations.ts** — every Motion value, named by job: springs (`SPRING_SNAP`, `SPRING_CURSOR`, `SPRING_RISE`, …), tweens (`FIELD_MORPH`, `GLOW_FADE`, `POPOVER_IN`, …), delays, distances on a 4px scale (`SHIFT_8/12/16/20`), sizes (`PRESS_SCALE`, …), opacities and motion blurs. Components import these, never a number
-- **tokens.ts** — JS mirrors of the `globals.css` tokens, for contexts where CSS variables can't be used: the `AMETHYST` and `INK` primitive ramps and the logo's `VIOLET` (never imported by components), then the semantic `BACKGROUND` (Next.js metadata and manifest) and `SCENE` / `CONTACT_BG` (WebGL shader stops); `RADII` (`CHIP`, `FIELD`, and `FULL` standing in for the `full` keyword) for SVG / Motion geometry; every `--breakpoint-*` token (`BREAKPOINTS`) for layout decisions made in JS; and the JS-only `*_QUERY` media queries: `FINE_POINTER_QUERY` (mouse or trackpad present: the custom cursor, the `mouse:` variant, live-demo full screen) and `REDUCED_MOTION_QUERY` (`usePrefersReducedMotion`)
+- **tokens.ts** — JS mirrors of the `globals.css` tokens, for contexts where CSS variables can't be used: the `AMETHYST` and `INK` primitive ramps and the logo's `VIOLET` (never imported by components), then the semantic `BACKGROUND` (Next.js metadata and manifest) and `SCENE` (WebGL shader stops); `RADII` (`CHIP`, `FIELD`, and `FULL` standing in for the `full` keyword) for SVG / Motion geometry; every `--breakpoint-*` token (`BREAKPOINTS`) for layout decisions made in JS; and the JS-only `*_QUERY` media queries: `FINE_POINTER_QUERY` (mouse or trackpad present: the custom cursor, the `mouse:` variant, live-demo full screen) and `REDUCED_MOTION_QUERY` (`usePrefersReducedMotion`)
 - **layout.ts** — `ARTICLE_IMAGE_SIZES`, the `sizes` string for case-study cover and body images, mirroring the article column's width at each breakpoint
 - **site.ts** — `SITE_URL`, `SITE_NAME`, `SITE_BRAND` (Google site name `ily2a` / `applicationName`), `EMAIL`, `LINKEDIN_HANDLE` / `LINKEDIN_URL`, `X_HANDLE` / `X_URL`, `GITHUB_HANDLE` / `GITHUB_URL`, `LIBRARY_NAME` / `LIBRARY_URL` (the component library), `GITHUB_AVATAR_URL` (the hero GitHub card's avatar), `CAL_BOOKING_URL`, `OG_IMAGE` (default share image and its size), `SEARCH_THUMBNAIL` (the hero door in a square, for Google's result thumbnail), `SITE_DESCRIPTION`, `CRAFT_DESCRIPTION`. Components read these instead of typing the name, email, handles or URLs
 
@@ -275,7 +274,6 @@ Styling uses Tailwind v4 with a custom `@theme` block in `globals.css`. Typograp
 - **cal-embed-message.ts** — parses Cal.com embed `postMessage` payloads (`CAL::__closeIframe`, `CAL::__dimensionChanged`, plus legacy `type` names) for BookingButton
 - **studio.ts** — the embedded Studio's route: `STUDIO_PATH` (also `sanity.config.ts`'s `basePath`), `isStudioPath` (keeps the custom cursor out of it) and `dropStudioEvents` (the Analytics / Speed Insights `beforeSend` that drops Studio visits)
 - **async-shader.ts** — `createAsyncShader(container, fragment, uniforms)`: raw WebGL2 for the scenes (the hero's takes over a second to compile on a first visit); `status()` says when it is ready (`KHR_parallel_shader_compile`) and `finished()` when the last frame is done (a fence), so nothing blocks the main thread; `noCard` says when the processor does the drawing. The caller adds the canvas to the page
-- **shader-canvas.ts** — `createShaderCanvas(container, { renderer, vertex, fragment, uniforms })`: the GL plumbing the OGL backgrounds (all but the hero) share (ogl renderer with DPR capped at `MAX_DPR` 1.5 by default, one full-screen triangle, the canvas appended, `draw()`, and `release()` that removes the canvas, frees the program and geometry and loses the context); each background keeps its own uniforms, resize and frame logic
 - **set-ref.ts** — `setRef(ref, el)` hands a node to a ref of either kind (callback or object); Button uses it to pass its node to a caller's ref and its spotlight at once
 
 ## Deployment

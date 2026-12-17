@@ -39,7 +39,7 @@ const VOCABULARY = new Map([
 ])
 
 // Read only by tokens.ts mirrors, for WebGL and metadata (tokens.test.ts).
-const MIRRORED = /^--color-(?:background|scene-\d+|contact-bg-\d+)$/
+const MIRRORED = /^--color-(?:background|scene-\d+)$/
 
 const COLOR_ROLES = new Set(tokenNames(THEME, '--color-'))
 const RADIUS_ROLES = new Set(tokenNames(THEME, '--radius-'))

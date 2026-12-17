@@ -101,7 +101,7 @@ Rules:
   its rendered width.
 - **No opacity modifiers.** A translucent colour is its own primitive
   (`amethyst-400-20` is amethyst-400 at 20%) with its own role (`cursor`). A
-  whole layer that fades, like the testimonials tint, uses element `opacity`.
+  whole layer that fades, like the section haze, uses element `opacity`.
 - **Component roles.** A brand colour used inside one component gets a role
   named for it: `<part>` is a fill, `on-<part>` the text or icon on it,
   `<part>-border` its outline, states add `-hover` / `-pressed`, and gradient
@@ -129,7 +129,8 @@ this one; the library runs the same check.
 ## Color
 
 Dark theme only. Amethyst is the single brand hue; the logo's violet appears
-only in the shader scenes (the hero's door, the black hole).
+only in the shader scenes (the hero's door, the black hole, the event horizon)
+and the section haze.
 
 ### Primitives
 
@@ -205,7 +206,8 @@ Translucent steps are named `<colour>-<alpha %>`: `white-4`, `white-8`,
 | GitHub hover card (hero) | `contribution-0…4` → `white-8`, `600`, `400`, `200`, `50` (none to busiest) |
 | Library card (hero) | `blueprint` → `amethyst-400-50` (dashed outlines), `blueprint-track` → `white-8` (switch and slider tracks); the rest is `primary` / `primary-foreground` / `foreground` |
 | Capability dividers | `divider-light-1/2` → `400` / `700` (Product Design, Skills); `divider-mid-1/2` → `500` / `900` (Tools); `divider-deep-1/2` → `600` / `900` (Design Engineering) |
-| WebGL backgrounds | `scene-1…7` (the hero's door and the black hole) → `ink-950`, `950`, `700`, `violet`, `400`, `ink-400`, `50`; `contact-bg-1…3` → `950`, `600`, `400`; `veil-1…3` → `950`, `700`, `900` |
+| Section separator | `section-line` → `400` (hairline), `section-haze` → `violet` |
+| WebGL backgrounds | `scene-1…7` (the hero's door, the black hole, the event horizon) → `ink-950`, `950`, `700`, `violet`, `400`, `ink-400`, `50` |
 
 The sweep button paints its five stops left to right at 0 / 20 / 40 / 70 /
 100%, mirrored back out to `sweep-button-1` at 200%, at
@@ -397,10 +399,9 @@ Tailwind's default `sm` and `2xl` are switched off (`initial` in `@theme`), so
 
 Mirrored in `tokens.ts`, for what CSS can't reach: the primitive ramps
 `AMETHYST`, `INK` and `VIOLET` (in full, but components never import them), and the
-semantic `BACKGROUND` (metadata and manifest), `SCENE` / `CONTACT_BG`
-(the WebGL backgrounds' stops), `RADII` (`CHIP` and `FIELD`
-for Motion and SVG geometry, plus `FULL`, a number standing in for the `full`
-keyword so Motion can animate it) and every `--breakpoint-*` (`BREAKPOINTS`;
+semantic `BACKGROUND` (metadata and manifest), `SCENE` (the WebGL
+backgrounds' stops), `RADII` (`CHIP` and `FIELD` for Motion and SVG geometry,
+plus `FULL`, a number standing in for the `full` keyword so Motion can animate it) and every `--breakpoint-*` (`BREAKPOINTS`;
 all six are read in JS: navbar, booking modal, image `sizes`, live demos).
 Compare breakpoints with `<`, like a CSS min-width variant:
 `width < BREAKPOINTS.TAB` means "below `tab:`". The `*_QUERY` media queries
@@ -870,12 +871,12 @@ variables use the code's token names, so a value has the same name in both:
   See-through stops use `clear`.
 - **Backgrounds:** the four WebGL backgrounds are the site's shaders, ported to
   Pencil shader fills, so they animate in the file too. Their colour uniforms
-  are bound to the same roles the site feeds them (`contact-bg-*`,
-  `black-hole-*`, `veil-*`, `background`); the hex defaults in the shader
-  files are only fallbacks ([WebGL Backgrounds](#webgl-backgrounds)). The hero
-  is the exception for now: the file still has the earlier striped one on its
-  own `hero-bg-*` roles, and lacks `violet` and `hero-door-*`, until the door
-  scene is ported.
+  are bound to roles; the hex defaults in the shader
+  files are only fallbacks ([WebGL Backgrounds](#webgl-backgrounds)). Three are
+  behind the site for now: the file still has the earlier striped hero
+  (`hero-bg-*`), contact card (`contact-bg-*`) and testimonials veil (`veil-*`),
+  and lacks `violet`, `hero-door-*` and `section-*`, until the door, the event
+  horizon and the section haze are ported.
 - **Older names:** the file's variables still have the names the code used
   before it took the component library's: `surface` (now `card`),
   `text-primary` (`foreground`), `text-secondary` (`muted-foreground`),
@@ -993,43 +994,43 @@ refuses arbitrary z-indexes and bare steps above 10.
 
 ## WebGL Backgrounds
 
-WebGL shader backgrounds (`HeroDoor`, `ContactBg` inside the contact card,
-`TestimonialsVeil` via lazy `TestimonialsBg` — full strength behind Testimonials,
-`opacity-35` behind the Contact section — and `BlackHole`, behind the 404 and the password gate) share
-`useWebGLBackground`: pauses
+Three WebGL scenes, `HeroDoor`, `BlackHole` (behind the 404 and the password
+gate) and `EventHorizon` (inside the contact card), run on `SceneBackground` and
+share `useWebGLBackground`: pauses
 RAF when off-screen, tab-hidden, or modal-occluded (via the framework-agnostic
-`modal-store`); honors reduced motion; rebuilds on GL context loss. `ContactBg`
-and `TestimonialsVeil` build their GL with `createShaderCanvas` (`lib/shader-canvas.ts`): the ogl
-renderer, one full-screen triangle with its shader, the canvas in the
-container, and the release (canvas out, program and geometry freed, context
-lost). DPR is capped at 1.5 (`MAX_DPR`) by default; `HeroDoor` also caps its
-canvas at 1.9 million pixels and `BlackHole` at 1 million; `TestimonialsVeil` passes
-`dpr: 1` (expensive CPPN fragment). Colours come from the `tokens.ts` mirrors
-of their roles (`SCENE`, `CONTACT_BG`, `BACKGROUND`) →
+`modal-store`); honors reduced motion; rebuilds on GL context loss. DPR is
+capped at 1.5 (`MAX_DPR`), and each scene caps its canvas: `HeroDoor` at 1.9
+million pixels, `BlackHole` and `EventHorizon` at 1 million. Colours come from
+the `tokens.ts` mirror of their roles (`SCENE`) →
 `hexToRgbNormalized` (`lib/color.ts`), since CSS vars can't reach shader uniforms.
-Resolution uniforms are in drawing-buffer pixels, the unit `gl_FragCoord` counts
-in: dividing by CSS pixels stretched `ContactBg` 1.5× on retina screens, and
-cropped `TestimonialsVeil` (drawn at 0.6× size) to 60% of its pattern.
+Resolution uniforms are in drawing-buffer pixels, the unit `gl_FragCoord` counts in.
 The hero's scene is a glass door shaped like the logo's "2" on a night
 horizon, its light running over the ground. The door places itself from the
 `data-hero-text` column: beside the text or under it, whichever lets it
 stand taller. Its shader (`hero-door-shader.ts`) takes over a second to compile
 on a first visit, so it runs on `createAsyncShader` (`lib/async-shader.ts`)
-instead of ogl, through `SceneBackground`, which the black hole shares: it never asks about the program until the browser says it has
-compiled, so the page stays usable meanwhile. The canvas joins the page only
+through `SceneBackground`: it never asks about the program until the browser
+says it has compiled, so the page stays usable meanwhile. The canvas joins the page only
 once its first frame is done, which a fence reports without waiting.
 The black hole, from the component library, stands right of the words, or under
 them when there's less than 150px there, and dims behind them.
-Both draw at most every other frame on 120 and 144 Hz screens
-(`maxFps: 90`; the other backgrounds take 60). With no graphics card (the
+The event horizon turns on its own and ignores the pointer. It stands between the
+headline and the links, or among the links once they stack, and its clouds stay
+dark enough for the words over them.
+All three draw at most every other frame on 120 and 144 Hz screens
+(`maxFps: 90`). With no graphics card (the
 renderer's name says so), or after 8 frames in a row over 120ms, they hold still,
 fully open, like under reduced motion.
-Hero shows a CSS gradient placeholder (the black hole, the page background) until the first frame, then crossfades —
+Hero shows a CSS gradient placeholder (the others, the page background) until the first frame, then crossfades —
 no late pop-in, and a graceful fallback if WebGL never paints.
 Without WebGL (hardware acceleration off, a blocklisted GPU, a VM) `setup`
 throws; the hook catches it and leaves that background empty, so the section
 around it (the contact card, the hero) stays instead of reaching an error
 boundary.
+
+A section's own background only sets it apart, it isn't a picture: `SectionDusk`,
+CSS only, draws a hairline along the top with a faint violet haze under it
+(contact), and the same along the bottom when `closed` (testimonials).
 
 ---
 

@@ -1,8 +1,8 @@
 // A full-screen shader that compiles without freezing the page, for one heavy
-// enough to take a second on a first visit (SceneBackground). ogl's Program reads the
-// shader's log and link status as soon as it's built, which makes the browser
-// wait for the compile. Here nothing is asked of the program until the browser
-// says it's done. The lighter backgrounds use createShaderCanvas.
+// enough to take a second on a first visit (SceneBackground). The usual way
+// reads the shader's log and link status as soon as it's built, which makes the
+// browser wait for the compile. Here nothing is asked of the program until the browser
+// says it's done.
 
 /** One triangle, bigger than the canvas. It needs no vertex buffer. */
 const VERTEX = `#version 300 es

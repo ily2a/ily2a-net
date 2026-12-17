@@ -38,8 +38,8 @@ export interface WebGLBackgroundContext {
 type WebGLBackgroundSetup = (container: HTMLElement) => WebGLBackgroundContext
 
 // Shared lifecycle for the WebGL backgrounds. Owns the parts that were
-// duplicated (and drifting) across SceneBackground (HeroDoor, BlackHole) /
-// ContactBg / TestimonialsVeil:
+// duplicated (and drifting) across the backgrounds, SceneBackground's
+// now (HeroDoor, BlackHole, EventHorizon):
 //   - pause the RAF loop when the container is scrolled off-screen
 //     (IntersectionObserver), when the tab is hidden (visibilitychange), or when
 //     a blocking modal covers the canvas (modal store — IntersectionObserver
@@ -105,12 +105,12 @@ export function useWebGLBackground(
     let onContextRestored: (() => void) | null = null
 
     // False when setup() throws. Without WebGL (hardware acceleration off, a
-    // blocklisted GPU, a VM or remote desktop) ogl throws building its
-    // renderer. Uncaught, that error reached the nearest error boundary: the
+    // blocklisted GPU, a VM or remote desktop) setup throws building its
+    // context. Uncaught, that error reached the nearest error boundary: the
     // contact section's dropped the whole section, Book a call and email
     // included, and the hero and testimonials have none, so it took the page to
-    // app/error.tsx. Now the background just stays empty (HeroDoor keeps its CSS
-    // placeholder, TestimonialsBg its gradient layers).
+    // app/error.tsx. Now the background just stays empty, or keeps its CSS
+    // cover.
     const buildGl = (): boolean => {
       try {
         ctx = setup(container)
@@ -131,7 +131,7 @@ export function useWebGLBackground(
       onContextLost = (e: Event) => {
         // preventDefault is required for the browser to fire `restored`. Stop
         // the loop; we rebuild from scratch on restore rather than attempting a
-        // partial ogl recovery.
+        // partial recovery.
         e.preventDefault()
         stop()
       }

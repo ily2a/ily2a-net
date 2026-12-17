@@ -6,8 +6,10 @@ import { HERO_BG_REVEAL } from '@/constants/animations'
 import { useWebGLBackground } from '@/hooks/useWebGLBackground'
 import { createAsyncShader, type Uniforms } from '@/lib/async-shader'
 import { hexToRgbNormalized } from '@/lib/color'
-import { MAX_DPR } from '@/lib/shader-canvas'
 
+/** The device-pixel cap. On a DPR-3 phone a full-screen shader would otherwise
+ *  render 9× the pixels, which saturates the GPU and hurts INP. */
+const MAX_DPR = 1.5
 /** Every other frame at 120 and 144 Hz, all of them at 60 Hz (the hook's maxFps). */
 const MAX_FPS = 90
 /** This many frames in a row over this long, and the scene holds still: the page needs the time more. */

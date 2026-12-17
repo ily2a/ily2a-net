@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  AMETHYST, BACKGROUND, BREAKPOINTS, CONTACT_BG, INK, RADII, SCENE, VIOLET,
+  AMETHYST, BACKGROUND, BREAKPOINTS, INK, RADII, SCENE, VIOLET,
 } from '@/constants/tokens'
 import { PRIMITIVES, THEME, resolveToken, tokenNames } from './globals-css'
 
@@ -44,11 +44,8 @@ describe('tokens.ts mirrors globals.css', () => {
     expect(lower(BACKGROUND)).toBe(lower(resolveToken('--color-background')))
   })
 
-  it.each([
-    ['SCENE', SCENE, 'scene'],
-    ['CONTACT_BG', CONTACT_BG, 'contact-bg'],
-  ] as const)('%s', (_, mirror, name) => {
-    expect(mirror.map(lower)).toEqual(stops(name))
+  it('SCENE', () => {
+    expect(SCENE.map(lower)).toEqual(stops('scene'))
   })
 
   it.each(Object.entries(RADII).filter(([key]) => key !== 'FULL'))('RADII.%s', (key, value) => {
