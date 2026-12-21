@@ -5,6 +5,7 @@ import { useCallback, type ComponentPropsWithRef, type ElementType, type ReactNo
 import { SPRING_SNAP, INSTANT, HOVER_LIFT, PRESS_SCALE } from '@/constants/animations'
 import { useButtonState, type ButtonState } from '@/hooks/useButtonState'
 import { useIsTouch } from '@/hooks/useIsTouch'
+import { useSpacePress } from '@/hooks/useSpacePress'
 import { useSpotlight } from '@/hooks/useSpotlight'
 import SpotlightLayer from '@/components/effects/SpotlightLayer'
 import { setRef } from '@/lib/set-ref'
@@ -196,6 +197,8 @@ export default function Button<C extends ElementType = typeof m.button>({
   const { state, handlers } = useButtonState()
   const isTouch = useIsTouch()
   const { ref: glowRef, onMouseMove: glowMove } = useSpotlight()
+  // Space presses like Enter, so a key press looks like a click.
+  const keys = useSpacePress()
   const callerRef = own.ref
   const bothRefs = useCallback((el: HTMLElement | null) => {
     glowRef(el)
@@ -203,7 +206,7 @@ export default function Button<C extends ElementType = typeof m.button>({
   }, [glowRef, callerRef])
 
   // Defaults first: the caller's own props win.
-  const defaults: Record<string, unknown> = {}
+  const defaults: Record<string, unknown> = { ...keys }
   let content = children
 
   const states = variant && STATES[variant]

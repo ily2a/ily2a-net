@@ -3,7 +3,8 @@
 import type { RefObject } from 'react'
 import { m, AnimatePresence } from 'motion/react'
 import CloseButton from '@/components/buttons/CloseButton'
-import { DIALOG_SCALE, SPRING_SNAP } from '@/constants/animations'
+import { DIALOG_OUT, DIALOG_SCALE, SPRING_SNAP } from '@/constants/animations'
+import { useShowSpinner } from '@/hooks/useShowSpinner'
 import { CAL_BOOKING_URL, SITE_NAME } from '@/constants/site'
 import { TextLink } from '@/components/ui/TextLink'
 
@@ -55,6 +56,10 @@ export default function BookingDialog({
   // breakpoint variants. dvh, not vh: on mobile, 100vh includes the area behind
   // the collapsible browser chrome, which clipped the dialog's bottom edge
   // while the URL bar was visible. dvh tracks the actual visible viewport.
+  // The spinner waits until the calendar has taken a moment, then stays long
+  // enough to be seen.
+  const spinning = useShowSpinner(open && !iframeLoaded && !iframeError)
+
   const frameGeometry = isNarrowLayout
     ? `relative w-full max-w-215 max-h-200 ${isMobile ? 'h-[calc(100dvh-(--spacing(10)))]' : 'h-[calc(100dvh-(--spacing(20)))]'}`
     : 'absolute inset-y-16 inset-x-40'
@@ -67,7 +72,8 @@ export default function BookingDialog({
           onClick={onClose}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          // It closes quicker than it opens.
+          exit={{ opacity: 0, transition: DIALOG_OUT }}
           transition={SPRING_SNAP}
           // Keep a space after every class: a class written right against ${
           // isn't seen by Tailwind's scanner, so it would never be generated.
@@ -84,7 +90,7 @@ export default function BookingDialog({
             onClick={(e) => e.stopPropagation()}
             initial={{ opacity: 0, scale: DIALOG_SCALE }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: DIALOG_SCALE }}
+            exit={{ opacity: 0, scale: DIALOG_SCALE, transition: DIALOG_OUT }}
             transition={SPRING_SNAP}
             className={`${FRAME_CLASS} ${frameGeometry}`}
           >
@@ -94,7 +100,7 @@ export default function BookingDialog({
             </div>
 
             {/* Spinner shown while iframe loads */}
-            {!iframeLoaded && !iframeError && (
+            {spinning && !iframeError && (
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                 <div role="status" aria-label="Loading calendar" className="booking-spinner" />
               </div>

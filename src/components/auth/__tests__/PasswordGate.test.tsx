@@ -77,6 +77,29 @@ describe('PasswordGate', () => {
     expect(behind.inert).toBe(false)
   })
 
+  it('says Checking… only once the check has taken a moment, and the answer waits for it', async () => {
+    let answer: (response: unknown) => void = () => {}
+    vi.stubGlobal('fetch', vi.fn(() => new Promise((resolve) => { answer = resolve })))
+    render(<PasswordGate />)
+    vi.useFakeTimers()
+    fireEvent.change(screen.getByLabelText('Got the password?'), { target: { value: 'secret' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Unlock case study' }))
+    expect(screen.queryByRole('button', { name: 'Checking…' })).toBeNull()
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(300) })
+    expect(screen.getByRole('button', { name: 'Checking…' })).not.toBeNull()
+
+    // Wrong, 100ms after it showed: it's still read out until it has been up 500ms.
+    await act(async () => { await vi.advanceTimersByTimeAsync(100) })
+    await act(async () => { answer({ status: 200, json: async () => ({ success: false }) }) })
+    expect(screen.queryByText('Incorrect password. Try again.')).toBeNull()
+    await act(async () => { await vi.advanceTimersByTimeAsync(400) })
+    expect(screen.getByText('Incorrect password. Try again.')).not.toBeNull()
+    // Checking… gives way on the next tick.
+    await act(async () => { await vi.advanceTimersByTimeAsync(0) })
+    expect(screen.getByRole('button', { name: 'Unlock case study' })).not.toBeNull()
+  })
+
   it('keeps the eye toggle’s name and reports its state with aria-pressed', () => {
     // Regression: the name switched to "Hide password" as well, so a screen
     // reader heard "Hide password, pressed".

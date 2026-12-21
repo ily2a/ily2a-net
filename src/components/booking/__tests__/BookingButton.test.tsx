@@ -105,14 +105,16 @@ describe('BookingButton', () => {
 
       expect(screen.queryByRole('alert')).toBeNull()
       expect(screen.queryByText("The calendar couldn't load.")).toBeNull()
-      expect(screen.getByRole('status', { name: 'Loading calendar' })).not.toBeNull()
       expect(screen.getByTitle('Book a call with Ily Ameur').getAttribute('height')).toBe('600')
+      // The spinner comes back once the calendar has taken a moment again.
+      await act(async () => { await vi.advanceTimersByTimeAsync(300) })
+      expect(screen.getByRole('status', { name: 'Loading calendar' })).not.toBeNull()
     } finally {
       vi.useRealTimers()
     }
   })
 
-  it('remounts the iframe when the dialog is reopened during the exit window', () => {
+  it('remounts the iframe when the dialog is reopened during the exit window', async () => {
     render(React.createElement(BookingButton))
     fireEvent.click(bookButton())
     const first = screen.getByTitle('Book a call with Ily Ameur')
@@ -125,7 +127,28 @@ describe('BookingButton', () => {
     const second = screen.getByTitle('Book a call with Ily Ameur')
     expect(second).not.toBe(first)
     expect(first.isConnected).toBe(false)
-    expect(screen.getByRole('status', { name: 'Loading calendar' })).not.toBeNull()
+    expect(await screen.findByRole('status', { name: 'Loading calendar' })).not.toBeNull()
+  })
+
+  it('shows the spinner only once the calendar has taken a moment, then long enough to be seen', async () => {
+    vi.useFakeTimers()
+    try {
+      render(React.createElement(BookingButton))
+      fireEvent.click(bookButton())
+      expect(screen.queryByRole('status', { name: 'Loading calendar' })).toBeNull()
+      await act(async () => { await vi.advanceTimersByTimeAsync(300) })
+      expect(screen.getByRole('status', { name: 'Loading calendar' })).not.toBeNull()
+
+      // Loaded 100ms after it showed: it stays until it has been up 500ms.
+      await act(async () => { await vi.advanceTimersByTimeAsync(100) })
+      fireEvent.load(screen.getByTitle('Book a call with Ily Ameur'))
+      await act(async () => { await vi.advanceTimersByTimeAsync(300) })
+      expect(screen.getByRole('status', { name: 'Loading calendar' })).not.toBeNull()
+      await act(async () => { await vi.advanceTimersByTimeAsync(100) })
+      expect(screen.queryByRole('status', { name: 'Loading calendar' })).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('closes and resizes from Cal.com fullType messages, and ignores a foreign origin', async () => {
@@ -181,8 +204,9 @@ describe('BookingButton', () => {
       const trigger = bookButton()
       trigger.focus()
       fireEvent.click(trigger)
-      // The calendar hasn't loaded, and the page behind is already out of reach.
-      expect(screen.getByRole('status', { name: 'Loading calendar' })).not.toBeNull()
+      // The calendar hasn't loaded (its spinner waits a moment), and the page
+      // behind is already out of reach.
+      expect(screen.queryByRole('status', { name: 'Loading calendar' })).toBeNull()
       expect(main.inert).toBe(true)
       expect(skipLink.inert).toBe(true)
       expect(screen.getByRole('dialog').inert).toBeFalsy()

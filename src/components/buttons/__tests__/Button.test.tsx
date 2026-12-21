@@ -52,3 +52,24 @@ describe('Button hover fill', () => {
     expect(seen.props.whileHover).toEqual({ opacity: 1 })
   })
 })
+
+describe('Button keys', () => {
+  it('presses on Space as Motion does on Enter, so a key press looks like a click', () => {
+    render(<Button variant="brand" press="scale" />)
+    const button = document.createElement('button')
+    const fired: string[] = []
+    for (const type of ['pointerdown', 'pointerup', 'pointercancel']) button.addEventListener(type, () => fired.push(type))
+    const handler = (name: string) => seen.props[name] as (event: { key?: string; currentTarget: HTMLElement }) => void
+    handler('onKeyDown')({ key: ' ', currentTarget: button })
+    handler('onKeyDown')({ key: ' ', currentTarget: button })
+    handler('onKeyUp')({ key: ' ', currentTarget: button })
+    // Enter is Motion's own.
+    handler('onKeyDown')({ key: 'Enter', currentTarget: button })
+    expect(fired).toEqual(['pointerdown', 'pointerup'])
+
+    // Focus leaves while it's held: the press is called off.
+    handler('onKeyDown')({ key: ' ', currentTarget: button })
+    handler('onBlur')({ currentTarget: button })
+    expect(fired).toEqual(['pointerdown', 'pointerup', 'pointerdown', 'pointercancel'])
+  })
+})

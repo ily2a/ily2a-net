@@ -393,7 +393,7 @@
 }
 
 /* ─── Scrollbar ───────────────────────────────────────────────── */
-::-webkit-scrollbar { width: --spacing(1.5); }
+::-webkit-scrollbar { width: --spacing(1.5); height: --spacing(1.5); }
 ::-webkit-scrollbar-track { background: none; }
 ::-webkit-scrollbar-thumb { @apply rounded-full bg-scrollbar; }
 ::-webkit-scrollbar-thumb:hover { @apply bg-scrollbar-hover; }

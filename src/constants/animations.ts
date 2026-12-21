@@ -43,10 +43,11 @@ export const HOVER_IMAGE_FADE = { duration: 0.3,  ease: EASE_OUT }
 export const POPOVER_IN       = { duration: 0.2,  ease: EASE_OUT }
 export const POPOVER_OUT      = { duration: 0.12, ease: EASE_OUT }
 // GitHub contributions: the total counts up; each cell pops in, the first
-// at `start`, the rest spread over `span` seconds, a week at a time.
+// at `start`, the rest spread over `span` seconds, a week at a time, so all
+// have started by 0.3s (a list is in within ~300ms, Motion rules).
 export const COUNT_UP         = { duration: 0.8,  ease: EASE_OUT }
 export const CELL_POP         = { duration: 0.25, ease: EASE_OUT }
-export const CELL_WAVE        = { start: 0.1, span: 0.5 }
+export const CELL_WAVE        = { start: 0.1, span: 0.2 }
 // Library card: drawn components turn real one by one, the first at `start`,
 // the next every `step`; a part that moves (a thumb, a tick) follows its fill
 // by `late`.
@@ -60,6 +61,16 @@ export const HERO_BG_REVEAL   = { duration: 0.24, ease: EASE_OUT }
 // Live demos: the phone fading into full screen; the frame after a device switch.
 export const FULLSCREEN_FADE  = { duration: 0.2,  ease: EASE_OUT }
 export const DEVICE_SWITCH    = { duration: 0.35, ease: EASE_OUT }
+
+// The booking dialog opens on SPRING_SNAP and closes quicker, on this.
+export const DIALOG_OUT       = { duration: 0.12, ease: EASE_OUT }
+
+// ─── Waiting ──────────────────────────────────────────────────
+// A busy sign (the booking spinner, "Checking…") shows only once the work has
+// taken SPINNER_WAIT_MS, so quick work never shows one, and then stays at
+// least SPINNER_HOLD_MS, so it never flashes: the result waits for it.
+export const SPINNER_WAIT_MS = 300
+export const SPINNER_HOLD_MS = 500
 
 // ─── Password gate ────────────────────────────────────────────
 export const GATE_RISE   = { ...SPRING_RISE, delay: 0.05 }     // the card rises in
@@ -88,7 +99,7 @@ export const SHAKE_X = [0, -8, 8, -6, 6, -3, 3, 0]
 export const PRESS_SCALE        = 0.97 // a pressed button or touch card
 export const CURSOR_PRESS_SCALE = 0.96 // the custom cursor while clicking
 export const POPOVER_SCALE      = 0.97 // a hero preview card opens from here
-export const BLUEPRINT_PRESS_SCALE = 0.94 // the library card's small drawn button, pressed
+export const BLUEPRINT_PRESS_SCALE = 0.95 // the library card's small drawn button, pressed: no press goes below 0.95
 export const DIALOG_SCALE       = 0.98 // the booking dialog opens from and closes to here
 export const HERO_CTA_SCALE     = 0.5  // the hero buttons grow in from half size
 export const CURSOR_LABEL_SCALE = 0.25 // the cursor's label pops from a quarter
@@ -152,10 +163,20 @@ export const HERO_NAV_DELAY      = 1.8  // navbar slides up just after buttons
 export const VIEWPORT_ONCE = { once: true, margin: '-80px' } as const
 
 // Grid stagger for card lists entering on scroll (Craft + Capabilities).
-// Parent goes on the grid, child on each card.
+// Parent goes on the grid, child on each card. Cards start STAGGER_STEP apart,
+// closer in a long grid, so the last one has started by STAGGER_SPAN: a list
+// is in within ~300ms (design.md › Motion rules).
+const STAGGER_STEP = 0.05
+const STAGGER_SPAN = 0.3
 export const STAGGER_PARENT: Variants = {
   hidden: { opacity: 1 },
-  show:   { opacity: 1, transition: { staggerChildren: 0.05, delayChildren: 0.05 } },
+  show:   {
+    opacity: 1,
+    transition: {
+      delayChildren: (i: number, total: number) =>
+        STAGGER_STEP + i * Math.min(STAGGER_STEP, (STAGGER_SPAN - STAGGER_STEP) / Math.max(1, total - 1)),
+    },
+  },
 }
 export const STAGGER_CHILD: Variants = {
   hidden: { opacity: 0, y: SHIFT_12 },

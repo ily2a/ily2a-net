@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { m, AnimatePresence } from 'motion/react'
 import { GATE_EXIT, GATE_HOLD_MS, GATE_RISE, GATE_SHAKE, GATE_SWAP, GATE_SWAP_SCALE, GATE_TICK, GATE_TICK_SCALE, INSTANT, SHAKE_X, SHIFT_20, SPRING_POP } from '@/constants/animations'
 import { useInertOthers } from '@/hooks/useInertOthers'
+import { holdSpinner, useShowSpinner } from '@/hooks/useShowSpinner'
 import BlackHole from '@/components/backgrounds/BlackHole'
 import FloatingNav from '@/components/nav/FloatingNav'
 import SilentErrorBoundary from '@/components/errors/SilentErrorBoundary'
@@ -13,6 +14,22 @@ import Button from '@/components/buttons/Button'
 const SESSION_KEY = 'cs_unlocked'
 
 type GateStatus = 'idle' | 'checking' | 'error' | 'success' | 'ratelimited'
+
+// A network or server error is 'failed': it reads as a wrong try, but the
+// password stays.
+async function check(password: string): Promise<'success' | 'wrong' | 'ratelimited' | 'failed'> {
+  try {
+    const res = await fetch('/api/unlock', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ password }),
+    })
+    if (res.status === 429) return 'ratelimited'
+    return (await res.json()).success ? 'success' : 'wrong'
+  } catch {
+    return 'failed'
+  }
+}
 
 export default function PasswordGate() {
   // Read sessionStorage synchronously via lazy initializer — runs once on
@@ -33,38 +50,27 @@ export default function PasswordGate() {
   // the gate starts to fade out.
   useInertOthers(gateRef, !unlocked)
 
+  // "Checking…" shows only once the check has taken a moment, then stays long
+  // enough to be read (design.md › Motion rules).
+  const checking = useShowSpinner(status === 'checking')
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (!password.trim() || busyRef.current) return
     busyRef.current = true
     setStatus('checking')
-    let succeeded = false
-    try {
-      const res  = await fetch('/api/unlock', {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ password }),
-      })
-      if (res.status === 429) {
-        setStatus('ratelimited')
-        return
-      }
-      const data = await res.json()
-      if (data.success) {
-        succeeded = true
-        sessionStorage.setItem(SESSION_KEY, '1')
-        setStatus('success')
-        setTimeout(() => setUnlocked(true), GATE_HOLD_MS)
-      } else {
-        setStatus('error')
-        setPassword('')
-      }
-    } catch {
-      setStatus('error')
-    } finally {
-      // Keep locked after success so Enter can't fire again during the exit delay.
-      if (!succeeded) busyRef.current = false
+    // The answer waits until a "Checking…" that showed has been read.
+    const answer = await holdSpinner(check(password))
+    if (answer === 'success') {
+      sessionStorage.setItem(SESSION_KEY, '1')
+      setStatus('success')
+      setTimeout(() => setUnlocked(true), GATE_HOLD_MS)
+      // Stays busy after success, so Enter can't fire again during the exit delay.
+      return
     }
+    busyRef.current = false
+    setStatus(answer === 'ratelimited' ? 'ratelimited' : 'error')
+    if (answer === 'wrong') setPassword('')
   }
 
   return (
@@ -206,14 +212,14 @@ export default function PasswordGate() {
 
               <Button
                 type="submit"
-                disabled={status === 'checking' || status === 'success' || status === 'ratelimited'}
+                disabled={checking || status === 'success' || status === 'ratelimited'}
                 aria-busy={status === 'checking'}
                 press="scale"
                 block
                 variant="sweep"
                 className="w-full btn-label disabled:opacity-50 disabled:pointer-events-none"
               >
-                {status === 'checking' ? 'Checking…' : 'Unlock case study'}
+                {checking ? 'Checking…' : 'Unlock case study'}
               </Button>
             </form>
 

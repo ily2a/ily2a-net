@@ -511,6 +511,50 @@ equal) and `--transition-duration-sweep` / `-sweep-label` / `-logo`, used as
 `ease-*` (Tailwind's own `ease-in`/`-out`/`-in-out` are allowed), any CSS
 `delay-*`, and raw times or curves in a `transition`/`animation` declaration.
 
+**Rules.** Taken on 2026-12-21 from transitions.dev's motion rules, in our
+words: their ideas, not their numbers or names (their `--ease-out` and
+`--ease-in-out` would clash with Tailwind's). They hold for this site, the
+library's components and the library's own site.
+1. **Closing is quicker than opening.** Nothing bounces or waits on the way
+   out: `POPOVER_OUT` after `POPOVER_IN`, `DIALOG_OUT` after `SPRING_SNAP`,
+   the library's popups 150ms after 200. A delay may only sequence two things
+   (an icon erases, then the next draws) or filter an accidental trigger (a
+   tooltip's wait).
+2. **Some moves take the same time both ways:** tabs, accordions, an icon or
+   a label swapping.
+3. **A press never shrinks below 0.95** (`PRESS_SCALE` 0.97 for a button with
+   text), and a key press looks like a click: Space presses a `Button` as
+   Enter does (`useSpacePress`; Motion only does Enter).
+4. **A busy sign waits.** A spinner or a "Checking…" shows only once the work
+   has taken `SPINNER_WAIT_MS` (300), so quick work never shows one, then stays
+   at least `SPINNER_HOLD_MS` (500), so it never flashes: the result waits for
+   it (`useShowSpinner`, and `holdSpinner` for work a component runs itself).
+5. **A progress bar only moves forward,** and jumps back on a reset. It slides
+   a full-width fill, never animates a width.
+6. **A list is in within ~300ms.** Items start a beat apart (50ms here), closer
+   in a long list. Nothing animates on first load, while filtering, or on a
+   page change.
+7. **Text that changes length** eases its box to the new size, or keeps its
+   size, so its neighbours never jump (`CopyEmailButton` keeps its width).
+8. **When popups stack, only the top one animates.**
+9. **A state you can toggle back turns around mid-move** instead of finishing
+   first; quick toggles don't pile up and the last one wins. Springs and CSS
+   transitions do this already: never queue a toggle behind
+   `onAnimationComplete`.
+10. **Never animate** the text caret's movement or typed characters, the
+    visitor's own scrolling, a window resize, a theme switch, or anything that
+    repeats on its own every few seconds.
+
+**Kept on purpose**, where ours wins over those rules:
+- Mouse-out snaps (hover restraint, below); only a press keeps a spring.
+- The hero entrance, TextReveal, the designed scroll entrances (`fadeUp`, the
+  card grids) and the library card's drawing animate on arrival: they're the
+  show, not feedback. A grid's stagger still fits in ~300ms.
+- Field borders fade on focus (the floating label's notch; the library's Code
+  input and Prompt input).
+- Not settled: under reduced motion the booking spinner holds still at 50%,
+  while the library's Spinner keeps turning so it never looks stuck.
+
 **Springs**
 - `SPRING_SNAP` — `{ duration: 0.18, bounce: 0 }` — press feedback and text-link fades (control hover is `INSTANT`)
 - `SPRING_CURSOR` — `{ stiffness: 1000, damping: 45, mass: 0.35, restDelta: 0.001 }` — custom cursor follow; tight tracking with a hint of ease
@@ -536,7 +580,8 @@ equal) and `--transition-duration-sweep` / `-sweep-label` / `-logo`, used as
   (`BookingButton` drops its glow). The Craft
   section's mobile "View all projects" text link taps to the brand colour.
 - `STAGGER_PARENT` / `STAGGER_CHILD` — card-grid entrance (Craft,
-  Capabilities): 50ms stagger, children `y 12→0` over 0.3s `EASE_OUT`.
+  Capabilities): 50ms stagger, closer in a long grid so the last card has
+  started by 0.3s; children `y 12→0` over 0.3s `EASE_OUT`.
 - `INSTANT` — `{ duration: 0 }` for hover/default swaps that must not inherit a spring.
 - **Hover restraint.** Hover on controls the pointer sweeps across often (icon
   buttons, the ToC, CTA hover lift) is instant (`INSTANT`); only press keeps
@@ -582,12 +627,15 @@ equal) and `--transition-duration-sweep` / `-sweep-label` / `-logo`, used as
   notch), `GLOW_FADE` 0.3s (GlassGlow; ContactButton's edge layers, arc and
   ripple), `HOVER_FADE` 0.2s / `HOVER_RISE` 0.2s from 0.1s /
   `HOVER_IMAGE_FADE` 0.3s (project card hover), `POPOVER_IN` 0.2s /
-  `POPOVER_OUT` 0.12s (the hero's preview cards), `COUNT_UP` 0.8s and `CELL_POP` 0.25s with
-  `CELL_WAVE` (first cell at 0.1s, the rest over 0.5s), `BLUEPRINT_REAL` 0.35s with
+  `POPOVER_OUT` 0.12s (the hero's preview cards), `DIALOG_OUT` 0.12s (the
+  booking dialog closing; it opens on `SPRING_SNAP`), `COUNT_UP` 0.8s and `CELL_POP` 0.25s with
+  `CELL_WAVE` (first cell at 0.1s, the rest over 0.2s), `BLUEPRINT_REAL` 0.35s with
   `BLUEPRINT_WAVE` (the library card: first component at 0.3s, then one every 0.14s; a thumb or tick follows its fill by 0.08s) and
   `BLUEPRINT_PLAY` (after 1s they keep being used, one every 0.6s),
   `HERO_BG_REVEAL` 0.24s, `FULLSCREEN_FADE` 0.2s / `DEVICE_SWITCH` 0.35s
   (live demos).
+- **Waiting**: `SPINNER_WAIT_MS` 300 and `SPINNER_HOLD_MS` 500, through
+  `hooks/useShowSpinner.ts` (the booking spinner, the gate's "Checking…").
 - **Password gate**: `GATE_SHAKE` 0.5s (wrong password), `GATE_TICK` 0.4s
   (tick draws on), `GATE_SWAP` 0.2s on Motion's default ease (lock ⇄ error
   lock and its colour), `GATE_HOLD_MS` 800 (the tick holds), then
@@ -601,7 +649,7 @@ equal) and `--transition-duration-sweep` / `-sweep-label` / `-logo`, used as
   the drawing's own units).
 - **Sizes** are named by job: `PRESS_SCALE` 0.97 (a pressed button or touch
   card), `CURSOR_PRESS_SCALE` 0.96, `POPOVER_SCALE` 0.97 (a preview card),
-  `BLUEPRINT_PRESS_SCALE` 0.94 (the library card's drawn button),
+  `BLUEPRINT_PRESS_SCALE` 0.95 (the library card's drawn button),
   `DIALOG_SCALE` 0.98, `HERO_CTA_SCALE` 0.5, `CURSOR_LABEL_SCALE` 0.25,
   `CELL_SCALE` 0.6, `FIELD_LABEL_SCALE` 0.8 (the notch measures it too),
   `GATE_TICK_SCALE` 0.5, `GATE_SWAP_SCALE` 0.8, and the Contact ripple's
