@@ -79,14 +79,14 @@ npm run typecheck   # Type-check with TypeScript 7 native (`@typescript/native`)
 npm test            # Run Vitest once
 npm run test:watch  # Run Vitest in watch mode
 npm run drift       # Compare the tokens with the component library's (needs its folder beside this one)
-npm run a11y        # Run @axe-core/cli (`axe`) against http://localhost:3000 (WCAG 2.0/2.1/2.2 AA)
+npm run a11y        # Run axe on every page in the sitemap, in Chrome (WCAG 2.0/2.1/2.2 AA)
 ```
 
 `npm run typecheck` uses TypeScript 7 via `@typescript/native`. `npm run build` still type-checks with TypeScript 6 (`typescript` → `@typescript/typescript6`) because Next.js needs the classic `typescript/lib/typescript.js` API, which TypeScript 7 does not ship. The project enables `noUncheckedIndexedAccess` on top of `strict`.
 
 `.npmrc` passes `--no-experimental-webstorage` to Node for every npm script. Node 26 otherwise exposes an experimental `localStorage` global that a Sanity dependency touches during server rendering, which prints a warning on every build. npm *replaces* `NODE_OPTIONS` with this value rather than adding to it, so any other Node flag (for example `--max-old-space-size`) has to go on the same `node-options` line, space-separated. Setting it in the environment or the Vercel dashboard has no effect on npm scripts.
 
-`npm run a11y` needs the server running on port 3000 and a Chrome for Testing build with a matching ChromeDriver. Install the pair once per machine with `npx browser-driver-manager@2.0.1 install chrome`. It downloads to `~/.browser-driver-manager`, which `axe` picks up automatically; rerun it to update. npm's own `chromedriver` download is turned off in `allowScripts`, because `@axe-core/cli` pins it to an older Chrome.
+`npm run a11y` runs after `npm run build`. It uses the server on port 3000 if one is running, and otherwise starts the built site there (`A11Y_PORT` picks another port). It drives the installed Chrome, or the browser at `CHROME_PATH`. CI (`.github/workflows/ci.yml`) runs it on every push with lint, the types, the tests and the build. CI needs three repository secrets: `HUGEICONS_LICENSE_KEY`, `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET`.
 
 ## Project Structure
 ```

@@ -53,3 +53,7 @@ next-env.d.ts
 *.pen
 /ily2a-ui-assets/
 /ily2a-ui.png
+
+# Playwright (npm run a11y)
+/test-results/
+/playwright-report/

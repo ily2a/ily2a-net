@@ -20,6 +20,11 @@ interface NavbarButtonProps {
   'aria-current'?: AriaAttributes['aria-current']
 }
 
+// High Contrast drops the colour that marks the current section, and repaints any border in its own:
+// a bar in the system's Highlight marks it there, under the icon and the word alike.
+const CURRENT_IN_HIGH_CONTRAST =
+  'forced-colors:aria-[current=true]:relative forced-colors:aria-[current=true]:after:absolute forced-colors:aria-[current=true]:after:inset-x-2 forced-colors:aria-[current=true]:after:bottom-1 forced-colors:aria-[current=true]:after:h-0.5 forced-colors:aria-[current=true]:after:rounded-full forced-colors:aria-[current=true]:after:bg-[Highlight] forced-colors:aria-[current=true]:after:forced-color-adjust-none'
+
 export default function NavbarButton({ icon, label, isMobile, onClick, 'aria-current': ariaCurrent }: NavbarButtonProps) {
   const glyph = ICONS[icon]
 
@@ -32,7 +37,7 @@ export default function NavbarButton({ icon, label, isMobile, onClick, 'aria-cur
       aria-current={ariaCurrent}
       size={isMobile ? 'icon' : 'nav'}
       variant="ghost"
-      className={isMobile ? 'shrink-0' : 'shrink-0 gap-2'}
+      className={`${isMobile ? 'shrink-0' : 'shrink-0 gap-2'} ${CURRENT_IN_HIGH_CONTRAST}`}
     >
       {/* One set of colours for both layouts: on touch the button never
           enters `hover`. */}

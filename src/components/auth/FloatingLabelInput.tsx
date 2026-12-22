@@ -9,7 +9,8 @@ const GAP_PAD  = 4
 const LBL_LEFT = 14 // px: the label's left-3.5 and the field's px-3.5 (3.5 × 4px); keep them equal
 const R        = RADII.FIELD
 
-const INPUT_CLS = "text-field-input block w-full rounded-field px-3.5 pr-11 py-3 outline-none border-0 text-foreground bg-field"
+// Focus shows in the notched border's colour, which High Contrast doesn't paint: outline-hidden draws an outline there, and only there.
+const INPUT_CLS = "text-field-input block w-full rounded-field px-3.5 pr-11 py-3 outline-none focus-visible:outline-hidden border-0 text-foreground bg-field"
 
 interface Dims {
   w: number
@@ -56,6 +57,8 @@ function NotchedBorder({ floated, hasError, focused, labelWidth, width, height }
     <svg className="absolute inset-0 w-full h-full pointer-events-none overflow-visible" aria-hidden="true">
       <m.path
         d={path} fill="none" strokeWidth="1" strokeLinecap="round"
+        // High Contrast leaves an SVG's colours alone: the edge takes the system's text colour there.
+        className="forced-colors:stroke-[CanvasText]!"
         initial={{ stroke }}
         animate={{ stroke }}
         transition={FIELD_MORPH}

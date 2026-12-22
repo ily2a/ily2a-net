@@ -1,0 +1,40 @@
+name: CI
+
+# Vercel only runs `npm run build`. This also runs lint, the types, the tests and axe on
+# every page in the sitemap, so a change that breaks one of them fails here first.
+#
+# It needs three repository secrets (Settings › Secrets and variables › Actions):
+# HUGEICONS_LICENSE_KEY for the icons, and NEXT_PUBLIC_SANITY_PROJECT_ID and
+# NEXT_PUBLIC_SANITY_DATASET for the content, the same values Vercel has.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      HUGEICONS_LICENSE_KEY: ${{ secrets.HUGEICONS_LICENSE_KEY }}
+      NEXT_PUBLIC_SANITY_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_SANITY_PROJECT_ID }}
+      NEXT_PUBLIC_SANITY_DATASET: ${{ secrets.NEXT_PUBLIC_SANITY_DATASET }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.x
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      # Ubuntu's own Chrome; no browser download.
+      - run: npm run a11y

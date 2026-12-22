@@ -147,7 +147,8 @@ and the section haze.
 |---|---|---|---|
 | `ink-50`  | `#f3f5f6` | `red` | `#ff2244` |
 | `ink-400` | `#95abba` | `green` | `#4ade80` |
-| `ink-600` | `#5a6874` | `black` | `#000000` |
+| `ink-500` | `#606f7b` | `black` | `#000000` |
+| `ink-600` | `#5a6874` | | |
 | `ink-900` | `#151a1e` | `violet` (the logo's) | `#7b59d7` |
 | `ink-925` | `#121619` | | |
 | `ink-950` | `#0d1012` | | |
@@ -201,7 +202,7 @@ Translucent steps are named `<colour>-<alpha %>`: `white-4`, `white-8`,
 | `CopyEmailButton` (Email me) | glyph `foreground`, the tick too; after a press the edge and ring take `primary` (copied) or `destructive` (failed), and the alert glyph `destructive` |
 | `SmoothCursor` | `cursor` → `amethyst-400-20`, `cursor-border` → `amethyst-400-40` |
 | `FloatingLabelInput` | `field-border` → `amethyst-400-50`, `field-border-focus` → `400` (invalid: `destructive`) |
-| Small parts | `tag-border`, `spinner-track`, `browser-dot` → `ink-600`; `switch-thumb` → `white-8` |
+| Small parts | `tag-border`, `spinner-track`, `browser-dot` → `ink-600`; `switch-thumb` → `ink-500` (3:1 from its track on the page and on glass, with its words at 4.5:1) |
 | GitHub hover card (hero) | `contribution-0…4` → `white-8`, `600`, `400`, `200`, `50` (none to busiest) |
 | Library card (hero) | `blueprint` → `amethyst-400-50` (dashed outlines), `blueprint-track` → `white-8` (switch and slider tracks); the rest is `primary` / `primary-foreground` / `foreground` |
 | Capability dividers | `divider-light-1/2` → `400` / `700` (Product Design, Skills); `divider-mid-1/2` → `500` / `900` (Tools); `divider-deep-1/2` → `600` / `900` (Design Engineering) |
@@ -1028,12 +1029,26 @@ refuses arbitrary z-indexes and bare steps above 10.
   `:focus-visible`) — focus is instead indicated by the animated SVG
   `NotchedBorder` *inside* `FloatingLabelInput.tsx` (`field-border` stroke,
   `field-border-focus` on focus, `destructive` on invalid; animated with `EASE_OUT`
-  over 0.2s). Do not restore the native ring on inputs.
+  over 0.2s). Do not restore the native ring on inputs. High Contrast is the
+  exception: there an SVG keeps its own colours while the rest is repainted, so
+  the border takes `CanvasText` and focus shows the system's outline
+  (`focus-visible:outline-hidden`, a see-through outline Windows paints).
+- **High Contrast (Windows forced colours) keeps every focus and state.** It drops
+  shadows and our colours. An SVG stroke that draws an edge takes
+  `forced-colors:stroke-[CanvasText]`. A state shown only by colour, like the
+  navbar's current section, gets a bar in `Highlight` on `after:`, with
+  `forced-color-adjust-none` on the bar alone (on the button it would undo the
+  system's text colours). These system colours under `forced-colors:` are the
+  user's theme, so the token test lets them through. Check with Playwright's
+  `forcedColors: 'active'`.
 - **Explicit `role="list"`** on `<ul>` with `list-style: none` — Safari+VoiceOver
   strips the implicit role, so it's re-declared on purpose (eslint scoped to allow
   it). Don't "fix" these.
 - Skip-to-content link, `lang="en-GB"`, axe target WCAG 2.0/2.1/2.2 AA
-  (`npm run a11y`, run locally; one-time Chrome setup in the README).
+  (`npm run a11y` on every page in the sitemap, locally and in CI).
+- Contrast is a test: `src/constants/__tests__/contrast.test.ts` holds each colour pair
+  to 4.5:1 for text and 3:1 for edges, focus rings and state fills. A new colour that
+  carries text or a control's edge gets its pairs there.
 - 6px custom scrollbar in `scrollbar` (white at 10%), `scrollbar-hover` (15%) on hover.
 
 ---
@@ -1178,5 +1193,5 @@ in its section; copy rules stay under [Voice & Copy](#voice--copy).
   every page).
 - **Diff:** no hex, primitive, raw px or new radius in components;
   `npm test` passes (`design-tokens.test.ts` and `tokens.test.ts` cover the
-  tokens); a new or renamed token is in the design file too; `npm run a11y`
-  for anything visible.
+  tokens); a new or renamed token is in the design file too; `npm run build`,
+  then `npm run a11y`, for anything visible.

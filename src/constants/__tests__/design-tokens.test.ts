@@ -216,6 +216,8 @@ const RADIUS_PROPERTY = /^border(?:-[a-z]+)*-radius$/
 const SHADOW_ROOT = /^(?:inset-|drop-|text-)?shadow$/
 const BLUR_ROOT = /^(?:backdrop-)?blur$/
 const COLOR_KEYWORDS = new Set(['inherit', 'current', 'none'])
+// CSS system colours, which Windows High Contrast fills from the user's theme.
+const SYSTEM_COLORS = /^(?:Canvas|CanvasText|LinkText|VisitedText|ActiveText|ButtonFace|ButtonText|ButtonBorder|Field|FieldText|Highlight|HighlightText|SelectedItem|SelectedItemText|Mark|MarkText|GrayText|AccentColor|AccentColorText)$/
 // Utility roots that take colour, radius, shadow or blur tokens. A class on one of
 // them that builds no CSS names a token that doesn't exist (a typo, a
 // primitive, or a removed name), and would silently do nothing.
@@ -285,8 +287,10 @@ function checkClass(token: string): ClassCheck {
     const arbitrary = candidate.kind === 'arbitrary' || value?.kind === 'arbitrary'
     const modifier = 'modifier' in candidate ? candidate.modifier : null
     const sets = (pattern: RegExp) => declarations.some(({ property }) => pattern.test(property ?? ''))
+    // High Contrast's own colours (forced-colors:bg-[Highlight]) are the user's theme, not ours.
+    const systemColor = /(?:^|:)forced-colors:/.test(token) && value?.kind === 'arbitrary' && SYSTEM_COLORS.test(value.value)
 
-    if (sets(COLOR_PROPERTY)) {
+    if (sets(COLOR_PROPERTY) && !systemColor) {
       if (arbitrary) result.problem = 'arbitrary colour: name a colour role'
       else if (modifier) result.problem = 'opacity modifier: give the translucent colour a role'
       else if (named && COLOR_ROLES.has(named)) result.uses.push(`--color-${named}`)

@@ -54,6 +54,7 @@
   /* Ink: the blue-grey neutrals, lightest to darkest */
   --color-ink-50:  #f3f5f6;
   --color-ink-400: #95abba;
+  --color-ink-500: #606f7b;
   --color-ink-600: #5a6874;
   --color-ink-900: #151a1e;
   --color-ink-925: #121619;
@@ -197,7 +198,7 @@
   --color-tag-border:    var(--color-ink-600);  /* outlined tags (capabilities) */
   --color-spinner-track: var(--color-ink-600);  /* booking spinner; its head is brand */
   --color-browser-dot:   var(--color-ink-600);  /* browser frame's three dots */
-  --color-switch-thumb:  var(--color-white-8);  /* Web / Mobile switch */
+  --color-switch-thumb:  var(--color-ink-500);  /* Web / Mobile switch: 3:1 on its track, on the page and on glass, as WCAG asks of a state */
   /* The hero's GitHub hover card: contribution squares, none to busiest */
   --color-contribution-0: var(--color-white-8);
   --color-contribution-1: var(--color-amethyst-600);

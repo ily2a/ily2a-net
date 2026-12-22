@@ -14,7 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "drift": "vitest run src/constants/__tests__/drift.test.ts",
-    "a11y": "axe http://localhost:3000 --tags wcag2a,wcag2aa,wcag21aa,wcag22aa --exit"
+    "a11y": "playwright test"
   },
   "dependencies": {
     "@hugeicons-pro/core-duotone-rounded": "^4.5.0",
@@ -58,7 +58,8 @@
     }
   },
   "devDependencies": {
-    "@axe-core/cli": "^4.14.1",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
@@ -73,8 +74,5 @@
     "tailwindcss": "^4.3.5",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "vitest": "^5.1.1"
-  },
-  "allowScripts": {
-    "chromedriver": false
   }
 }

@@ -27,6 +27,7 @@ export const AMETHYST = {
 export const INK = {
   50:  '#f3f5f6',
   400: '#95abba',
+  500: '#606f7b',
   600: '#5a6874',
   900: '#151a1e',
   925: '#121619',
