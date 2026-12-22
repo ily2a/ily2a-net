@@ -551,7 +551,7 @@ library's components and the library's own site.
 - The hero entrance, TextReveal, the designed scroll entrances (`fadeUp`, the
   card grids) and the library card's drawing animate on arrival: they're the
   show, not feedback. A grid's stagger still fits in ~300ms.
-- Field borders fade on focus (the floating label's notch; the library's Code
+- Field borders fade on focus (the floating label's notch; the library's OTP
   input and Prompt input).
 - Not settled: under reduced motion the booking spinner holds still at 50%,
   while the library's Spinner keeps turning so it never looks stuck.
@@ -922,12 +922,8 @@ variables use the code's token names, so a value has the same name in both:
   are bound to roles; the hex defaults in the shader
   files are only fallbacks ([WebGL Backgrounds](#webgl-backgrounds)). The
   contact and testimonials sections use the `section-*` roles, as on the site.
-- **Older names:** the file's variables still have the names the code used
-  before it took the component library's: `surface` (now `card`),
-  `text-primary` (`foreground`), `text-secondary` (`muted-foreground`),
-  `brand` (`primary`), `brand-hover` (`primary-hover`), `on-brand`
-  (`primary-foreground`), `focus-ring` (`ring`), `error` (`destructive`), and
-  `hero-door-*` / `black-hole-*` (`scene-*`).
+- **Same names as the code** since 2026-12-22: the older ones (`surface`,
+  `text-primary`, `brand`, `hero-door-*`…) are gone from the file.
 - **File-only tokens:** a few things exist only in the file, and the Colours
   and Radius pages mark them: `contact-button-glow` (the Contact arc's glow,
   which CSS draws as a blurred copy of the arc), the documentation pages'
