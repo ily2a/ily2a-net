@@ -12,7 +12,7 @@ interface SitemapEntry {
 // build time made these timestamps jitter on every deploy even when nothing
 // changed, which added noise to crawler revalidation signals. The constant
 // is bumped when the surrounding site structure changes meaningfully.
-const SITE_LAST_MODIFIED = new Date('2026-04-08T00:00:00Z')
+const SITE_LAST_MODIFIED = new Date('2026-12-24T00:00:00Z')
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const projects = await fetchSanityListStatic<SitemapEntry>('sitemap.ts', CASE_STUDY_SITEMAP_QUERY)

@@ -75,6 +75,9 @@ const nextConfig: NextConfig = {
       // Browsers and search engines will cache this and stop hitting the server.
       { source: '/work', destination: '/craft', permanent: true },
       { source: '/work/:slug', destination: '/craft/:slug', permanent: true },
+      // Renamed so Google fetches the new pictures; links shared before still find them.
+      { source: '/og-image.jpg', destination: '/og-door.jpg', permanent: true },
+      { source: '/search-thumbnail.jpg', destination: '/search-door.jpg', permanent: true },
     ]
   },
 
