@@ -16,4 +16,5 @@ export const DEMO_COMPONENTS: Record<DemoId, ComponentType<DemoProps>> = {
   'library-theme': dynamic<DemoProps>(() => import('./library').then((demos) => demos.LibraryTheme), { ssr: false, loading }),
   'library-blueprint': dynamic<DemoProps>(() => import('./library').then((demos) => demos.LibraryBlueprint), { ssr: false, loading }),
   'library-backgrounds': dynamic<DemoProps>(() => import('./library').then((demos) => demos.LibraryBackgrounds), { ssr: false, loading }),
+  'library-ios': dynamic<DemoProps>(() => import('./library').then((demos) => demos.LibraryIos), { ssr: false, loading }),
 }

@@ -22,6 +22,8 @@ export interface DemoMeta {
    * Web / Mobile switch (Web first) and phones get the phone layout only.
    */
   screens: Partial<Record<DemoDevice, DemoScreen>>
+  /** The line above the frame, when "Live demo · try it" isn't true of it. */
+  label?: string
   /** Fake address shown in the browser frame's URL bar. */
   url?: string
 }
@@ -54,6 +56,11 @@ export const DEMO_CATALOG = {
   'library-theme': { title: 'ily2a/ui: any theme', ...LIBRARY },
   'library-blueprint': { title: 'ily2a/ui: blueprints', ...LIBRARY },
   'library-backgrounds': { title: 'ily2a/ui: backgrounds', ...LIBRARY },
+  'library-ios': {
+    title: 'ily2a/ui: SwiftUI recordings',
+    screens: { phone: { width: 375, height: 812 } },
+    label: 'Recorded in SwiftUI · pick one',
+  },
 } satisfies Record<string, DemoMeta>
 
 export type DemoId = keyof typeof DEMO_CATALOG

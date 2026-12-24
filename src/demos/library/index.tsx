@@ -29,3 +29,4 @@ function libraryDemo(page: string, title: string) {
 export const LibraryTheme = libraryDemo('theme', 'Pick a colour and the components take it')
 export const LibraryBlueprint = libraryDemo('blueprint', 'Components that draw themselves, then turn real')
 export const LibraryBackgrounds = libraryDemo('backgrounds', 'The nine moving backgrounds')
+export const LibraryIos = libraryDemo('ios', 'Four SwiftUI components, recorded')

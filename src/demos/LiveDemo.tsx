@@ -122,7 +122,7 @@ export default function LiveDemo({ demo, caption }: LiveDemoProps) {
   return (
     <figure ref={ref} className="flex flex-col gap-3 w-full">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-overline text-primary">Live demo · try it</span>
+        <span className="text-overline text-primary">{meta.label ?? 'Live demo · try it'}</span>
         {browser && phone && !narrow && <DeviceSwitch value={device} onChange={setPicked} />}
       </div>
       <div ref={frameRef}>
