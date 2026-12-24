@@ -3,6 +3,7 @@
 import SceneBackground, { type Scene } from './SceneBackground'
 import { EVENT_HORIZON_FRAGMENT } from './event-horizon-shader'
 import { BREAKPOINTS, SCENE } from '@/constants/tokens'
+import { createGlowShader } from '@/lib/glow-shader'
 
 /** What each column takes of the card from desk up, its 56px padding included.
  *  The headline's type steps up at lg. */
@@ -11,22 +12,22 @@ const LINKS_WIDTH = 376
 
 const EVENT_HORIZON: Scene = {
   fragment: EVENT_HORIZON_FRAGMENT,
+  create: createGlowShader,
+  stillFrames: 24,
   colours: SCENE,
-  maxPixels: 1_000_000,
-  uniforms: { uRing: { value: [0, 0, 1] }, uReach: { value: 1 } },
+  maxPixels: 520_000,
+  uniforms: { uRing: { value: [0, 0, 1] }, uReach: { value: 1.1 } },
   place(uniforms, card, text) {
     if (window.innerWidth >= BREAKPOINTS.DESK || !text) {
       // Side by side, it stands in the gap between the headline and the links.
       const headline = headlineWidth()
       const gap = card.width - headline - LINKS_WIDTH
-      uniforms.uRing = { value: [headline + gap / 2, card.height / 2, Math.min(card.height * 0.39, gap * 0.35)] }
-      uniforms.uReach = { value: Math.min(card.width * 0.2, gap * 0.55) }
+      uniforms.uRing = { value: [headline + gap / 2, card.height / 2, Math.min(card.height * 0.3, gap * 0.27)] }
     } else {
       // Stacked, it sits among the links, between the handles and their icons.
       const top = text.bottom - card.top
       const room = card.height - top
-      uniforms.uRing = { value: [card.width * 0.6, top + room * 0.5, Math.min(card.width * 0.175, room * 0.34)] }
-      uniforms.uReach = { value: card.width * 0.34 }
+      uniforms.uRing = { value: [card.width * 0.65, top + room * 0.5, Math.min(card.width * 0.13, room * 0.25)] }
     }
   },
   follow() {},

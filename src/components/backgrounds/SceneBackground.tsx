@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { m } from 'motion/react'
 import { HERO_BG_REVEAL } from '@/constants/animations'
 import { useWebGLBackground } from '@/hooks/useWebGLBackground'
-import { createAsyncShader, type Uniforms } from '@/lib/async-shader'
+import { createAsyncShader, type AsyncShader, type Uniforms } from '@/lib/async-shader'
 import { hexToRgbNormalized } from '@/lib/color'
 
 /** The device-pixel cap. On a DPR-3 phone a full-screen shader would otherwise
@@ -22,6 +22,10 @@ const POINTER_DAMPENING = 0.25
 /** A full-screen shader scene. Distances are in units of its height, from its centre. */
 export interface Scene {
   fragment: string
+  /** What draws it: createAsyncShader, unless the scene needs a glow (createGlowShader). */
+  create?: (fragment: string, uniforms: Uniforms) => AsyncShader<Uniforms>
+  /** Frames a still picture is made of, for a scene that averages them. One otherwise. */
+  stillFrames?: number
   /** uInk, uDeep, uShade, uViolet, uBrand, uCool, uLight. */
   colours: readonly [string, string, string, string, string, string, string]
   /** Keeps a big or dense screen under 60 fps' budget on a laptop's built-in graphics. */
@@ -53,7 +57,7 @@ function SceneCanvas({ scene, onFirstFrame }: { scene: Scene; onFirstFrame: () =
 
   useWebGLBackground(containerRef, (container) => {
     const colour = (hex: string) => ({ value: hexToRgbNormalized(hex) })
-    const { gl, canvas, noCard, uniforms, status, draw, finished, isContextLost, release } = createAsyncShader<Uniforms>(scene.fragment, {
+    const { gl, canvas, noCard, uniforms, status, draw, finished, isContextLost, release } = (scene.create ?? createAsyncShader)(scene.fragment, {
       uResolution: { value: [1, 1] },
       uPixel: { value: 1 },
       uTime: { value: 0 },
@@ -81,6 +85,7 @@ function SceneCanvas({ scene, onFirstFrame }: { scene: Scene; onFirstFrame: () =
     let shown = false
     let still = false
     let retry = 0
+    let stillLeft = 0
 
     const text = findText(container)
     const place = () => scene.place(uniforms, rect, text?.getBoundingClientRect())
@@ -103,7 +108,7 @@ function SceneCanvas({ scene, onFirstFrame }: { scene: Scene; onFirstFrame: () =
       rect = container.getBoundingClientRect()
       place()
       // While it holds still no loop redraws it.
-      if (still) paintStill()
+      if (still) startStill()
     })
     if (text) textObserver.observe(text)
 
@@ -136,13 +141,20 @@ function SceneCanvas({ scene, onFirstFrame }: { scene: Scene; onFirstFrame: () =
 
     // No loop runs while it holds still, so these wait for the shader, then
     // for the frame, themselves.
+    const startStill = () => {
+      stillLeft = scene.stillFrames ?? 1
+      paintStill()
+    }
     const paintStill = () => {
       cancelAnimationFrame(retry)
       if (!still || isContextLost()) return
       const now = status()
       if (now === 'ready') {
+        // On the processor each one takes a second: the first will do.
+        stillLeft = noCard() ? 0 : stillLeft - 1
         paint()
-        showStill()
+        if (stillLeft > 0) retry = requestAnimationFrame(paintStill)
+        else showStill()
       } else if (now === 'waiting') retry = requestAnimationFrame(paintStill)
     }
     const showStill = () => {
@@ -192,7 +204,7 @@ function SceneCanvas({ scene, onFirstFrame }: { scene: Scene; onFirstFrame: () =
       renderStatic() {
         still = true
         uniforms.uOpen = { value: 1 }
-        paintStill()
+        startStill()
       },
       maxFps: MAX_FPS,
       isTooSlow: () => tooSlowRef.current,

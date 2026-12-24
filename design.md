@@ -920,7 +920,8 @@ variables use the code's token names, so a value has the same name in both:
 - **Backgrounds:** the three WebGL backgrounds are the site's shaders, ported to
   Pencil shader fills, so they animate in the file too. Their colour uniforms
   are bound to roles; the hex defaults in the shader
-  files are only fallbacks ([WebGL Backgrounds](#webgl-backgrounds)). The
+  files are only fallbacks ([WebGL Backgrounds](#webgl-backgrounds)). The event
+  horizon there is still the flat one the site had before 2026-12-24. The
   contact and testimonials sections use the `section-*` roles, as on the site.
 - **Same names as the code** since 2026-12-22: the older ones (`surface`,
   `text-primary`, `brand`, `hero-door-*`…) are gone from the file.
@@ -1057,7 +1058,7 @@ share `useWebGLBackground`: pauses
 RAF when off-screen, tab-hidden, or modal-occluded (via the framework-agnostic
 `modal-store`); honors reduced motion; rebuilds on GL context loss. DPR is
 capped at 1.5 (`MAX_DPR`), and each scene caps its canvas: `HeroDoor` at 1.9
-million pixels, `BlackHole` and `EventHorizon` at 1 million. Colours come from
+million pixels, `BlackHole` at 1 million, `EventHorizon` at 520,000. Colours come from
 the `tokens.ts` mirror of their roles (`SCENE`) →
 `hexToRgbNormalized` (`lib/color.ts`), since CSS vars can't reach shader uniforms.
 Resolution uniforms are in drawing-buffer pixels, the unit `gl_FragCoord` counts in.
@@ -1071,9 +1072,14 @@ says it has compiled, so the page stays usable meanwhile. The canvas joins the p
 once its first frame is done, which a fence reports without waiting.
 The black hole, from the component library, stands right of the words, or under
 them when there's less than 150px there, and dims behind them.
-The event horizon turns on its own and ignores the pointer. It stands between the
-headline and the links, or among the links once they stack, and its clouds stay
-dark enough for the words over them.
+The event horizon is in three dimensions: each pixel's ray bends round the hole,
+through a disc with real thickness and a belt of solid shards. It turns on its own
+and ignores the pointer. It stands between the headline and the links, or among the
+links once they stack, and dims towards the words. It runs on `createGlowShader`
+(`lib/glow-shader.ts`), which has `createAsyncShader`'s contract, blends each frame
+into the ones before it so no grain shows, and adds the glow. Held still, it's 24
+frames averaged into one (`stillFrames`). It costs more than a flat scene, about 5 ms a
+frame at the card's size on built-in graphics, so keep it to a card, not a full screen.
 All three draw at most every other frame on 120 and 144 Hz screens
 (`maxFps: 90`). With no graphics card (the
 renderer's name says so), or after 8 frames in a row over 120ms, they hold still,
