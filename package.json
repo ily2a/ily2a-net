@@ -44,6 +44,9 @@
     "uuid": "^14.0.3",
     "postcss": "$postcss",
     "form-data": "^4.0.6",
+    "@oclif/core": {
+      "minimatch": "^11.0.13"
+    },
     "@typescript-eslint/typescript-estree": {
       "@typescript/native": "$@typescript/native"
     },
