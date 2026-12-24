@@ -329,7 +329,8 @@ Section content is capped by two container tokens (`--container-*` in
 `globals.css`, read by `max-w-*`): `max-w-column` (600px) below `tab`, lifted
 with `tab:max-w-none`, and `max-w-page` (1440px) at `xl`. Every home section,
 the craft index, the case-study article and the loading skeleton use the pair
-(the hero and its skeleton cap their content at `max-w-170`, 680px, instead).
+(the hero and its skeleton cap their content at `max-w-170`, 680px, instead,
+and from `md` start at the width the text lands on, `md:w-118.75`, 475px).
 Three more: `max-w-lede` (60ch, the case-study description), `w-floating`
 (the viewport less a 16px gutter each side: the compact navbar and the
 password card, both up to `max-w-110`), and in Layout `pb-hero-lift`
@@ -341,6 +342,9 @@ with `items-center-safe`), so its middle sits at one-third of the height;
 `safe` falls back to the top when a short viewport can't fit it. The column
 then shrinks to its widest line (`useHugContentWidth` in `HeroSection.tsx`),
 so a balanced, wrapped statement sits truly centred instead of leaning left.
+That runs after the first paint, so `md:w-118.75` already holds the result, or
+the name would jump right as the page loads: measure it again when the text
+changes.
 Visible gaps hold at 28px name → role, 36px role → statement and 36px
 statement → buttons at every breakpoint.
 

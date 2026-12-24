@@ -9,7 +9,7 @@ export default function Loading() {
           in the top two-thirds from md. Bars match each line's height. */}
       <section className="min-h-screen flex items-start pt-30 px-4 pb-7 md:items-center-safe md:pt-0 md:pb-hero-lift md:px-10 lg:px-16">
         <div className="w-full flex justify-center">
-          <div className="w-full max-w-170 flex flex-col">
+          <div className="w-full max-w-170 md:w-118.75 flex flex-col">
             <div className="skeleton h-9 w-40 md:h-11 md:w-48 lg:h-14 lg:w-56 rounded-skeleton" />
             <div className="skeleton h-6 w-36 md:w-40 lg:h-8 lg:w-48 rounded-skeleton mt-4 md:mt-3.5 lg:mt-2.75" />
             <div className="flex flex-col gap-3 mt-5.5 md:mt-5.25 lg:mt-5">

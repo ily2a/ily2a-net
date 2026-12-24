@@ -15,6 +15,9 @@ import HeroDoor from '@/components/backgrounds/HeroDoor'
  * leans left by the slack after its longest line. Shrink the column to its
  * widest content (longest text line or the buttons) so the block's visible
  * edges sit symmetrically. Range rects give the text's real extents.
+ * This runs after the first paint, so from md up the column's class already
+ * holds the width it lands on (475px, `md:w-118.75`, in loading.tsx too), or
+ * the name would show left of its place and jump. New text: update both.
  */
 function useHugContentWidth(columnRef: RefObject<HTMLDivElement | null>) {
   useEffect(() => {
@@ -88,7 +91,7 @@ export default function HeroSection({ children, github = null }: { children?: Re
             cap top or button edge) hold at 28px name → label, 36px label →
             statement and 36px statement → buttons as the type scales. The
             role and statement classes stop growing at lg, so these hold at xl. */}
-        <div ref={columnRef} data-hero-text="" className="w-full max-w-170 flex flex-col">
+        <div ref={columnRef} data-hero-text="" className="w-full max-w-170 md:w-118.75 flex flex-col">
           {children}
           <p className="text-hero-role text-muted-foreground mt-4 md:mt-3.5 lg:mt-2.75">Design Engineer</p>
           <TextReveal
