@@ -925,7 +925,7 @@ variables use the code's token names, so a value has the same name in both:
   Pencil shader fills, so they animate in the file too. Their colour uniforms
   are bound to roles; the hex defaults in the shader
   files are only fallbacks ([WebGL Backgrounds](#webgl-backgrounds)). The event
-  horizon there is still the flat one the site had before 2026-12-24. The
+  horizon there is the site's, in three dimensions, without its soft glow. The
   contact and testimonials sections use the `section-*` roles, as on the site.
 - **Same names as the code** since 2026-12-22: the older ones (`surface`,
   `text-primary`, `brand`, `hero-door-*`…) are gone from the file.
