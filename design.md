@@ -834,7 +834,7 @@ h-11`), `full` (`w-full h-11`, a centred label) and `icon` (`size-11`).
 | `BookingDialog` | loading (spinner); error (open in a new tab); loaded | up to `max-w-215` × `max-h-200` | `booking/BookingDialog.tsx` |
 | `.booking-spinner` | spinning; still at 50% opacity under reduced motion | `size-8`, `border-2` | `app/globals.css` |
 | `SmoothCursor` | dot; label pill; press `scale 0.96` | dot 16; pill 120×36 | `effects/SmoothCursor.tsx` |
-| `StatRow` (case studies) | one state; no stats, no row | up to three `heading-display text-foreground` values over `text-caption text-muted-foreground` labels at `gap-1`; always three columns (two stats fill the first two) at `gap-4 → tab:gap-8`, between the header and the cover | `app/craft/[slug]/page.tsx` |
+| `StatRow` (case studies) | one state; no stats, no row. A stat with a link keeps the figure, underlines the label, and the whole figure is the hit area; mouse hover fades it to 75% | up to three `heading-display text-foreground` values over `text-caption text-muted-foreground` labels at `gap-1`; always three columns (two stats fill the first two) at `gap-4 → tab:gap-8`, between the header and the cover | `app/craft/[slug]/page.tsx` |
 | `Tag` | one state. `outline` (capability cards' skills and tools); `brand` (project cards, the case-study sidebar) | `rounded-chip`, `px-3 py-1.25`, a 1px edge, `text-tag` (13px, 14px from `xl`): both variants are the same size, about 30px tall (32 from `xl`). `outline`: `tag-border` edge, `foreground`; tool tags add a 16px logo at `gap-1.5`. `brand`: `bg-primary` under a `clear` edge, `text-primary-foreground` | `ui/Tag.tsx` |
 
 ### State tables
@@ -1136,7 +1136,8 @@ Short, plain and confident. Say what was done and why, not how good it was.
   hex values or tokens.
 - A " " spacer block goes before every h2 after the first.
 - `stats` (up to 3) is the row under the header: how big the product is, or a
-  measured result. Keep the hedges (`+`, `~`) and never round up.
+  measured result. Keep the hedges (`+`, `~`) and never round up. A stat may
+  carry a link: the label is underlined, and the number and label go there.
 
 ---
 

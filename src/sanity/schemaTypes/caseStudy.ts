@@ -128,6 +128,13 @@ const caseStudy = defineType({
               description: 'e.g. community users',
               validation: Rule => Rule.required().max(40),
             }),
+            defineField({
+              name: 'href',
+              title: 'Link',
+              type: 'url',
+              description: 'Optional. Makes the number and label a link',
+              validation: Rule => Rule.uri({ allowRelative: true, scheme: ['http', 'https'] }),
+            }),
           ],
           preview: { select: { title: 'value', subtitle: 'label' } },
         },

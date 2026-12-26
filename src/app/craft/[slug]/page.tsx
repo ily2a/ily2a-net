@@ -29,6 +29,7 @@ interface Stat {
   _key: string
   value: string
   label: string
+  href?: string | null
 }
 
 interface CaseStudyDetail {
@@ -342,9 +343,19 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
 function StatRow({ stats }: { stats: Stat[] }) {
   return (
     <dl className="grid grid-cols-3 gap-4 tab:gap-8">
-      {stats.map(({ _key, value, label }) => (
-        <div key={_key} className="flex flex-col-reverse justify-end gap-1">
-          <dt className="text-caption text-muted-foreground">{label}</dt>
+      {stats.map(({ _key, value, label, href }) => (
+        <div key={_key} className={href ? 'relative flex flex-col-reverse justify-end gap-1' : 'flex flex-col-reverse justify-end gap-1'}>
+          <dt className="text-caption text-muted-foreground">
+            {href ? (
+              <a
+                href={href}
+                aria-label={`${value} ${label}`}
+                className="underline underline-offset-4 mouse:hover:opacity-75 after:absolute after:inset-0"
+              >
+                {label}
+              </a>
+            ) : label}
+          </dt>
           <dd className="heading-display text-foreground">{value}</dd>
         </div>
       ))}
