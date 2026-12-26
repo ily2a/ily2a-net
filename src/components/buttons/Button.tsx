@@ -44,20 +44,24 @@ const SIZES = {
   full: 'w-full h-11',
 } as const
 
+// Windows High Contrast drops every fill, so a look with no border of its own
+// gets one there (forced-colors:border). Without it, the button reads as text.
+// A gradient leaves the system no colour to repaint, so cta and sweep bring
+// their own plate: Book a call stands on the hero's scene.
 const VARIANTS = {
   /** Book a call */
-  cta:           'bg-linear-to-b from-cta-1 to-cta-2 text-primary-foreground',
+  cta:           'bg-linear-to-b from-cta-1 to-cta-2 text-primary-foreground forced-colors:border forced-colors:bg-[Canvas]',
   /** Spotlight CTA (Home) */
-  brand:         'bg-primary text-primary-foreground',
+  brand:         'bg-primary text-primary-foreground forced-colors:border',
   /** Spotlight CTA (View all projects) */
-  dark:          'bg-spotlight-button-dark text-on-spotlight-button-dark',
+  dark:          'bg-spotlight-button-dark text-on-spotlight-button-dark forced-colors:border',
   /** Frosted: Echoes about me, Email me, View full screen */
   glass:         'border border-glass-border bg-surface-blur text-foreground backdrop-blur-frosted',
   /** Contact in the compact navbar */
   surface:       'border border-glass-border bg-card',
-  'back-to-top': 'bg-back-to-top text-on-back-to-top',
+  'back-to-top': 'bg-back-to-top text-on-back-to-top forced-colors:border',
   /** Unlock case study (.sweep-button in globals.css) */
-  sweep:         'sweep-button',
+  sweep:         'sweep-button forced-colors:border forced-colors:bg-[Canvas]',
   /** Craft, Skills, the socials: colours animate from STATES.ghost */
   ghost:         'border border-clear',
   /** Colours animate from STATES.close */

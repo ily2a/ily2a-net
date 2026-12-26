@@ -624,7 +624,8 @@ section:focus-visible {
 /* The five stops run light to dark and back, so sliding the 200%-wide
    gradient sweeps the dark end under the label. */
 .sweep-button {
-  background: linear-gradient(
+  /* The image alone, so High Contrast can put a colour behind it. */
+  background-image: linear-gradient(
     to right,
     var(--color-sweep-button-1) 0%,
     var(--color-sweep-button-2) 20%,

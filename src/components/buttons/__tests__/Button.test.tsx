@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
 import { render, cleanup } from '@testing-library/react'
-import Button, { type ButtonVariant } from '@/components/buttons/Button'
+import Button, { buttonClasses, type ButtonVariant } from '@/components/buttons/Button'
 
 // m.button records the props it's given, so the tests read what Motion is
 // asked to do. The hover itself is Motion's (mouse, trackpad or pen only).
@@ -50,6 +50,23 @@ describe('Button hover fill', () => {
   it('lets a caller\'s own whileHover win', () => {
     render(<Button variant="brand" whileHover={{ opacity: 1 }} />)
     expect(seen.props.whileHover).toEqual({ opacity: 1 })
+  })
+})
+
+// Windows High Contrast drops every fill: a button with no border there reads as plain text.
+// A new look has to be added here, or this file doesn't compile.
+const LOOKS: Record<ButtonVariant, true> = {
+  cta: true, brand: true, dark: true, glass: true, surface: true, 'back-to-top': true, sweep: true, ghost: true, close: true,
+}
+
+describe('Button in High Contrast', () => {
+  it.each(Object.keys(LOOKS) as ButtonVariant[])('%s has an edge', variant => {
+    expect(buttonClasses({ variant })).toMatch(/(?:^|\s)(?:forced-colors:)?border(?:-2)?(?:\s|$)/)
+  })
+
+  // A gradient leaves the system no colour to repaint, so the words would stand straight on the scene.
+  it.each(['cta', 'sweep'] as const)('%s, a gradient, brings its own plate', variant => {
+    expect(buttonClasses({ variant })).toContain('forced-colors:bg-[Canvas]')
   })
 })
 

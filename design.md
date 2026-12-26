@@ -1036,7 +1036,11 @@ refuses arbitrary z-indexes and bare steps above 10.
   (`focus-visible:outline-hidden`, a see-through outline Windows paints).
 - **High Contrast (Windows forced colours) keeps every focus and state.** It drops
   shadows and our colours. An SVG stroke that draws an edge takes
-  `forced-colors:stroke-[CanvasText]`. A state shown only by colour, like the
+  `forced-colors:stroke-[CanvasText]`. A button that's only a fill takes
+  `forced-colors:border`, or it reads as plain text: `Button`'s filled looks and
+  Contact have it. A gradient (`cta`, `sweep`) also takes
+  `forced-colors:bg-[Canvas]`: the system has no colour to repaint there, so the
+  label would stand straight on the scene. A state shown only by colour, like the
   navbar's current section, gets a bar in `Highlight` on `after:`, with
   `forced-color-adjust-none` on the bar alone (on the button it would undo the
   system's text colours). These system colours under `forced-colors:` are the

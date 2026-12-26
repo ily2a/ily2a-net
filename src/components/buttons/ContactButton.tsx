@@ -80,7 +80,8 @@ function EdgeContact({ onClick, 'aria-current': ariaCurrent }: LookProps) {
       // here would override the visible text and drift if either changes.
       aria-current={ariaCurrent}
       size="nav"
-      className="relative overflow-visible select-none shrink-0 appearance-none"
+      // High Contrast drops the layers below, and the edge they draw with them.
+      className="relative overflow-visible select-none shrink-0 appearance-none forced-colors:border"
     >
       <div className={`${LAYER_CLASS} bg-card`} />
       {/* Gradient layers fade in on hover via Motion variants */}
